@@ -81,6 +81,12 @@ class DAGWorkflowModel(CountModelBase):
             return self.fallback_proba()
         return normalize_counts(counts, self.labels, self.alpha)
 
+    def predict_context_proba(self, task_type: str, source: tuple[str, ...]) -> dict[str, float]:
+        counts = self.counts_by_context.get((task_type, source))
+        if not counts:
+            return self.fallback_proba()
+        return normalize_counts(counts, self.labels, self.alpha)
+
     def matched_depth(self, example: Example) -> int:
         key, _ = self._best_context(example)
         if key is None:

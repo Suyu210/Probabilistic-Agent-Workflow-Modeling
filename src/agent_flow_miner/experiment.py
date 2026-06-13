@@ -20,11 +20,19 @@ from .sample_data import generate_synthetic_events
 from .state_abstraction import build_examples
 from .visualization import (
     plot_dag_workflow_graph,
+    plot_dag_reuse_compression,
     plot_confidence_accuracy,
     plot_cost_savings,
     plot_per_tool_recall,
     plot_state_action_heatmap,
+    plot_subworkflow_candidates,
     plot_transition_network,
+)
+from .workflow_mining import (
+    SubworkflowCandidate,
+    compress_with_subworkflows,
+    dag_workflow_reuse_curve,
+    mine_reusable_subworkflows,
 )
 
 
@@ -82,6 +90,31 @@ def _dag_depth_rows(model: DAGWorkflowModel, examples) -> list[dict[str, str | i
             }
         )
     return rows
+
+
+def _subworkflow_rows(candidates: list[SubworkflowCandidate]) -> list[dict[str, str | int | float]]:
+    rows: list[dict[str, str | int | float]] = []
+    for candidate in candidates:
+        rows.append(
+            {
+                "task_type": candidate.task_type,
+                "sequence": " -> ".join(candidate.sequence),
+                "length": candidate.length,
+                "occurrence_count": candidate.occurrence_count,
+                "trace_support": candidate.trace_support,
+                "path_probability": candidate.path_probability,
+                "min_step_probability": candidate.min_step_probability,
+                "success_rate": candidate.success_rate,
+                "mean_tokens_per_occurrence": candidate.mean_tokens_per_occurrence,
+                "saved_steps_per_use": candidate.saved_steps_per_use,
+                "value_score": candidate.value_score,
+            }
+        )
+    return rows
+
+
+def _single_row(row: dict[str, float | int]) -> list[dict[str, float | int]]:
+    return [row]
 
 
 def _metric_by_model(metrics: list[dict[str, float | int | str]], model_name: str) -> dict[str, float | int | str]:
@@ -171,6 +204,107 @@ def _write_dag_increment_report(
             "",
             "The DAG model is a useful second-stage candidate because it tests whether reusable workflow order exists in the action sequence itself. "
             "It should be kept as a comparison model beside the state-transition model, not as a replacement for the original baselines.",
+        ]
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _write_dag_workflow_reuse_report(
+    path: Path,
+    candidates: list[SubworkflowCandidate],
+    reuse_rows: list[dict[str, float | int]],
+    compression_summary: dict[str, float | int],
+) -> None:
+    best_reuse = max(reuse_rows, key=lambda row: (float(row["net_saved_steps"]), float(row["reuse_precision"])))
+    top_candidates = candidates[:10]
+    lines = [
+        "# Incremental E2E Report: DAG Workflow Reuse, Compression, and Subworkflow Discovery",
+        "",
+        "## New Requirement",
+        "",
+        "Use the DAG workflow graph model not only for next-action prediction, but also to implement three workflow-level abilities:",
+        "",
+        "1. Workflow reuse: propose a multi-step macro when DAG transition probabilities are stable.",
+        "2. Process compression: replace repeated tool-call fragments with discovered macro units.",
+        "3. Subworkflow discovery: list high-support, high-stability DAG paths as reusable workflow candidates.",
+        "",
+        "All existing baseline models remain unchanged. This increment adds a workflow-mining layer above `dag_workflow_graph`.",
+        "",
+        "## Mathematical Object",
+        "",
+        "For a trace prefix `p_t = (a_0, ..., a_{t-1})`, the DAG estimates:",
+        "",
+        "```text",
+        "P(a_t | task_type, suffix_k(p_t))",
+        "```",
+        "",
+        "A reusable subworkflow is a path:",
+        "",
+        "```text",
+        "pi = (a_i, a_{i+1}, ..., a_j)",
+        "```",
+        "",
+        "with enough occurrence support, high step probability, high path probability, and high success rate. Compression value is measured by replacing `|pi|` individual decisions with one macro unit, saving `|pi| - 1` planner decisions per successful reuse.",
+        "",
+        "## E2E Workflow-Reuse Result",
+        "",
+        "| Threshold | Proposals | Correct Reuses | Reuse Precision | Correct Step Recall | Compression Gain | Net Saved Steps |",
+        "|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for row in reuse_rows:
+        lines.append(
+            "| {threshold:.2f} | {proposals} | {correct_reuses} | {reuse_precision:.3f} | "
+            "{correct_step_recall:.3f} | {compression_gain:.3f} | {net_saved_steps} |".format(**row)
+        )
+
+    lines.extend(
+        [
+            "",
+            "## Best Operating Point",
+            "",
+            f"The best DAG reuse point by net saved steps is threshold `{float(best_reuse['threshold']):.2f}`: "
+            f"reuse precision `{float(best_reuse['reuse_precision']):.3f}`, "
+            f"correct step recall `{float(best_reuse['correct_step_recall']):.3f}`, "
+            f"compression gain `{float(best_reuse['compression_gain']):.3f}`, "
+            f"net saved steps `{int(best_reuse['net_saved_steps'])}`.",
+            "",
+            "## Dictionary Compression Summary",
+            "",
+            "| Candidate Count | Raw Steps | Compressed Units | Macro Uses | Covered Step Rate | Compression Ratio | Compression Gain |",
+            "|---:|---:|---:|---:|---:|---:|---:|",
+            "| {candidate_count} | {raw_steps} | {compressed_units} | {macro_uses} | {covered_step_rate:.3f} | {compression_ratio:.3f} | {compression_gain:.3f} |".format(
+                **compression_summary
+            ),
+            "",
+            "## Top Discovered Subworkflows",
+            "",
+            "| Task | Sequence | Length | Occurrences | Trace Support | Min Step Prob. | Success Rate | Value |",
+            "|---|---|---:|---:|---:|---:|---:|---:|",
+        ]
+    )
+    for candidate in top_candidates:
+        lines.append(
+            f"| {candidate.task_type} | {' -> '.join(candidate.sequence)} | {candidate.length} | "
+            f"{candidate.occurrence_count} | {candidate.trace_support} | "
+            f"{candidate.min_step_probability:.3f} | {candidate.success_rate:.3f} | {candidate.value_score:.3f} |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "## New Artifacts",
+            "",
+            "- `outputs/tables/dag_subworkflows.csv`",
+            "- `outputs/tables/dag_workflow_reuse.csv`",
+            "- `outputs/tables/dag_compression_summary.csv`",
+            "- `outputs/figures/dag_reuse_compression.png`",
+            "- `outputs/figures/dag_subworkflow_discovery.png`",
+            "- `outputs/increments/dag_workflow_reuse_e2e_report.md`",
+            "",
+            "## Interpretation",
+            "",
+            "This increment changes the role of DAG from a next-action predictor to a workflow-structure miner. The best DAG paths are not just accurate one-step transitions; they are repeated, stable, compressible fragments that can become reusable workflow units.",
         ]
     )
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -309,6 +443,10 @@ def run_experiment(
     assert isinstance(dag_model, DAGWorkflowModel)
     dag_edge_rows = _dag_edge_rows(dag_model)
     dag_depth_rows = _dag_depth_rows(dag_model, test)
+    subworkflow_candidates = mine_reusable_subworkflows(dag_model, train)
+    subworkflow_rows = _subworkflow_rows(subworkflow_candidates)
+    dag_reuse_rows = dag_workflow_reuse_curve(dag_model, test)
+    compression_summary = compress_with_subworkflows(subworkflow_candidates, test)
 
     write_csv(
         tables_dir / "metrics.csv",
@@ -333,6 +471,61 @@ def run_experiment(
         tables_dir / "dag_match_depth.csv",
         dag_depth_rows,
         ["trace_id", "step_index", "task_type", "history", "matched_depth", "truth"],
+    )
+    write_csv(
+        tables_dir / "dag_subworkflows.csv",
+        subworkflow_rows,
+        [
+            "task_type",
+            "sequence",
+            "length",
+            "occurrence_count",
+            "trace_support",
+            "path_probability",
+            "min_step_probability",
+            "success_rate",
+            "mean_tokens_per_occurrence",
+            "saved_steps_per_use",
+            "value_score",
+        ],
+    )
+    write_csv(
+        tables_dir / "dag_workflow_reuse.csv",
+        dag_reuse_rows,
+        [
+            "threshold",
+            "raw_steps",
+            "compressed_units",
+            "proposals",
+            "correct_reuses",
+            "wrong_reuses",
+            "reuse_precision",
+            "false_reuse_rate",
+            "proposed_step_rate",
+            "correct_step_recall",
+            "covered_steps",
+            "mean_reuse_length",
+            "planner_decisions_saved",
+            "compression_ratio",
+            "compression_gain",
+            "net_saved_steps",
+        ],
+    )
+    write_csv(
+        tables_dir / "dag_compression_summary.csv",
+        _single_row(compression_summary),
+        [
+            "candidate_count",
+            "raw_steps",
+            "compressed_units",
+            "macro_uses",
+            "covered_steps",
+            "covered_step_rate",
+            "mean_macro_length",
+            "planner_decisions_saved",
+            "compression_ratio",
+            "compression_gain",
+        ],
     )
     write_csv(
         tables_dir / "threshold_curve.csv",
@@ -387,6 +580,8 @@ def run_experiment(
     plot_cost_savings(threshold_rows, figures_dir / "cost_savings.png")
     plot_per_tool_recall(recall_rows, figures_dir / "per_tool_recall.png")
     plot_dag_workflow_graph(dag_model, figures_dir / "dag_workflow_graph.png")
+    plot_dag_reuse_compression(dag_reuse_rows, figures_dir / "dag_reuse_compression.png")
+    plot_subworkflow_candidates(subworkflow_candidates, figures_dir / "dag_subworkflow_discovery.png")
 
     _write_report(
         output_dir / "report.md",
@@ -404,11 +599,22 @@ def run_experiment(
         threshold_rows=dag_threshold_rows,
         dag_edges=dag_edge_rows,
     )
+    _write_dag_workflow_reuse_report(
+        output_dir / "increments" / "dag_workflow_reuse_e2e_report.md",
+        candidates=subworkflow_candidates,
+        reuse_rows=dag_reuse_rows,
+        compression_summary=compression_summary,
+    )
 
     return {
         "raw_path": str(raw_path),
         "best_model": best_model,
         "metrics": metrics,
+        "dag_workflow_reuse": max(
+            dag_reuse_rows,
+            key=lambda row: (float(row["net_saved_steps"]), float(row["reuse_precision"])),
+        ),
+        "dag_compression_summary": compression_summary,
         "output_dir": str(output_dir),
         "n_events": len(events),
         "n_train": len(train),

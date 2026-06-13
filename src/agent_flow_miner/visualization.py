@@ -13,6 +13,7 @@ import numpy as np
 
 from .dag_model import DAGWorkflowModel
 from .models import StateActionModel
+from .workflow_mining import SubworkflowCandidate
 
 
 def _finish(path: str | Path) -> None:
@@ -249,4 +250,61 @@ def plot_dag_workflow_graph(
     nx.draw_networkx_edge_labels(graph, positions, edge_labels=edge_labels, font_size=6)
     plt.title("DAG Workflow Graph: frequent action-prefix transitions")
     plt.axis("off")
+    _finish(path)
+
+
+def plot_dag_reuse_compression(rows: list[dict[str, float | int]], path: str | Path) -> None:
+    if not rows:
+        return
+    thresholds = [float(row["threshold"]) for row in rows]
+    precision = [float(row["reuse_precision"]) for row in rows]
+    recall = [float(row["correct_step_recall"]) for row in rows]
+    compression_gain = [float(row["compression_gain"]) for row in rows]
+
+    plt.figure(figsize=(8.8, 5.2))
+    plt.plot(thresholds, precision, marker="o", label="Reuse precision")
+    plt.plot(thresholds, recall, marker="s", label="Correct step recall")
+    plt.plot(thresholds, compression_gain, marker="^", label="Compression gain")
+    plt.xlabel("Minimum DAG step probability")
+    plt.ylabel("Rate")
+    plt.ylim(0, 1.05)
+    plt.title("DAG Workflow Reuse and Compression Trade-off")
+    plt.grid(alpha=0.25)
+    plt.legend(loc="best")
+    _finish(path)
+
+
+def plot_subworkflow_candidates(
+    candidates: list[SubworkflowCandidate], path: str | Path, top_n: int = 12
+) -> None:
+    if not candidates:
+        plt.figure(figsize=(9, 4))
+        plt.text(0.5, 0.5, "No subworkflow candidate exceeds thresholds", ha="center", va="center")
+        plt.axis("off")
+        _finish(path)
+        return
+    rows = candidates[:top_n]
+    labels = [
+        f"{row.task_type}: " + " -> ".join(row.sequence)
+        for row in rows
+    ]
+    values = [row.value_score for row in rows]
+    supports = [row.trace_support for row in rows]
+
+    height = max(5.0, 0.48 * len(rows))
+    plt.figure(figsize=(11.5, height))
+    bars = plt.barh(range(len(rows)), values, color="#8CD17D")
+    plt.yticks(range(len(rows)), labels, fontsize=7)
+    plt.gca().invert_yaxis()
+    for bar, support in zip(bars, supports):
+        plt.text(
+            bar.get_width() + max(values) * 0.01,
+            bar.get_y() + bar.get_height() / 2,
+            f"trace_support={support}",
+            va="center",
+            fontsize=7,
+        )
+    plt.xlabel("Reuse value score")
+    plt.title("Discovered DAG Subworkflows")
+    plt.grid(axis="x", alpha=0.25)
     _finish(path)

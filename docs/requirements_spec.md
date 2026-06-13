@@ -10,9 +10,12 @@
 | FR-4 | Report accuracy and recall as core metrics. | `outputs/tables/metrics.csv` includes `accuracy` and `macro_recall`; `per_tool_recall.csv` includes class-level recall. |
 | FR-5 | Estimate probabilistic quality. | Metrics include top-k accuracy, NLL, Brier score, mean confidence. |
 | FR-6 | Analyze confidence-gated reuse. | `threshold_curve.csv` includes reuse coverage, gated accuracy, conservative recall, correct reuse recall, false reuse rate, and net token savings. |
-| FR-7 | Generate visualizations. | Five PNG figures are produced under `outputs/figures/`. |
+| FR-7 | Generate visualizations. | PNG figures are produced under `outputs/figures/`. |
 | FR-8 | Provide a reproducible experiment report. | `outputs/report.md` summarizes data, models, metrics, and threshold findings. |
 | FR-9 | Include tests. | `python -m pytest -q` passes. |
+| FR-10 | Mine reusable DAG subworkflows. | `dag_subworkflows.csv` lists supported, stable action-path candidates. |
+| FR-11 | Evaluate DAG workflow reuse. | `dag_workflow_reuse.csv` reports reuse precision, correct step recall, false reuse rate, and saved decisions across thresholds. |
+| FR-12 | Measure process compression. | `dag_compression_summary.csv` reports raw steps, compressed units, macro uses, coverage, compression ratio, and compression gain. |
 
 ## Non-Functional Requirements
 
@@ -54,6 +57,12 @@ Tables:
 - `confusion_table.csv`
 - `predictions.csv`
 - `predictions.json`
+- `dag_edges.csv`
+- `dag_match_depth.csv`
+- `dag_threshold_curve.csv`
+- `dag_subworkflows.csv`
+- `dag_workflow_reuse.csv`
+- `dag_compression_summary.csv`
 
 Figures:
 
@@ -62,10 +71,15 @@ Figures:
 - `confidence_accuracy.png`
 - `cost_savings.png`
 - `per_tool_recall.png`
+- `dag_workflow_graph.png`
+- `dag_reuse_compression.png`
+- `dag_subworkflow_discovery.png`
 
 Report:
 
 - `outputs/report.md`
+- `outputs/increments/dag_model_report.md`
+- `outputs/increments/dag_workflow_reuse_e2e_report.md`
 
 ## Accuracy and Recall Targets
 
@@ -75,6 +89,8 @@ Because the first run may use synthetic data, the project does not hard-code uni
 2. Any accuracy improvement must be interpreted together with macro recall and per-tool recall.
 3. A confidence threshold is only useful if it keeps acceptable correct-reuse recall, not merely high gated accuracy.
 4. Low-recall tools must be listed as state-abstraction failure cases or data sparsity cases.
+5. DAG workflow reuse must be interpreted with both precision and correct step recall. A high threshold that produces almost no reusable macros is not sufficient.
+6. Process compression must report both compression ratio and coverage, because a small compressed representation is only meaningful if it covers a substantial part of held-out traces.
 
 For a real public benchmark run, an initial practical target is:
 
@@ -93,4 +109,3 @@ per-tool recall diagnostics reported for every tool with support >= 5
 | State abstraction too sparse. | Use smoothing and report support counts. |
 | High confidence hides minority failures. | Report macro recall and per-tool recall alongside accuracy. |
 | Cost savings are speculative. | Treat token savings as a sensitivity analysis until measured logs exist. |
-

@@ -23,8 +23,15 @@ def test_run_experiment_smoke(tmp_path: Path):
     assert (output_dir / "tables" / "metrics.csv").exists()
     assert (output_dir / "tables" / "dag_edges.csv").exists()
     assert (output_dir / "tables" / "dag_threshold_curve.csv").exists()
+    assert (output_dir / "tables" / "dag_subworkflows.csv").exists()
+    assert (output_dir / "tables" / "dag_workflow_reuse.csv").exists()
+    assert (output_dir / "tables" / "dag_compression_summary.csv").exists()
     assert (output_dir / "tables" / "per_tool_recall.csv").exists()
     assert (output_dir / "figures" / "state_action_heatmap.png").stat().st_size > 1000
     assert (output_dir / "figures" / "dag_workflow_graph.png").stat().st_size > 1000
+    assert (output_dir / "figures" / "dag_reuse_compression.png").stat().st_size > 1000
+    assert (output_dir / "figures" / "dag_subworkflow_discovery.png").stat().st_size > 1000
     assert (output_dir / "increments" / "dag_model_report.md").exists()
+    assert (output_dir / "increments" / "dag_workflow_reuse_e2e_report.md").exists()
     assert (output_dir / "report.md").read_text(encoding="utf-8").startswith("# AgentFlowMiner")
+    assert int(summary["dag_compression_summary"]["raw_steps"]) > 0

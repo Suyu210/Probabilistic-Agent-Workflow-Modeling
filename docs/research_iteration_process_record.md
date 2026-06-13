@@ -532,4 +532,39 @@ failure under reuse
 如果要用一句话概括：
 
 > 本项目最重要的成果不是某一个模型，而是把一个模糊的 Agent workflow 复用想法，推进成了一个可验证、可迭代、可继续深化的数学研究问题。
+## 16. 新增迭代记录：DAG 从预测模型转为 workflow-level 结构模型
 
+这一次新增需求来自一个关键认识：
+
+> 判断 AI Agent 方法是否有效，最重要的不是先选择模型，而是先定义问题、目标和度量。
+
+前一轮实验已经说明，DAG 在 next-action prediction 上强于 bigram，但弱于 `state_markov`。如果只用 accuracy 和 macro recall 评价 DAG，就会低估它的独特价值。新的问题定义变成：
+
+```text
+DAG 是否能够发现可复用、可压缩、可迁移的 workflow 结构？
+```
+
+于是本轮把 DAG 的评价目标从单步预测扩展为三件事：
+
+1. workflow 复用：能否在当前 prefix 后提出多步 macro？
+2. 流程压缩：能否把重复 action sequence 压缩成更少的 workflow units？
+3. 子流程发现：能否找出高支持度、高稳定性、高成功率的 reusable subworkflow？
+
+这体现了科研过程中的一次重要转折：
+
+```text
+模型比较 -> 发现评价目标不匹配 -> 重新定义问题 -> 设计 workflow-level 指标 -> 实现 E2E 验证
+```
+
+本轮新增产物包括：
+
+- `src/agent_flow_miner/workflow_mining.py`
+- `outputs/tables/dag_subworkflows.csv`
+- `outputs/tables/dag_workflow_reuse.csv`
+- `outputs/tables/dag_compression_summary.csv`
+- `outputs/figures/dag_reuse_compression.png`
+- `outputs/figures/dag_subworkflow_discovery.png`
+- `outputs/increments/dag_workflow_reuse_e2e_report.md`
+- `docs/increments/2026-06-13-dag-workflow-reuse-compression-subflow-e2e.md`
+
+本轮结果说明：DAG 的主要价值不是替代 `state_markov` 做下一步工具预测，而是作为 workflow graph miner，把重复稳定路径抽象成 reusable workflow unit。这个结论比“DAG 准确率是否最高”更贴近 AgentFlowMiner 的长期研究目标。

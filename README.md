@@ -13,12 +13,16 @@ The first-stage question is deliberately narrow:
   `(task_type, current_phase, previous_tool_type, error_flag, evidence_flag, budget_bucket)`.
 - Baselines:
   `majority`, `bigram_previous_tool`, `state_markov`, `second_order_state`.
+- A DAG workflow graph model:
+  `dag_workflow_graph`.
 - Core metrics:
   `accuracy`, `macro_recall`, per-tool recall, top-k accuracy, NLL, Brier score, calibration bins.
 - Confidence-gated reuse analysis:
   coverage, gated accuracy, recall retained, false reuse rate, planner calls saved, estimated token savings.
+- DAG workflow-mining outputs:
+  reusable subworkflow candidates, online reuse precision/recall, and process compression gain.
 - Visual outputs:
-  heatmap, transition network, confidence-accuracy curve, cost-recall curve, per-tool recall chart.
+  heatmap, transition network, confidence-accuracy curve, cost-recall curve, per-tool recall chart, DAG graph, workflow reuse/compression chart, and subworkflow discovery chart.
 
 ## Quick Start
 
@@ -40,11 +44,17 @@ After `python -m agent_flow_miner.cli run`, the main artifacts are:
 - `outputs/tables/metrics.csv`
 - `outputs/tables/per_tool_recall.csv`
 - `outputs/tables/threshold_curve.csv`
+- `outputs/tables/dag_subworkflows.csv`
+- `outputs/tables/dag_workflow_reuse.csv`
+- `outputs/tables/dag_compression_summary.csv`
 - `outputs/figures/state_action_heatmap.png`
 - `outputs/figures/transition_network.png`
 - `outputs/figures/confidence_accuracy.png`
 - `outputs/figures/cost_savings.png`
 - `outputs/figures/per_tool_recall.png`
+- `outputs/figures/dag_workflow_graph.png`
+- `outputs/figures/dag_reuse_compression.png`
+- `outputs/figures/dag_subworkflow_discovery.png`
 
 ## Use Real Trajectories
 
@@ -79,8 +89,9 @@ python -m agent_flow_miner.cli run --raw-path data/raw/your_traces.jsonl
 - `docs/research_iteration_process_record.md`: independent record of the research-thinking iteration from need to model, validation, problem discovery, and re-abstraction.
 - `docs/increments/2026-06-13-dag-graph-model-design.md`: incremental DAG graph model design.
 - `docs/increments/2026-06-13-dag-graph-e2e-results.md`: incremental E2E DAG comparison results.
+- `docs/increments/2026-06-13-dag-workflow-reuse-compression-subflow-e2e.md`: incremental DAG workflow reuse, process compression, and subworkflow discovery requirement.
 - `references/literature_notes.md`: background literature and source quality notes.
 
 ## Scope Boundary
 
-The first-stage project does **not** build a production agent orchestrator, prompt/memory framework, or full DAG learner. DAG subworkflow extraction is documented as the second-stage extension after the probability model demonstrates predictive value.
+The project does **not** build a production agent orchestrator or prompt/memory framework. It now includes an offline DAG workflow-mining layer that discovers reusable subworkflows, measures process compression, and evaluates DAG macro reuse on held-out traces.

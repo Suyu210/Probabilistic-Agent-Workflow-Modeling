@@ -8,6 +8,8 @@
 | `load_data.py` | JSONL/CSV loading and normalization. |
 | `state_abstraction.py` | Converts events to interpretable discrete states. |
 | `models.py` | Count-based baselines and Markov-style probability models. |
+| `dag_model.py` | Bounded action-prefix DAG model for workflow-order prediction. |
+| `workflow_mining.py` | DAG subworkflow discovery, online macro reuse evaluation, and process compression metrics. |
 | `evaluation.py` | Accuracy, recall, NLL, Brier score, calibration, threshold analysis. |
 | `sample_data.py` | Deterministic synthetic trajectories for reproducible smoke tests. |
 | `visualization.py` | Heatmap, network, calibration, cost/reuse, and recall charts. |
@@ -22,11 +24,19 @@ flowchart LR
   B --> C["State abstraction"]
   C --> D["Train/test split by trace"]
   D --> E["Baselines and Markov models"]
+  D --> K["DAG workflow graph"]
   E --> F["Accuracy and recall metrics"]
   E --> G["Confidence-gated reuse analysis"]
+  K --> L["Subworkflow discovery"]
+  K --> M["DAG macro reuse"]
+  L --> N["Process compression"]
   F --> H["Tables"]
   G --> H
+  L --> H
+  M --> H
+  N --> H
   E --> I["Figures"]
+  K --> I
   H --> J["Report"]
   I --> J
 ```
@@ -68,6 +78,25 @@ The pipeline chooses the best model by:
 
 This makes recall primary. Accuracy breaks ties. The reason is simple: a reusable workflow model that ignores low-frequency tools may look accurate but fail exactly where agents need careful planning.
 
+## DAG Workflow-Mining Layer
+
+The DAG layer has two parts:
+
+```text
+DAGWorkflowModel
+  -> mine_reusable_subworkflows()
+  -> evaluate_dag_workflow_reuse()
+  -> compress_with_subworkflows()
+```
+
+`DAGWorkflowModel` estimates:
+
+```text
+P(a_t | task_type, suffix_k(action_history))
+```
+
+`workflow_mining.py` then treats high-support, high-probability DAG paths as macro candidates. This separates prediction from workflow-structure analysis while reusing the same learned DAG counts.
+
 ## Artifact Layout
 
 ```text
@@ -105,11 +134,14 @@ Each addition should be justified by improved accuracy/recall, especially per-to
 
 ### Stage-2 DAG Mining
 
-A future module can consume high-probability state transitions:
+A DAG workflow-mining module now consumes high-probability action-prefix transitions:
 
 ```text
-state_markov.probabilities_by_state()
+DAGWorkflowModel.counts_by_context
 ```
 
-and mine repeated high-confidence paths into DAG candidates.
+and mines repeated high-confidence paths into reusable subworkflow candidates. Future work can condition those DAG paths on richer state tuples:
 
+```text
+P(a_t | state_t, action_prefix_t)
+```
