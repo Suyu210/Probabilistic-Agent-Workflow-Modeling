@@ -85,6 +85,7 @@ python -m agent_flow_miner.cli run --raw-path data/raw/your_traces.jsonl
 - `docs/research_design.md`: research question, FINER assessment, method design.
 - `docs/mathematical_mapping.md`: domain-to-math abstraction and metric definitions.
 - `docs/requirements_spec.md`: requirements, acceptance criteria, data contract.
+- `docs/requirements_unified_probabilistic_workflow_graph.md`: new requirement analysis for the unified state-conditioned probabilistic workflow graph.
 - `docs/architecture.md`: module structure and data flow.
 - `docs/research_iteration_process_record.md`: independent record of the research-thinking iteration from need to model, validation, problem discovery, and re-abstraction.
 - `docs/increments/2026-06-13-dag-graph-model-design.md`: incremental DAG graph model design.
