@@ -224,3 +224,123 @@ def prediction_rows(predictions: list[Prediction]) -> list[dict[str, str | float
 def prediction_json_rows(predictions: list[Prediction]) -> list[dict[str, object]]:
     return [asdict(prediction) for prediction in predictions]
 
+
+def empirical_conditional_entropy(
+    examples: list[Example],
+    group_key,
+) -> float:
+    """Estimate H(A | group) from empirical counts."""
+
+    if not examples:
+        return 0.0
+    grouped: dict[object, Counter[str]] = defaultdict(Counter)
+    for example in examples:
+        grouped[group_key(example)][example.action] += 1
+    total = len(examples)
+    entropy_sum = 0.0
+    for counts in grouped.values():
+        group_total = sum(counts.values())
+        if group_total == 0:
+            continue
+        group_entropy = 0.0
+        for count in counts.values():
+            probability = count / group_total
+            group_entropy += -probability * math.log2(probability)
+        entropy_sum += (group_total / total) * group_entropy
+    return entropy_sum
+
+
+def conditional_information_rows(examples: list[Example], max_depth: int = 4) -> list[dict[str, float | int]]:
+    """Estimate entropy reductions from state and workflow-prefix information."""
+
+    h_state = empirical_conditional_entropy(examples, lambda item: item.state.key())
+    h_prefix = empirical_conditional_entropy(
+        examples,
+        lambda item: (item.state.task_type, item.history[-max_depth:]),
+    )
+    h_joint = empirical_conditional_entropy(
+        examples,
+        lambda item: (item.state.key(), item.state.task_type, item.history[-max_depth:]),
+    )
+    return [
+        {
+            "n_examples": len(examples),
+            "max_depth": max_depth,
+            "h_action_given_state": h_state,
+            "h_action_given_prefix": h_prefix,
+            "h_action_given_state_prefix": h_joint,
+            "i_action_prefix_given_state": h_state - h_joint,
+            "i_action_state_given_prefix": h_prefix - h_joint,
+            "joint_entropy_reduction_vs_state": h_state - h_joint,
+            "joint_entropy_reduction_vs_prefix": h_prefix - h_joint,
+        }
+    ]
+
+
+def conflict_gain_rows(
+    state_predictions: list[Prediction],
+    dag_predictions: list[Prediction],
+    cascade_predictions: list[Prediction],
+    fusion_predictions: list[Prediction],
+) -> list[dict[str, float | int]]:
+    """Measure fusion value on examples where state and DAG disagree."""
+
+    n = min(
+        len(state_predictions),
+        len(dag_predictions),
+        len(cascade_predictions),
+        len(fusion_predictions),
+    )
+    conflict_indexes = [
+        index
+        for index in range(n)
+        if state_predictions[index].predicted != dag_predictions[index].predicted
+    ]
+    if not conflict_indexes:
+        return [
+            {
+                "conflict_examples": 0,
+                "conflict_rate": 0.0,
+                "cascade_conflict_accuracy": 0.0,
+                "fusion_conflict_accuracy": 0.0,
+                "conflict_gain": 0.0,
+            }
+        ]
+
+    cascade_correct = sum(
+        cascade_predictions[index].predicted == cascade_predictions[index].truth
+        for index in conflict_indexes
+    )
+    fusion_correct = sum(
+        fusion_predictions[index].predicted == fusion_predictions[index].truth
+        for index in conflict_indexes
+    )
+    cascade_accuracy = cascade_correct / len(conflict_indexes)
+    fusion_accuracy = fusion_correct / len(conflict_indexes)
+    return [
+        {
+            "conflict_examples": len(conflict_indexes),
+            "conflict_rate": len(conflict_indexes) / n if n else 0.0,
+            "cascade_conflict_accuracy": cascade_accuracy,
+            "fusion_conflict_accuracy": fusion_accuracy,
+            "conflict_gain": fusion_accuracy - cascade_accuracy,
+        }
+    ]
+
+
+def metric_delta_rows(
+    cascade_metrics: dict[str, float | int | str],
+    fusion_metrics: dict[str, float | int | str],
+) -> list[dict[str, float]]:
+    return [
+        {
+            "delta_accuracy": float(fusion_metrics["accuracy"]) - float(cascade_metrics["accuracy"]),
+            "delta_macro_recall": float(fusion_metrics["macro_recall"]) - float(cascade_metrics["macro_recall"]),
+            "delta_top_k_accuracy": float(fusion_metrics["top_k_accuracy"]) - float(cascade_metrics["top_k_accuracy"]),
+            "delta_nll": float(cascade_metrics["negative_log_likelihood"])
+            - float(fusion_metrics["negative_log_likelihood"]),
+            "delta_brier": float(cascade_metrics["brier_score"]) - float(fusion_metrics["brier_score"]),
+            "delta_mean_confidence": float(fusion_metrics["mean_confidence"])
+            - float(cascade_metrics["mean_confidence"]),
+        }
+    ]

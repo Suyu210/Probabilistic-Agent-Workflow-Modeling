@@ -1,0 +1,2 @@
+candidate_count,raw_steps,compressed_units,macro_uses,covered_steps,covered_step_rate,mean_macro_length,planner_decisions_saved,compression_ratio,compression_gain
+50,514,182,135,467,0.9085603112840467,3.4592592592592593,332,0.3540856031128405,0.6459143968871595

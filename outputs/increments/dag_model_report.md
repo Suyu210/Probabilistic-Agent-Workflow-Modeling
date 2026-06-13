@@ -17,6 +17,8 @@ The DAG model mines bounded action-prefix subworkflows per task type. A node is 
 | state_markov | 0.959 | 0.969 | 0.979 | 0.417 | 0.124 |
 | second_order_state | 0.957 | 0.969 | 0.977 | 0.474 | 0.148 |
 | dag_workflow_graph | 0.868 | 0.927 | 0.967 | 0.797 | 0.302 |
+| cascade_state_dag | 0.944 | 0.955 | 0.986 | 0.531 | 0.175 |
+| state_conditioned_workflow_graph | 0.963 | 0.976 | 0.988 | 0.481 | 0.151 |
 
 ## Interpretation
 

@@ -568,3 +568,142 @@ DAG 是否能够发现可复用、可压缩、可迁移的 workflow 结构？
 - `docs/increments/2026-06-13-dag-workflow-reuse-compression-subflow-e2e.md`
 
 本轮结果说明：DAG 的主要价值不是替代 `state_markov` 做下一步工具预测，而是作为 workflow graph miner，把重复稳定路径抽象成 reusable workflow unit。这个结论比“DAG 准确率是否最高”更贴近 AgentFlowMiner 的长期研究目标。
+
+## 第 6 轮：统一概率图模型与级联方案比较
+
+### 新需求
+
+前几轮讨论后形成一个更深的问题：
+
+```text
+下一步动作预测、当前位置是否稳定、稳定后复用哪段 workflow，
+是否应该由两个独立方法级联完成？
+```
+
+如果 state 模型和 DAG 模型分开做决策，再用规则合并，可能会出现目标不一致、置信度难校准、冲突样本需要额外规则等问题。因此提出新增需求：
+
+```text
+用统一概率图模型在同一空间中完成预测、稳定性判断、workflow 复用、流程压缩和子流程发现。
+```
+
+### 建模抽象
+
+把 agent 当前决策位置写成：
+
+```text
+z_t = (s_t, p_t)
+```
+
+其中：
+
+- `s_t` 是当前离散状态；
+- `p_t` 是 bounded workflow prefix；
+- `a_t` 是下一步动作。
+
+统一模型学习：
+
+```text
+P(a_t | s_t, p_t)
+```
+
+级联方案学习两个边缘视角：
+
+```text
+P(a_t | s_t)
+P(a_t | p_t)
+```
+
+再用规则合并。两者的第一性差异是：
+
+```text
+级联 = decision fusion
+统一 = sufficient-statistic fusion
+```
+
+### 实现
+
+新增代码：
+
+- `src/agent_flow_miner/unified_model.py`
+- `tests/test_unified_model.py`
+
+修改代码：
+
+- `src/agent_flow_miner/evaluation.py`
+- `src/agent_flow_miner/workflow_mining.py`
+- `src/agent_flow_miner/visualization.py`
+- `src/agent_flow_miner/experiment.py`
+
+新增模型：
+
+```text
+cascade_state_dag
+state_conditioned_workflow_graph
+```
+
+重要约束：旧 baseline 顺序保持不变，`dag_workflow_graph` 仍然是第五个模型。
+
+### 验证
+
+命令：
+
+```powershell
+python -m pytest -q
+python -m agent_flow_miner.cli run
+```
+
+结果：
+
+```text
+15 passed
+best_model = state_conditioned_workflow_graph
+```
+
+### 量化发现
+
+融合模型相对级联方案：
+
+| 指标 | 结果 |
+|---|---:|
+| DeltaAccuracy | +0.019 |
+| DeltaMacroRecall | +0.021 |
+| DeltaNLL | +0.050 |
+| DeltaBrier | +0.024 |
+| ConflictGain | +0.137 |
+| DeltaCorrectStepRecall | -0.031 |
+| DeltaCompressionGain | +0.000 |
+| DeltaUtility | -12 |
+
+条件信息结果：
+
+| 指标 | 结果 |
+|---|---:|
+| H(A\|S) | 0.024 |
+| H(A\|P) | 0.220 |
+| H(A\|S,P) | 0.016 |
+| I(A;P\|S) | 0.008 |
+| I(A;S\|P) | 0.204 |
+
+### 研究结论
+
+这轮实验给出一个比预期更有价值的结论：
+
+```text
+统一概率图模型在预测、校准、冲突消解、信息论必要性上成立；
+但在当前合成数据上，workflow 复用和压缩收益尚未超过级联方案。
+```
+
+这说明融合方法不是“天然全胜”，它的优势首先体现在统一决策和冲突处理；workflow 复用层面的额外收益需要更真实的 benchmark、更丰富的状态变量，或者把 backoff 权重从固定规则改成可学习参数。
+
+### 新交付件
+
+- `docs/requirements_unified_probabilistic_workflow_graph.md`
+- `docs/increments/2026-06-13-unified-probabilistic-workflow-graph-e2e.md`
+- `outputs/increments/unified_probabilistic_workflow_graph_report.md`
+- `outputs/tables/fusion_vs_cascade_value.csv`
+- `outputs/tables/unified_information_gain.csv`
+- `outputs/tables/fusion_vs_cascade_conflicts.csv`
+- `outputs/figures/fusion_vs_cascade_value.png`
+- `outputs/figures/unified_information_gain.png`
+- `outputs/figures/fusion_cascade_reuse_comparison.png`
+- `outputs/figures/unified_context_stability.png`

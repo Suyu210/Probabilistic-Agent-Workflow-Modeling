@@ -15,14 +15,20 @@ The first-stage question is deliberately narrow:
   `majority`, `bigram_previous_tool`, `state_markov`, `second_order_state`.
 - A DAG workflow graph model:
   `dag_workflow_graph`.
+- A unified state-conditioned workflow graph model:
+  `state_conditioned_workflow_graph`.
+- A two-stage comparison baseline:
+  `cascade_state_dag`.
 - Core metrics:
   `accuracy`, `macro_recall`, per-tool recall, top-k accuracy, NLL, Brier score, calibration bins.
 - Confidence-gated reuse analysis:
   coverage, gated accuracy, recall retained, false reuse rate, planner calls saved, estimated token savings.
 - DAG workflow-mining outputs:
   reusable subworkflow candidates, online reuse precision/recall, and process compression gain.
+- Fusion-vs-cascade outputs:
+  conditional information gain, conflict-set accuracy, stable-window reuse, and compression comparison.
 - Visual outputs:
-  heatmap, transition network, confidence-accuracy curve, cost-recall curve, per-tool recall chart, DAG graph, workflow reuse/compression chart, and subworkflow discovery chart.
+  heatmap, transition network, confidence-accuracy curve, cost-recall curve, per-tool recall chart, DAG graph, workflow reuse/compression chart, subworkflow discovery chart, fusion value chart, information-gain chart, and context-stability scatter.
 
 ## Quick Start
 
@@ -47,6 +53,11 @@ After `python -m agent_flow_miner.cli run`, the main artifacts are:
 - `outputs/tables/dag_subworkflows.csv`
 - `outputs/tables/dag_workflow_reuse.csv`
 - `outputs/tables/dag_compression_summary.csv`
+- `outputs/tables/fusion_vs_cascade_value.csv`
+- `outputs/tables/unified_information_gain.csv`
+- `outputs/tables/unified_context_stability.csv`
+- `outputs/tables/cascade_workflow_reuse.csv`
+- `outputs/tables/fusion_workflow_reuse.csv`
 - `outputs/figures/state_action_heatmap.png`
 - `outputs/figures/transition_network.png`
 - `outputs/figures/confidence_accuracy.png`
@@ -55,6 +66,10 @@ After `python -m agent_flow_miner.cli run`, the main artifacts are:
 - `outputs/figures/dag_workflow_graph.png`
 - `outputs/figures/dag_reuse_compression.png`
 - `outputs/figures/dag_subworkflow_discovery.png`
+- `outputs/figures/fusion_vs_cascade_value.png`
+- `outputs/figures/unified_information_gain.png`
+- `outputs/figures/fusion_cascade_reuse_comparison.png`
+- `outputs/figures/unified_context_stability.png`
 
 ## Use Real Trajectories
 
@@ -91,8 +106,9 @@ python -m agent_flow_miner.cli run --raw-path data/raw/your_traces.jsonl
 - `docs/increments/2026-06-13-dag-graph-model-design.md`: incremental DAG graph model design.
 - `docs/increments/2026-06-13-dag-graph-e2e-results.md`: incremental E2E DAG comparison results.
 - `docs/increments/2026-06-13-dag-workflow-reuse-compression-subflow-e2e.md`: incremental DAG workflow reuse, process compression, and subworkflow discovery requirement.
+- `docs/increments/2026-06-13-unified-probabilistic-workflow-graph-e2e.md`: E2E unified state-prefix graph implementation and fusion-vs-cascade results.
 - `references/literature_notes.md`: background literature and source quality notes.
 
 ## Scope Boundary
 
-The project does **not** build a production agent orchestrator or prompt/memory framework. It now includes an offline DAG workflow-mining layer that discovers reusable subworkflows, measures process compression, and evaluates DAG macro reuse on held-out traces.
+The project does **not** build a production agent orchestrator or prompt/memory framework. It now includes offline DAG workflow mining plus a unified probabilistic state-prefix graph that evaluates next-action prediction, conflict resolution, stable workflow reuse, process compression, and subworkflow discovery on held-out traces.

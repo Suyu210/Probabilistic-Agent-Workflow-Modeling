@@ -9,8 +9,9 @@
 | `state_abstraction.py` | Converts events to interpretable discrete states. |
 | `models.py` | Count-based baselines and Markov-style probability models. |
 | `dag_model.py` | Bounded action-prefix DAG model for workflow-order prediction. |
-| `workflow_mining.py` | DAG subworkflow discovery, online macro reuse evaluation, and process compression metrics. |
-| `evaluation.py` | Accuracy, recall, NLL, Brier score, calibration, threshold analysis. |
+| `unified_model.py` | Cascade baseline and unified state-conditioned workflow graph model. |
+| `workflow_mining.py` | DAG subworkflow discovery, stable-window workflow reuse evaluation, and process compression metrics. |
+| `evaluation.py` | Accuracy, recall, NLL, Brier score, calibration, threshold analysis, information gain, and fusion-vs-cascade deltas. |
 | `sample_data.py` | Deterministic synthetic trajectories for reproducible smoke tests. |
 | `visualization.py` | Heatmap, network, calibration, cost/reuse, and recall charts. |
 | `experiment.py` | End-to-end run orchestration and artifact writing. |
@@ -25,18 +26,24 @@ flowchart LR
   C --> D["Train/test split by trace"]
   D --> E["Baselines and Markov models"]
   D --> K["DAG workflow graph"]
+  D --> O["Unified state-prefix workflow graph"]
   E --> F["Accuracy and recall metrics"]
   E --> G["Confidence-gated reuse analysis"]
   K --> L["Subworkflow discovery"]
   K --> M["DAG macro reuse"]
+  O --> P["Fusion-vs-cascade evaluation"]
+  O --> Q["State-conditioned stable-window reuse"]
   L --> N["Process compression"]
   F --> H["Tables"]
   G --> H
   L --> H
   M --> H
   N --> H
+  P --> H
+  Q --> H
   E --> I["Figures"]
   K --> I
+  O --> I
   H --> J["Report"]
   I --> J
 ```
@@ -145,3 +152,24 @@ and mines repeated high-confidence paths into reusable subworkflow candidates. F
 ```text
 P(a_t | state_t, action_prefix_t)
 ```
+
+## Unified Probabilistic Workflow Graph
+
+The unified model estimates:
+
+```text
+P(a_t | s_t, p_t)
+```
+
+where `s_t` is the abstract agent state and `p_t` is a bounded action-history suffix. It backs off to `P(a|s)`, `P(a|p)`, and the global action prior when the joint context is sparse.
+
+The comparison baseline is `cascade_state_dag`, which combines the existing state model and DAG model after each has produced a probability distribution. The main research question is whether fusing the sufficient statistics before decision improves accuracy, recall, calibration, conflict handling, and workflow reuse.
+
+Additional artifacts:
+
+- `outputs/tables/fusion_vs_cascade_value.csv`
+- `outputs/tables/unified_information_gain.csv`
+- `outputs/tables/unified_context_stability.csv`
+- `outputs/figures/fusion_vs_cascade_value.png`
+- `outputs/figures/unified_information_gain.png`
+- `outputs/figures/fusion_cascade_reuse_comparison.png`

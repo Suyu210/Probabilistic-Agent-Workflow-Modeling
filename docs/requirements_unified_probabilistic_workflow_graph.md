@@ -1166,3 +1166,132 @@ P(a_t | s_t, p_t)
 - 信息贡献分析。
 
 从需求角度看，它是 AgentFlowMiner 下一阶段最自然的主线需求；从数学角度看，它是在 `state space × workflow-prefix space` 的乘积空间上学习 agent 行为分布。
+
+## 19. E2E 实现与量化验收结果
+
+本需求已经完成一次端到端增量实现。实现保持旧 baseline 顺序不变：
+
+```text
+majority
+bigram_previous_tool
+state_markov
+second_order_state
+dag_workflow_graph
+```
+
+并在其后追加：
+
+```text
+cascade_state_dag
+state_conditioned_workflow_graph
+```
+
+### 19.1 新增代码交付件
+
+| 文件 | 内容 |
+|---|---|
+| `src/agent_flow_miner/unified_model.py` | 统一概率图模型与级联对照模型 |
+| `src/agent_flow_miner/evaluation.py` | 条件熵、条件互信息、冲突收益、fusion-vs-cascade 增量指标 |
+| `src/agent_flow_miner/workflow_mining.py` | 通用模型稳定窗口复用、概率子流程发现 |
+| `src/agent_flow_miner/visualization.py` | fusion-vs-cascade 收益、信息增益、复用压缩、稳定上下文图 |
+| `src/agent_flow_miner/experiment.py` | E2E 训练、评估、表格、图、报告生成 |
+| `tests/test_unified_model.py` | 联合上下文、信息增益、通用复用评估测试 |
+
+### 19.2 本次 E2E 量化结论
+
+默认合成轨迹运行规模：
+
+```text
+events = 1713
+train examples = 1199
+test examples = 514
+```
+
+融合模型相对级联模型的预测收益：
+
+| 指标 | 结果 |
+|---|---:|
+| DeltaAccuracy | +0.019 |
+| DeltaMacroRecall | +0.021 |
+| DeltaTopKAccuracy | +0.002 |
+| DeltaNLL | +0.050 |
+| DeltaBrier | +0.024 |
+| ConflictGain | +0.137 |
+
+解释：`DeltaNLL` 与 `DeltaBrier` 定义为 cascade loss minus fusion loss，因此为正表示融合模型概率质量更好。`ConflictGain=+0.137` 表示在 state 与 DAG 预测不一致的 73 个样本上，统一模型比级联规则更能处理冲突。
+
+信息增益结果：
+
+| 指标 | 结果 |
+|---|---:|
+| H(A\|S) | 0.024 |
+| H(A\|P) | 0.220 |
+| H(A\|S,P) | 0.016 |
+| I(A;P\|S) | 0.008 |
+| I(A;S\|P) | 0.204 |
+
+解释：`H(A|S,P)` 低于 `H(A|S)` 与 `H(A|P)`，说明联合空间确实降低了动作不确定性。`I(A;S|P)` 明显为正，说明仅靠 workflow prefix 不够，state 对下一步动作仍有独立贡献。
+
+workflow 稳定窗口复用结果：
+
+| 方法 | Reuse Precision | Correct Step Recall | Compression Gain | Net Saved Steps |
+|---|---:|---:|---:|---:|
+| Cascade | 1.000 | 0.860 | 0.605 | 311 |
+| Unified | 1.000 | 0.829 | 0.582 | 299 |
+
+字典式子流程压缩结果：
+
+| 方法 | Compression Gain | Covered Step Rate |
+|---|---:|---:|
+| Cascade | 0.646 | 0.909 |
+| Unified | 0.646 | 0.909 |
+
+### 19.3 对“融合相对级联独特价值”的结论
+
+本次实验支持的结论：
+
+1. 统一概率图模型在 next-action prediction 上优于级联方案，accuracy、macro recall、NLL、Brier 均改善。
+2. 统一模型在 state 与 DAG 冲突样本上明显更强，说明“统一空间决策”确实减少了后处理规则的冲突损失。
+3. 条件互信息表明 state 与 workflow prefix 并非完全冗余，联合建模有数学必要性。
+
+本次实验尚未支持的结论：
+
+1. 在当前合成数据和当前固定 backoff 权重下，统一模型的 workflow 稳定窗口复用收益没有超过级联方案。
+2. 字典式压缩收益与级联持平，说明当前子流程发现主要由轨迹重复结构决定，state-conditioned 约束还没有带来额外压缩增益。
+
+因此，本需求的科学结论应表述为：
+
+```text
+统一概率图模型已经验证出预测、校准、冲突消解和信息论层面的独特价值；
+但在 workflow 复用与流程压缩层面，仍需要真实 benchmark、更丰富状态变量或可学习 backoff 权重来验证额外收益。
+```
+
+### 19.4 新增输出
+
+| 输出 | 内容 |
+|---|---|
+| `outputs/tables/fusion_vs_cascade_value.csv` | 融合模型相对级联模型的增量收益 |
+| `outputs/tables/unified_information_gain.csv` | 条件熵与条件互信息 |
+| `outputs/tables/fusion_vs_cascade_conflicts.csv` | 冲突样本收益 |
+| `outputs/tables/unified_context_stability.csv` | 联合上下文稳定性 |
+| `outputs/tables/cascade_workflow_reuse.csv` | 级联稳定窗口复用曲线 |
+| `outputs/tables/fusion_workflow_reuse.csv` | 融合稳定窗口复用曲线 |
+| `outputs/figures/fusion_vs_cascade_value.png` | 增量收益条形图 |
+| `outputs/figures/unified_information_gain.png` | 信息增益图 |
+| `outputs/figures/fusion_cascade_reuse_comparison.png` | 复用/压缩曲线对比 |
+| `outputs/figures/unified_context_stability.png` | 稳定上下文散点图 |
+| `outputs/increments/unified_probabilistic_workflow_graph_report.md` | E2E 增量实验报告 |
+
+### 19.5 验证命令
+
+```powershell
+python -m pytest -q
+python -m agent_flow_miner.cli run
+```
+
+本次验证结果：
+
+```text
+15 passed
+best_model = state_conditioned_workflow_graph
+```

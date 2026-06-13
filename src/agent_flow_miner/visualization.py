@@ -274,6 +274,171 @@ def plot_dag_reuse_compression(rows: list[dict[str, float | int]], path: str | P
     _finish(path)
 
 
+def plot_fusion_vs_cascade_deltas(rows: list[dict[str, float | int]], path: str | Path) -> None:
+    """Visualize signed value deltas where positive means fusion is better."""
+
+    if not rows:
+        return
+    row = rows[0]
+    fields = [
+        ("delta_accuracy", "Accuracy"),
+        ("delta_macro_recall", "Macro recall"),
+        ("delta_nll", "NLL"),
+        ("delta_brier", "Brier"),
+        ("delta_correct_step_recall", "Reuse recall"),
+        ("delta_compression_gain", "Compression"),
+        ("delta_utility", "Utility"),
+    ]
+    available = [(field, label) for field, label in fields if field in row]
+    if not available:
+        return
+
+    metric_items = [(field, label) for field, label in available if field != "delta_utility"]
+    utility_items = [(field, label) for field, label in available if field == "delta_utility"]
+
+    if utility_items and metric_items:
+        fig, axes = plt.subplots(1, 2, figsize=(11.5, 5.2), gridspec_kw={"width_ratios": [4, 1]})
+    else:
+        fig, axis = plt.subplots(figsize=(9.5, 5.2))
+        axes = [axis]
+
+    def draw_bars(axis, items: list[tuple[str, str]], ylabel: str) -> None:
+        labels = [label for _, label in items]
+        values = [float(row[field]) for field, _ in items]
+        colors = ["#59A14F" if value >= 0 else "#E15759" for value in values]
+        bars = axis.bar(labels, values, color=colors)
+        axis.axhline(0, color="#333333", linewidth=0.8)
+        max_abs = max(abs(value) for value in values) if values else 1.0
+        for bar, value in zip(bars, values):
+            va = "bottom" if value >= 0 else "top"
+            offset = 0.04 * max_abs if value >= 0 else -0.04 * max_abs
+            axis.text(
+                bar.get_x() + bar.get_width() / 2,
+                value + offset,
+                f"{value:+.3f}",
+                ha="center",
+                va=va,
+                fontsize=8,
+            )
+        axis.set_ylabel(ylabel)
+        axis.grid(axis="y", alpha=0.25)
+        axis.tick_params(axis="x", rotation=20)
+
+    if utility_items and metric_items:
+        draw_bars(axes[0], metric_items, "Rate/loss improvement")
+        draw_bars(axes[1], utility_items, "Step utility")
+        axes[0].set_title("Prediction and workflow-rate deltas")
+        axes[1].set_title("Utility")
+    else:
+        draw_bars(axes[0], available, "Fusion minus cascade improvement")
+    fig.suptitle("Unified Probabilistic Graph Value vs Two-Stage Cascade")
+    _finish(path)
+
+
+def plot_information_gain(rows: list[dict[str, float | int]], path: str | Path) -> None:
+    """Plot empirical entropy and conditional information terms."""
+
+    if not rows:
+        return
+    row = rows[0]
+    fields = [
+        ("h_action_given_state", "H(A|S)"),
+        ("h_action_given_prefix", "H(A|P)"),
+        ("h_action_given_state_prefix", "H(A|S,P)"),
+        ("i_action_prefix_given_state", "I(A;P|S)"),
+        ("i_action_state_given_prefix", "I(A;S|P)"),
+    ]
+    labels = [label for field, label in fields if field in row]
+    values = [float(row[field]) for field, _ in fields if field in row]
+    if not values:
+        return
+
+    plt.figure(figsize=(8.8, 5.2))
+    colors = ["#4E79A7", "#F28E2B", "#76B7B2", "#59A14F", "#EDC948"][: len(values)]
+    bars = plt.bar(labels, values, color=colors)
+    for bar, value in zip(bars, values):
+        plt.text(
+            bar.get_x() + bar.get_width() / 2,
+            value + 0.02,
+            f"{value:.3f}",
+            ha="center",
+            va="bottom",
+            fontsize=8,
+        )
+    plt.ylabel("Bits")
+    plt.title("State-Prefix Information Gain for Next-Action Prediction")
+    plt.grid(axis="y", alpha=0.25)
+    _finish(path)
+
+
+def plot_workflow_reuse_comparison(
+    cascade_rows: list[dict[str, float | int]],
+    fusion_rows: list[dict[str, float | int]],
+    path: str | Path,
+) -> None:
+    """Compare cascade and fusion macro reuse over probability thresholds."""
+
+    if not cascade_rows or not fusion_rows:
+        return
+    cascade_thresholds = [float(row["threshold"]) for row in cascade_rows]
+    fusion_thresholds = [float(row["threshold"]) for row in fusion_rows]
+    cascade_recall = [float(row["correct_step_recall"]) for row in cascade_rows]
+    fusion_recall = [float(row["correct_step_recall"]) for row in fusion_rows]
+    cascade_compression = [float(row["compression_gain"]) for row in cascade_rows]
+    fusion_compression = [float(row["compression_gain"]) for row in fusion_rows]
+
+    plt.figure(figsize=(9.2, 5.3))
+    plt.plot(cascade_thresholds, cascade_recall, marker="o", color="#4E79A7", label="Cascade reuse recall")
+    plt.plot(fusion_thresholds, fusion_recall, marker="s", color="#59A14F", label="Fusion reuse recall")
+    plt.plot(
+        cascade_thresholds,
+        cascade_compression,
+        marker="^",
+        linestyle="--",
+        color="#A0CBE8",
+        label="Cascade compression gain",
+    )
+    plt.plot(
+        fusion_thresholds,
+        fusion_compression,
+        marker="v",
+        linestyle="--",
+        color="#8CD17D",
+        label="Fusion compression gain",
+    )
+    plt.xlabel("Minimum model step probability")
+    plt.ylabel("Rate")
+    plt.ylim(0, 1.05)
+    plt.title("Workflow Reuse and Compression: Cascade vs Unified Graph")
+    plt.grid(alpha=0.25)
+    plt.legend(loc="best")
+    _finish(path)
+
+
+def plot_context_stability_scatter(
+    rows: list[dict[str, float | int | str]],
+    path: str | Path,
+) -> None:
+    """Show support, confidence, and entropy of stable unified contexts."""
+
+    if not rows:
+        return
+    support = [float(row["support"]) for row in rows]
+    confidence = [float(row["confidence"]) for row in rows]
+    entropy = [float(row["entropy"]) for row in rows]
+    sizes = [40 + 18 * value for value in support]
+
+    plt.figure(figsize=(8.8, 5.4))
+    scatter = plt.scatter(support, confidence, s=sizes, c=entropy, cmap="viridis_r", alpha=0.78)
+    plt.colorbar(scatter, label="Entropy (lower is more stable)")
+    plt.xlabel("State-prefix support")
+    plt.ylabel("Top-action probability")
+    plt.ylim(0, 1.05)
+    plt.title("Unified Context Stability: Support vs Confidence")
+    plt.grid(alpha=0.25)
+    _finish(path)
+
+
 def plot_subworkflow_candidates(
     candidates: list[SubworkflowCandidate], path: str | Path, top_n: int = 12
 ) -> None:
