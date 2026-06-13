@@ -67,6 +67,7 @@ class Example:
     cost_tokens: int
     latency_ms: int
     previous_state: State | None = None
+    history: tuple[str, ...] = field(default_factory=tuple)
 
 
 @dataclass(frozen=True)
@@ -77,4 +78,3 @@ class Prediction:
     probabilities: dict[str, float]
     trace_id: str
     step_index: int
-

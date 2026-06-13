@@ -1,0 +1,163 @@
+task_type,source,action,target,count,probability
+coding,TASK_PRIOR,edit_code,edit_code,86,0.28289473684210525
+coding,TASK_PRIOR,run_tests,run_tests,85,0.27960526315789475
+coding,edit_code,run_tests,edit_code -> run_tests,76,0.8837209302325582
+data_analysis,TASK_PRIOR,evaluate_model,evaluate_model,49,0.16225165562913907
+data_analysis,TASK_PRIOR,planner,planner,49,0.16225165562913907
+research,TASK_PRIOR,search,search,48,0.1605351170568562
+coding,TASK_PRIOR,planner,planner,47,0.15460526315789475
+customer_service,TASK_PRIOR,planner,planner,46,0.1564625850340136
+research,TASK_PRIOR,planner,planner,45,0.1505016722408027
+coding,TASK_PRIOR,inspect_code,inspect_code,45,0.14802631578947367
+customer_service,TASK_PRIOR,update_record,update_record,44,0.14965986394557823
+coding,inspect_code,edit_code,inspect_code -> edit_code,43,0.9555555555555556
+research,planner,search,planner -> search,42,0.9333333333333333
+customer_service,TASK_PRIOR,search_catalog,search_catalog,42,0.14285714285714285
+customer_service,TASK_PRIOR,verify,verify,42,0.14285714285714285
+research,TASK_PRIOR,extract,extract,42,0.14046822742474915
+research,TASK_PRIOR,final,final,42,0.14046822742474915
+data_analysis,TASK_PRIOR,fit_model,fit_model,42,0.1390728476821192
+customer_service,lookup_account,search_catalog,lookup_account -> search_catalog,41,1.0
+customer_service,planner -> lookup_account,search_catalog,planner -> lookup_account -> search_catalog,41,1.0
+data_analysis,clean_data,fit_model,clean_data -> fit_model,41,1.0
+research,synthesize,final,synthesize -> final,41,1.0
+customer_service,search_catalog,update_record,search_catalog -> update_record,41,0.9761904761904762
+customer_service,verify,final,verify -> final,41,0.9761904761904762
+customer_service,planner,lookup_account,planner -> lookup_account,41,0.9111111111111111
+coding,planner,inspect_code,planner -> inspect_code,41,0.8723404255319149
+customer_service,TASK_PRIOR,final,final,41,0.13945578231292516
+customer_service,TASK_PRIOR,lookup_account,lookup_account,41,0.13945578231292516
+research,TASK_PRIOR,synthesize,synthesize,41,0.13712374581939799
+research,TASK_PRIOR,verify,verify,41,0.13712374581939799
+data_analysis,TASK_PRIOR,clean_data,clean_data,41,0.1357615894039735
+data_analysis,TASK_PRIOR,final,final,41,0.1357615894039735
+coding,TASK_PRIOR,final,final,41,0.13486842105263158
+coding,planner -> inspect_code -> edit_code,run_tests,planner -> inspect_code -> edit_code -> run_tests,40,1.0
+coding,planner -> inspect_code,edit_code,planner -> inspect_code -> edit_code,40,0.975609756097561
+customer_service,lookup_account -> search_catalog,update_record,lookup_account -> search_catalog -> update_record,40,0.975609756097561
+customer_service,planner -> lookup_account -> search_catalog,update_record,planner -> lookup_account -> search_catalog -> update_record,40,0.975609756097561
+data_analysis,fit_model,evaluate_model,fit_model -> evaluate_model,40,0.9523809523809523
+coding,inspect_code -> edit_code,run_tests,inspect_code -> edit_code -> run_tests,40,0.9302325581395349
+data_analysis,planner,load_data,planner -> load_data,40,0.8333333333333334
+research,TASK_PRIOR,browse,browse,40,0.13377926421404682
+data_analysis,TASK_PRIOR,load_data,load_data,40,0.13245033112582782
+data_analysis,TASK_PRIOR,plot_results,plot_results,40,0.13245033112582782
+data_analysis,load_data -> clean_data,fit_model,load_data -> clean_data -> fit_model,39,1.0
+data_analysis,planner -> load_data -> clean_data,fit_model,planner -> load_data -> clean_data -> fit_model,39,1.0
+research,verify -> synthesize,final,verify -> synthesize -> final,39,1.0
+data_analysis,load_data,clean_data,load_data -> clean_data,39,0.975
+data_analysis,planner -> load_data,clean_data,planner -> load_data -> clean_data,39,0.975
+data_analysis,clean_data -> fit_model,evaluate_model,clean_data -> fit_model -> evaluate_model,39,0.9512195121951219
+research,verify,synthesize,verify -> synthesize,39,0.9512195121951219
+research,extract,verify,extract -> verify,39,0.9285714285714286
+research,planner -> search,browse,planner -> search -> browse,39,0.9285714285714286
+research,search,browse,search -> browse,39,0.8125
+customer_service,send_message,verify,send_message -> verify,38,1.0
+research,extract -> verify -> synthesize,final,extract -> verify -> synthesize -> final,38,1.0
+research,extract -> verify,synthesize,extract -> verify -> synthesize,38,0.9743589743589743
+data_analysis,fit_model -> evaluate_model,plot_results,fit_model -> evaluate_model -> plot_results,38,0.95
+data_analysis,evaluate_model,plot_results,evaluate_model -> plot_results,38,0.7755102040816326
+coding,run_tests,final,run_tests -> final,38,0.4523809523809524
+customer_service,TASK_PRIOR,send_message,send_message,38,0.1292517006802721
+customer_service,search_catalog -> update_record -> send_message,verify,search_catalog -> update_record -> send_message -> verify,37,1.0
+customer_service,update_record -> send_message,verify,update_record -> send_message -> verify,37,1.0
+customer_service,send_message -> verify,final,send_message -> verify -> final,37,0.9736842105263158
+data_analysis,clean_data -> fit_model -> evaluate_model,plot_results,clean_data -> fit_model -> evaluate_model -> plot_results,37,0.9487179487179487
+data_analysis,load_data -> clean_data -> fit_model,evaluate_model,load_data -> clean_data -> fit_model -> evaluate_model,37,0.9487179487179487
+customer_service,search_catalog -> update_record,send_message,search_catalog -> update_record -> send_message,37,0.9024390243902439
+customer_service,update_record,send_message,update_record -> send_message,37,0.8409090909090909
+customer_service,update_record -> send_message -> verify,final,update_record -> send_message -> verify -> final,36,0.972972972972973
+customer_service,lookup_account -> search_catalog -> update_record,send_message,lookup_account -> search_catalog -> update_record -> send_message,36,0.9
+coding,run_tests,edit_code,run_tests -> edit_code,35,0.4166666666666667
+coding,edit_code -> run_tests,final,edit_code -> run_tests -> final,34,0.4473684210526316
+research,planner -> search -> browse,extract,planner -> search -> browse -> extract,33,0.8461538461538461
+research,search -> browse,extract,search -> browse -> extract,33,0.8461538461538461
+data_analysis,plot_results,final,plot_results -> final,33,0.825
+research,browse,extract,browse -> extract,33,0.825
+coding,edit_code -> run_tests,edit_code,edit_code -> run_tests -> edit_code,33,0.4342105263157895
+coding,inspect_code -> edit_code -> run_tests,edit_code,inspect_code -> edit_code -> run_tests -> edit_code,32,0.8
+research,browse -> extract,verify,browse -> extract -> verify,31,0.9393939393939394
+research,search -> browse -> extract,verify,search -> browse -> extract -> verify,31,0.9393939393939394
+coding,run_tests -> edit_code,run_tests,run_tests -> edit_code -> run_tests,31,0.8857142857142857
+data_analysis,evaluate_model -> plot_results,final,evaluate_model -> plot_results -> final,31,0.8157894736842105
+data_analysis,fit_model -> evaluate_model -> plot_results,final,fit_model -> evaluate_model -> plot_results -> final,31,0.8157894736842105
+coding,run_tests -> edit_code -> run_tests,final,run_tests -> edit_code -> run_tests -> final,30,0.967741935483871
+research,browse -> extract -> verify,synthesize,browse -> extract -> verify -> synthesize,30,0.967741935483871
+coding,edit_code -> run_tests -> edit_code,run_tests,edit_code -> run_tests -> edit_code -> run_tests,30,0.9090909090909091
+data_analysis,evaluate_model -> plot_results,evaluate_model,evaluate_model -> plot_results -> evaluate_model,7,0.18421052631578946
+data_analysis,fit_model -> evaluate_model -> plot_results,evaluate_model,fit_model -> evaluate_model -> plot_results -> evaluate_model,7,0.18421052631578946
+data_analysis,plot_results,evaluate_model,plot_results -> evaluate_model,7,0.175
+data_analysis,evaluate_model,final,evaluate_model -> final,7,0.14285714285714285
+research,search -> extract,verify,search -> extract -> verify,6,1.0
+research,search -> extract -> verify,synthesize,search -> extract -> verify -> synthesize,6,1.0
+data_analysis,evaluate_model -> plot_results -> evaluate_model,final,evaluate_model -> plot_results -> evaluate_model -> final,6,0.8571428571428571
+data_analysis,plot_results -> evaluate_model,final,plot_results -> evaluate_model -> final,6,0.8571428571428571
+research,search,extract,search -> extract,6,0.125
+coding,run_tests,run_tests,run_tests -> run_tests,6,0.07142857142857142
+coding,edit_code,edit_code,edit_code -> edit_code,6,0.06976744186046512
+coding,edit_code -> edit_code -> run_tests,final,edit_code -> edit_code -> run_tests -> final,4,1.0
+research,browse -> search,extract,browse -> search -> extract,4,1.0
+research,browse -> search -> extract,verify,browse -> search -> extract -> verify,4,1.0
+research,search -> browse -> search,extract,search -> browse -> search -> extract,4,1.0
+coding,edit_code -> edit_code,run_tests,edit_code -> edit_code -> run_tests,4,0.6666666666666666
+research,planner -> search -> browse,search,planner -> search -> browse -> search,4,0.10256410256410256
+research,search -> browse,search,search -> browse -> search,4,0.10256410256410256
+research,browse,search,browse -> search,4,0.1
+coding,edit_code -> run_tests,run_tests,edit_code -> run_tests -> run_tests,4,0.05263157894736842
+coding,edit_code -> run_tests -> inspect_code,edit_code,edit_code -> run_tests -> inspect_code -> edit_code,3,1.0
+coding,run_tests -> inspect_code,edit_code,run_tests -> inspect_code -> edit_code,3,1.0
+customer_service,search_catalog -> update_record -> update_record,verify,search_catalog -> update_record -> update_record -> verify,3,1.0
+customer_service,update_record -> update_record,verify,update_record -> update_record -> verify,3,1.0
+customer_service,update_record -> update_record -> verify,final,update_record -> update_record -> verify -> final,3,1.0
+customer_service,update_record -> verify,final,update_record -> verify -> final,3,1.0
+coding,run_tests -> edit_code,edit_code,run_tests -> edit_code -> edit_code,3,0.08571428571428572
+coding,inspect_code -> edit_code -> run_tests,inspect_code,inspect_code -> edit_code -> run_tests -> inspect_code,3,0.075
+coding,inspect_code -> edit_code -> run_tests,run_tests,inspect_code -> edit_code -> run_tests -> run_tests,3,0.075
+customer_service,lookup_account -> search_catalog -> update_record,update_record,lookup_account -> search_catalog -> update_record -> update_record,3,0.075
+customer_service,search_catalog -> update_record,update_record,search_catalog -> update_record -> update_record,3,0.07317073170731707
+customer_service,update_record,update_record,update_record -> update_record,3,0.06818181818181818
+customer_service,update_record,verify,update_record -> verify,3,0.06818181818181818
+coding,edit_code -> run_tests,inspect_code,edit_code -> run_tests -> inspect_code,3,0.039473684210526314
+coding,run_tests,inspect_code,run_tests -> inspect_code,3,0.03571428571428571
+coding,inspect_code -> edit_code -> edit_code,run_tests,inspect_code -> edit_code -> edit_code -> run_tests,2,1.0
+coding,planner -> run_tests,final,planner -> run_tests -> final,2,1.0
+coding,run_tests -> run_tests -> run_tests,final,run_tests -> run_tests -> run_tests -> final,2,1.0
+data_analysis,clean_data -> fit_model -> planner,plot_results,clean_data -> fit_model -> planner -> plot_results,2,1.0
+data_analysis,fit_model -> planner,plot_results,fit_model -> planner -> plot_results,2,1.0
+data_analysis,fit_model -> planner -> plot_results,final,fit_model -> planner -> plot_results -> final,2,1.0
+data_analysis,planner -> clean_data,fit_model,planner -> clean_data -> fit_model,2,1.0
+data_analysis,planner -> clean_data -> fit_model,evaluate_model,planner -> clean_data -> fit_model -> evaluate_model,2,1.0
+data_analysis,planner -> planner,clean_data,planner -> planner -> clean_data,2,1.0
+data_analysis,planner -> planner -> clean_data,fit_model,planner -> planner -> clean_data -> fit_model,2,1.0
+data_analysis,planner -> plot_results,final,planner -> plot_results -> final,2,1.0
+research,planner -> extract,verify,planner -> extract -> verify,2,1.0
+research,planner -> extract -> verify,synthesize,planner -> extract -> verify -> synthesize,2,1.0
+research,planner -> search -> search,extract,planner -> search -> search -> extract,2,1.0
+research,search -> search,extract,search -> search -> extract,2,1.0
+research,search -> search -> extract,verify,search -> search -> extract -> verify,2,1.0
+coding,edit_code -> run_tests -> run_tests,run_tests,edit_code -> run_tests -> run_tests -> run_tests,2,0.6666666666666666
+coding,run_tests -> edit_code -> edit_code,final,run_tests -> edit_code -> edit_code -> final,2,0.6666666666666666
+coding,run_tests -> inspect_code -> edit_code,edit_code,run_tests -> inspect_code -> edit_code -> edit_code,2,0.6666666666666666
+coding,run_tests -> run_tests,final,run_tests -> run_tests -> final,2,0.4
+coding,run_tests -> run_tests,run_tests,run_tests -> run_tests -> run_tests,2,0.4
+coding,edit_code -> edit_code,final,edit_code -> edit_code -> final,2,0.3333333333333333
+coding,edit_code -> run_tests -> edit_code,edit_code,edit_code -> run_tests -> edit_code -> edit_code,2,0.06060606060606061
+data_analysis,load_data -> clean_data -> fit_model,planner,load_data -> clean_data -> fit_model -> planner,2,0.05128205128205128
+coding,inspect_code -> edit_code -> run_tests,planner,inspect_code -> edit_code -> run_tests -> planner,2,0.05
+data_analysis,clean_data -> fit_model,planner,clean_data -> fit_model -> planner,2,0.04878048780487805
+data_analysis,fit_model,planner,fit_model -> planner,2,0.047619047619047616
+research,planner -> search,search,planner -> search -> search,2,0.047619047619047616
+coding,inspect_code -> edit_code,edit_code,inspect_code -> edit_code -> edit_code,2,0.046511627906976744
+research,planner,extract,planner -> extract,2,0.044444444444444446
+coding,planner,edit_code,planner -> edit_code,2,0.0425531914893617
+coding,planner,run_tests,planner -> run_tests,2,0.0425531914893617
+data_analysis,planner,clean_data,planner -> clean_data,2,0.041666666666666664
+data_analysis,planner,planner,planner -> planner,2,0.041666666666666664
+data_analysis,planner,plot_results,planner -> plot_results,2,0.041666666666666664
+research,search,search,search -> search,2,0.041666666666666664
+data_analysis,evaluate_model,evaluate_model,evaluate_model -> evaluate_model,2,0.04081632653061224
+data_analysis,evaluate_model,planner,evaluate_model -> planner,2,0.04081632653061224
+coding,edit_code -> run_tests,planner,edit_code -> run_tests -> planner,2,0.02631578947368421
+coding,run_tests,planner,run_tests -> planner,2,0.023809523809523808
+coding,edit_code,final,edit_code -> final,2,0.023255813953488372
+coding,edit_code,planner,edit_code -> planner,2,0.023255813953488372

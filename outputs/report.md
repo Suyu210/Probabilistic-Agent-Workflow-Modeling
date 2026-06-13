@@ -15,6 +15,7 @@
 | bigram_previous_tool | 0.749 | 0.703 | 0.907 | 0.878 | 0.349 | 0.584 |
 | state_markov | 0.959 | 0.969 | 0.979 | 0.417 | 0.124 | 0.735 |
 | second_order_state | 0.957 | 0.969 | 0.977 | 0.474 | 0.148 | 0.710 |
+| dag_workflow_graph | 0.868 | 0.927 | 0.967 | 0.797 | 0.302 | 0.633 |
 
 ## 置信度门控价值
 
@@ -29,6 +30,7 @@
 - `outputs/figures/confidence_accuracy.png`: 置信度与准确率校准曲线
 - `outputs/figures/cost_savings.png`: 置信度门控下的召回率和成本节省曲线
 - `outputs/figures/per_tool_recall.png`: 每类工具召回率
+- `outputs/figures/dag_workflow_graph.png`: DAG 动作前缀工作流图
 
 ## 下一步
 

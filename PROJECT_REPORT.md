@@ -388,3 +388,23 @@ value(G_sub) = reuse_rate * saved_cost - failure_penalty
 
 真正的研究结论还需要在 AppWorld、BFCL 或 ToolBench 等公开数据集上复验。但从项目论证、数学映射和工程闭环看，这个方向是值得继续推进的。
 
+## 14. 增量更新：DAG 图模型
+
+本节是增量索引，不重写前文结论。DAG 图模型已作为第五个预测方法加入，原有 baseline 方案保持不变：
+
+- `majority`
+- `bigram_previous_tool`
+- `state_markov`
+- `second_order_state`
+
+新增方法：
+
+- `dag_workflow_graph`
+
+增量文档：
+
+- `docs/increments/2026-06-13-dag-graph-model-design.md`
+- `docs/increments/2026-06-13-dag-graph-e2e-results.md`
+- `outputs/increments/dag_model_report.md`
+
+当前结果显示：DAG 图模型强于 `bigram_previous_tool`，但弱于 `state_markov`。因此它适合作为第二阶段 workflow 顺序结构建模方法，而不是替代第一阶段状态转移模型。

@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from .dag_model import DAGWorkflowModel
 from .evaluation import (
     calibration_bins,
     confusion_table,
@@ -18,6 +19,7 @@ from .models import BigramActionModel, MajorityActionModel, SecondOrderStateMode
 from .sample_data import generate_synthetic_events
 from .state_abstraction import build_examples
 from .visualization import (
+    plot_dag_workflow_graph,
     plot_confidence_accuracy,
     plot_cost_savings,
     plot_per_tool_recall,
@@ -40,6 +42,7 @@ def _example_rows(examples):
                 "trace_id": example.trace_id,
                 "step_index": example.step_index,
                 "state": example.state.label(),
+                "history": "START" if not example.history else " -> ".join(example.history),
                 "action": example.action,
                 "success": int(example.success),
                 "cost_tokens": example.cost_tokens,
@@ -47,6 +50,131 @@ def _example_rows(examples):
             }
         )
     return rows
+
+
+def _dag_edge_rows(model: DAGWorkflowModel) -> list[dict[str, str | int | float]]:
+    rows = []
+    for edge in model.dag_edges(min_count=2):
+        rows.append(
+            {
+                "task_type": edge.task_type,
+                "source": "TASK_PRIOR" if not edge.source else " -> ".join(edge.source),
+                "action": edge.action,
+                "target": " -> ".join(edge.target),
+                "count": edge.count,
+                "probability": edge.probability,
+            }
+        )
+    return rows
+
+
+def _dag_depth_rows(model: DAGWorkflowModel, examples) -> list[dict[str, str | int]]:
+    rows = []
+    for example in examples:
+        rows.append(
+            {
+                "trace_id": example.trace_id,
+                "step_index": example.step_index,
+                "task_type": example.state.task_type,
+                "history": "TASK_PRIOR" if not example.history else " -> ".join(example.history),
+                "matched_depth": model.matched_depth(example),
+                "truth": example.action,
+            }
+        )
+    return rows
+
+
+def _metric_by_model(metrics: list[dict[str, float | int | str]], model_name: str) -> dict[str, float | int | str]:
+    return next(row for row in metrics if row["model"] == model_name)
+
+
+def _write_dag_increment_report(
+    path: Path,
+    metrics: list[dict[str, float | int | str]],
+    threshold_rows: list[dict[str, float | int]],
+    dag_edges: list[dict[str, str | int | float]],
+) -> None:
+    dag = _metric_by_model(metrics, "dag_workflow_graph")
+    state = _metric_by_model(metrics, "state_markov")
+    bigram = _metric_by_model(metrics, "bigram_previous_tool")
+    best_threshold = max(threshold_rows, key=lambda row: float(row["net_token_savings"]))
+    accuracy_delta = float(dag["accuracy"]) - float(state["accuracy"])
+    recall_delta = float(dag["macro_recall"]) - float(state["macro_recall"])
+    top_edges = dag_edges[:10]
+
+    lines = [
+        "# Incremental E2E Report: DAG Workflow Graph Model",
+        "",
+        "## Scope",
+        "",
+        "This is an incremental document. The existing baseline schemes remain unchanged: "
+        "`majority`, `bigram_previous_tool`, `state_markov`, and `second_order_state` keep their original estimation logic. "
+        "The new method is added as `dag_workflow_graph`.",
+        "",
+        "## Model Idea",
+        "",
+        "The DAG model mines bounded action-prefix subworkflows per task type. A node is an observed action history such as "
+        "`planner -> search`; an edge appends one next action. Edges always increase prefix length in the visualization, "
+        "so the workflow graph is acyclic. At prediction time, the model uses the longest matching suffix of the current "
+        "trace history and backs off to shorter suffixes.",
+        "",
+        "## Comparison",
+        "",
+        "| Model | Accuracy | Macro Recall | Top-k Accuracy | NLL | Brier |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for row in metrics:
+        lines.append(
+            "| {model} | {accuracy:.3f} | {macro_recall:.3f} | {top_k_accuracy:.3f} | "
+            "{negative_log_likelihood:.3f} | {brier_score:.3f} |".format(**row)
+        )
+
+    lines.extend(
+        [
+            "",
+            "## Interpretation",
+            "",
+            f"- Compared with `state_markov`, DAG accuracy delta is `{accuracy_delta:+.3f}` and macro recall delta is `{recall_delta:+.3f}`.",
+            f"- Compared with `bigram_previous_tool`, DAG improves accuracy from `{float(bigram['accuracy']):.3f}` to `{float(dag['accuracy']):.3f}` and macro recall from `{float(bigram['macro_recall']):.3f}` to `{float(dag['macro_recall']):.3f}`.",
+            "- If DAG outperforms the state model, the trace prefix contains reusable workflow-order information beyond the hand-built state tuple.",
+            "- If DAG underperforms on real data, the likely causes are prefix sparsity, cross-task workflow variation, or noisy action normalization.",
+            "",
+            "## Confidence-Gated Reuse",
+            "",
+            f"The highest estimated net token saving occurs at threshold `{float(best_threshold['threshold']):.2f}` with "
+            f"reuse coverage `{float(best_threshold['reuse_coverage']):.3f}`, gated accuracy `{float(best_threshold['gated_accuracy']):.3f}`, "
+            f"correct reuse recall `{float(best_threshold['correct_reuse_recall']):.3f}`, and net token savings `{int(best_threshold['net_token_savings'])}`.",
+            "",
+            "## Top DAG Edges",
+            "",
+            "| Task | Source | Action | Target | Count | Probability |",
+            "|---|---|---|---|---:|---:|",
+        ]
+    )
+    for row in top_edges:
+        lines.append(
+            f"| {row['task_type']} | {row['source']} | {row['action']} | {row['target']} | {row['count']} | {float(row['probability']):.3f} |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "## New Artifacts",
+            "",
+            "- `outputs/figures/dag_workflow_graph.png`",
+            "- `outputs/tables/dag_edges.csv`",
+            "- `outputs/tables/dag_match_depth.csv`",
+            "- `outputs/tables/dag_threshold_curve.csv`",
+            "- `outputs/increments/dag_model_report.md`",
+            "",
+            "## Research Conclusion",
+            "",
+            "The DAG model is a useful second-stage candidate because it tests whether reusable workflow order exists in the action sequence itself. "
+            "It should be kept as a comparison model beside the state-transition model, not as a replacement for the original baselines.",
+        ]
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def _write_report(
@@ -105,6 +233,7 @@ def _write_report(
             "- `outputs/figures/confidence_accuracy.png`: 置信度与准确率校准曲线",
             "- `outputs/figures/cost_savings.png`: 置信度门控下的召回率和成本节省曲线",
             "- `outputs/figures/per_tool_recall.png`: 每类工具召回率",
+            "- `outputs/figures/dag_workflow_graph.png`: DAG 动作前缀工作流图",
             "",
             "## 下一步",
             "",
@@ -146,7 +275,7 @@ def run_experiment(
     write_csv(
         data_dir / "processed" / "examples.csv",
         _example_rows(examples),
-        ["trace_id", "step_index", "state", "action", "success", "cost_tokens", "latency_ms"],
+        ["trace_id", "step_index", "state", "history", "action", "success", "cost_tokens", "latency_ms"],
     )
 
     models = [
@@ -154,6 +283,7 @@ def run_experiment(
         BigramActionModel(labels=labels, alpha=1.0),
         StateActionModel(labels=labels, alpha=0.5),
         SecondOrderStateModel(labels=labels, alpha=0.5),
+        DAGWorkflowModel(labels=labels, alpha=0.5, max_depth=4),
     ]
 
     metrics: list[dict[str, float | int | str]] = []
@@ -168,11 +298,17 @@ def run_experiment(
 
     best_model = max(metrics, key=lambda row: (float(row["macro_recall"]), float(row["accuracy"])))["model"]
     state_model = next(model for model in models if model.name == "state_markov")
+    dag_model = next(model for model in models if model.name == "dag_workflow_graph")
     best_predictions = prediction_lists[str(best_model)]
+    dag_predictions = prediction_lists["dag_workflow_graph"]
     threshold_rows = threshold_curve(best_predictions, labels)
+    dag_threshold_rows = threshold_curve(dag_predictions, labels)
     calibration_rows = calibration_bins(best_predictions, bins=10)
     recall_rows = per_tool_recall_rows(best_predictions, labels)
     confusion_rows = confusion_table(best_predictions, labels)
+    assert isinstance(dag_model, DAGWorkflowModel)
+    dag_edge_rows = _dag_edge_rows(dag_model)
+    dag_depth_rows = _dag_depth_rows(dag_model, test)
 
     write_csv(
         tables_dir / "metrics.csv",
@@ -189,8 +325,34 @@ def run_experiment(
         ],
     )
     write_csv(
+        tables_dir / "dag_edges.csv",
+        dag_edge_rows,
+        ["task_type", "source", "action", "target", "count", "probability"],
+    )
+    write_csv(
+        tables_dir / "dag_match_depth.csv",
+        dag_depth_rows,
+        ["trace_id", "step_index", "task_type", "history", "matched_depth", "truth"],
+    )
+    write_csv(
         tables_dir / "threshold_curve.csv",
         threshold_rows,
+        [
+            "threshold",
+            "reuse_coverage",
+            "gated_accuracy",
+            "conservative_recall",
+            "correct_reuse_recall",
+            "false_reuse_rate",
+            "planner_calls_saved",
+            "gross_token_savings",
+            "penalty_tokens",
+            "net_token_savings",
+        ],
+    )
+    write_csv(
+        tables_dir / "dag_threshold_curve.csv",
+        dag_threshold_rows,
         [
             "threshold",
             "reuse_coverage",
@@ -224,6 +386,7 @@ def run_experiment(
     plot_confidence_accuracy(calibration_rows, figures_dir / "confidence_accuracy.png")
     plot_cost_savings(threshold_rows, figures_dir / "cost_savings.png")
     plot_per_tool_recall(recall_rows, figures_dir / "per_tool_recall.png")
+    plot_dag_workflow_graph(dag_model, figures_dir / "dag_workflow_graph.png")
 
     _write_report(
         output_dir / "report.md",
@@ -235,6 +398,12 @@ def run_experiment(
         n_test=len(test),
         used_synthetic_data=used_synthetic_data,
     )
+    _write_dag_increment_report(
+        output_dir / "increments" / "dag_model_report.md",
+        metrics=metrics,
+        threshold_rows=dag_threshold_rows,
+        dag_edges=dag_edge_rows,
+    )
 
     return {
         "raw_path": str(raw_path),
@@ -245,4 +414,3 @@ def run_experiment(
         "n_train": len(train),
         "n_test": len(test),
     }
-

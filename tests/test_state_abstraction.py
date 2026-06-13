@@ -50,4 +50,5 @@ def test_build_examples_preserves_previous_state():
     assert examples[0].previous_state is None
     assert examples[1].previous_state == examples[0].state
     assert examples[1].state.previous_tool_type == "planner"
-
+    assert examples[0].history == ()
+    assert examples[1].history == ("planner",)

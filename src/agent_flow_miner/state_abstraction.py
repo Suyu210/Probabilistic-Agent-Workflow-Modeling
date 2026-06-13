@@ -47,6 +47,7 @@ def build_examples(events: list[Event]) -> list[Example]:
         ordered = sorted(by_trace[trace_id], key=lambda item: item.step_index)
         previous_event: Event | None = None
         previous_state: State | None = None
+        history: list[str] = []
         for event in ordered:
             state = abstract_state(event, previous_event)
             examples.append(
@@ -59,9 +60,10 @@ def build_examples(events: list[Event]) -> list[Example]:
                     success=status_is_success(event.status),
                     cost_tokens=event.cost_tokens,
                     latency_ms=event.latency_ms,
+                    history=tuple(history),
                 )
             )
             previous_event = event
             previous_state = state
+            history.append(event.tool_type)
     return examples
-

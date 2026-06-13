@@ -76,9 +76,10 @@ python -m agent_flow_miner.cli run --raw-path data/raw/your_traces.jsonl
 - `docs/mathematical_mapping.md`: domain-to-math abstraction and metric definitions.
 - `docs/requirements_spec.md`: requirements, acceptance criteria, data contract.
 - `docs/architecture.md`: module structure and data flow.
+- `docs/increments/2026-06-13-dag-graph-model-design.md`: incremental DAG graph model design.
+- `docs/increments/2026-06-13-dag-graph-e2e-results.md`: incremental E2E DAG comparison results.
 - `references/literature_notes.md`: background literature and source quality notes.
 
 ## Scope Boundary
 
 The first-stage project does **not** build a production agent orchestrator, prompt/memory framework, or full DAG learner. DAG subworkflow extraction is documented as the second-stage extension after the probability model demonstrates predictive value.
-

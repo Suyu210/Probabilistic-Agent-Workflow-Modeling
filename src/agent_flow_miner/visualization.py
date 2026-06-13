@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import defaultdict
 from pathlib import Path
 
 import matplotlib
@@ -10,6 +11,7 @@ import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
 
+from .dag_model import DAGWorkflowModel
 from .models import StateActionModel
 
 
@@ -181,4 +183,70 @@ def plot_per_tool_recall(rows: list[dict[str, float | int | str]], path: str | P
     plt.xlabel("Recall")
     plt.title("Per-Tool Recall")
     plt.grid(axis="x", alpha=0.25)
+    _finish(path)
+
+
+def plot_dag_workflow_graph(
+    model: DAGWorkflowModel,
+    path: str | Path,
+    min_count: int = 8,
+    max_edges: int = 28,
+) -> None:
+    edges = model.dag_edges(min_count=min_count, top_n=max_edges)
+    if not edges:
+        plt.figure(figsize=(9, 4))
+        plt.text(0.5, 0.5, "No DAG edge exceeds threshold", ha="center", va="center")
+        plt.axis("off")
+        _finish(path)
+        return
+
+    graph = nx.DiGraph()
+
+    def node_id(task_type: str, sequence: tuple[str, ...]) -> str:
+        suffix = "TASK PRIOR" if not sequence else " -> ".join(sequence)
+        return f"{task_type}\n{suffix}"
+
+    for edge in edges:
+        source = node_id(edge.task_type, edge.source)
+        target = node_id(edge.task_type, edge.target)
+        graph.add_node(source, depth=len(edge.source))
+        graph.add_node(target, depth=len(edge.target))
+        graph.add_edge(source, target, weight=edge.probability, label=edge.action, count=edge.count)
+
+    levels: dict[int, list[str]] = defaultdict(list)
+    for node, data in graph.nodes(data=True):
+        levels[int(data["depth"])].append(node)
+
+    positions: dict[str, tuple[float, float]] = {}
+    max_level_size = max(len(nodes) for nodes in levels.values())
+    for depth in sorted(levels):
+        nodes = sorted(levels[depth])
+        for index, node in enumerate(nodes):
+            if len(nodes) == 1:
+                y_value = max_level_size / 2
+            else:
+                y_value = max_level_size - index * (max_level_size / (len(nodes) - 1))
+            positions[node] = (depth, y_value)
+
+    plt.figure(figsize=(14, max(6, 0.55 * max_level_size)))
+    widths = [1.0 + 4.5 * graph.edges[edge]["weight"] for edge in graph.edges]
+    nx.draw_networkx_nodes(graph, positions, node_color="#59A14F", node_size=780)
+    nx.draw_networkx_edges(
+        graph,
+        positions,
+        arrows=True,
+        arrowstyle="-|>",
+        width=widths,
+        alpha=0.52,
+        connectionstyle="arc3,rad=0.05",
+    )
+    nx.draw_networkx_labels(graph, positions, font_size=6.5)
+    edge_labels = {
+        edge: f"{graph.edges[edge]['label']}\n{graph.edges[edge]['weight']:.2f}"
+        for edge in graph.edges
+        if graph.edges[edge]["weight"] >= 0.50
+    }
+    nx.draw_networkx_edge_labels(graph, positions, edge_labels=edge_labels, font_size=6)
+    plt.title("DAG Workflow Graph: frequent action-prefix transitions")
+    plt.axis("off")
     _finish(path)
