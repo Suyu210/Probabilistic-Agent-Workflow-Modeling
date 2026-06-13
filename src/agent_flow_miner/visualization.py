@@ -1,0 +1,184 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
+import networkx as nx
+import numpy as np
+
+from .models import StateActionModel
+
+
+def _finish(path: str | Path) -> None:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    plt.tight_layout()
+    plt.savefig(path, dpi=180)
+    plt.close()
+
+
+def plot_state_action_heatmap(
+    model: StateActionModel, labels: list[str], path: str | Path, top_n: int = 14
+) -> None:
+    rows = model.probabilities_by_state()[:top_n]
+    if not rows:
+        return
+    state_labels = ["|".join(key[:3]) + f"|n={count}" for key, count, _ in rows]
+    matrix = np.array([[probabilities[label] for label in labels] for _, _, probabilities in rows])
+
+    height = max(4.5, 0.38 * len(rows))
+    width = max(8.0, 0.45 * len(labels))
+    plt.figure(figsize=(width, height))
+    plt.imshow(matrix, aspect="auto", cmap="viridis", vmin=0, vmax=max(0.01, matrix.max()))
+    plt.colorbar(label="P(action | state)")
+    plt.yticks(range(len(state_labels)), state_labels, fontsize=7)
+    plt.xticks(range(len(labels)), labels, rotation=55, ha="right", fontsize=7)
+    plt.title("State-to-Action Transition Probability Heatmap")
+    _finish(path)
+
+
+def plot_transition_network(
+    model: StateActionModel,
+    labels: list[str],
+    path: str | Path,
+    min_probability: float = 0.28,
+    max_states: int = 12,
+) -> None:
+    graph = nx.DiGraph()
+    rows = model.probabilities_by_state()[:max_states]
+    state_nodes: list[str] = []
+    action_nodes: set[str] = set()
+    edge_labels: dict[tuple[str, str], float] = {}
+
+    for index, (key, count, probabilities) in enumerate(rows):
+        state_node = f"S{index}: {key[0]}/{key[1]}\nprev={key[2]} n={count}"
+        state_nodes.append(state_node)
+        graph.add_node(state_node, kind="state")
+        for action, probability in probabilities.items():
+            if probability >= min_probability:
+                action_node = f"A: {action}"
+                action_nodes.add(action_node)
+                graph.add_node(action_node, kind="action")
+                graph.add_edge(state_node, action_node, weight=probability)
+                edge_labels[(state_node, action_node)] = probability
+
+    action_node_list = sorted(action_nodes)
+    height = max(7.0, 0.45 * max(len(state_nodes), len(action_node_list)))
+    plt.figure(figsize=(13, height))
+    if graph.number_of_edges() == 0:
+        plt.text(0.5, 0.5, "No transition exceeds threshold", ha="center", va="center")
+        plt.axis("off")
+        _finish(path)
+        return
+
+    positions = {}
+    max_y = max(len(state_nodes), 1)
+    for index, node in enumerate(state_nodes):
+        positions[node] = (0.0, max_y - index)
+    if len(action_node_list) == 1:
+        positions[action_node_list[0]] = (1.25, max_y / 2)
+    else:
+        for index, node in enumerate(action_node_list):
+            y_value = max_y - index * (max_y - 1) / (len(action_node_list) - 1)
+            positions[node] = (1.25, y_value)
+
+    edge_widths = [1.0 + 5.0 * graph.edges[edge]["weight"] for edge in graph.edges]
+
+    nx.draw_networkx_nodes(graph, positions, nodelist=state_nodes, node_color="#4C78A8", node_size=760)
+    nx.draw_networkx_nodes(graph, positions, nodelist=action_node_list, node_color="#F58518", node_size=640)
+    nx.draw_networkx_edges(
+        graph,
+        positions,
+        arrows=True,
+        arrowstyle="-|>",
+        width=edge_widths,
+        alpha=0.50,
+        connectionstyle="arc3,rad=0.08",
+    )
+    nx.draw_networkx_labels(graph, positions, font_size=6.7)
+    if len(edge_labels) <= 8:
+        for (source, target), probability in edge_labels.items():
+            x1, y1 = positions[source]
+            x2, y2 = positions[target]
+            plt.text(
+                (x1 + x2) / 2,
+                (y1 + y2) / 2,
+                f"{probability:.2f}",
+                fontsize=7,
+                color="#333333",
+                bbox={"facecolor": "white", "edgecolor": "none", "alpha": 0.70, "pad": 0.4},
+            )
+    plt.title("High-Probability State-to-Action Network (edge width = probability)")
+    plt.axis("off")
+    _finish(path)
+
+
+def plot_confidence_accuracy(rows: list[dict[str, float | int]], path: str | Path) -> None:
+    if not rows:
+        return
+    centers = [(float(row["bin_lower"]) + float(row["bin_upper"])) / 2 for row in rows]
+    accuracy = [float(row["accuracy"]) for row in rows]
+    confidence = [float(row["mean_confidence"]) for row in rows]
+    counts = [int(row["count"]) for row in rows]
+
+    plt.figure(figsize=(8, 5))
+    plt.plot(centers, accuracy, marker="o", label="Observed accuracy")
+    plt.plot(centers, confidence, marker="s", label="Mean confidence")
+    for x_value, y_value, count in zip(centers, accuracy, counts):
+        plt.text(x_value, y_value + 0.02, str(count), ha="center", fontsize=8)
+    plt.xlabel("Confidence bin")
+    plt.ylabel("Score")
+    plt.ylim(0, 1.05)
+    plt.title("Confidence Calibration: Accuracy by Confidence Bin")
+    plt.legend()
+    plt.grid(alpha=0.25)
+    _finish(path)
+
+
+def plot_cost_savings(rows: list[dict[str, float | int]], path: str | Path) -> None:
+    if not rows:
+        return
+    thresholds = [float(row["threshold"]) for row in rows]
+    reuse = [float(row["reuse_coverage"]) for row in rows]
+    recall = [float(row["correct_reuse_recall"]) for row in rows]
+    net_savings = [float(row["net_token_savings"]) for row in rows]
+
+    fig, left = plt.subplots(figsize=(8.5, 5.2))
+    right = left.twinx()
+    left.plot(thresholds, reuse, marker="o", color="#4C78A8", label="Reuse coverage")
+    left.plot(thresholds, recall, marker="s", color="#54A24B", label="Correct reuse recall")
+    right.plot(thresholds, net_savings, marker="^", color="#E45756", label="Net token savings")
+    left.set_xlabel("Confidence threshold")
+    left.set_ylabel("Rate")
+    right.set_ylabel("Estimated net token savings")
+    left.set_ylim(0, 1.05)
+    left.grid(alpha=0.25)
+    lines, labels = left.get_legend_handles_labels()
+    right_lines, right_labels = right.get_legend_handles_labels()
+    left.legend(lines + right_lines, labels + right_labels, loc="best")
+    plt.title("Confidence-Gated Reuse: Recall and Cost Trade-off")
+    _finish(path)
+
+
+def plot_per_tool_recall(rows: list[dict[str, float | int | str]], path: str | Path) -> None:
+    if not rows:
+        return
+    sorted_rows = sorted(rows, key=lambda row: float(row["recall"]))
+    labels = [str(row["tool_type"]) for row in sorted_rows]
+    recalls = [float(row["recall"]) for row in sorted_rows]
+    supports = [int(row["support"]) for row in sorted_rows]
+
+    height = max(4.5, 0.32 * len(rows))
+    plt.figure(figsize=(8.5, height))
+    bars = plt.barh(labels, recalls, color="#72B7B2")
+    for bar, support in zip(bars, supports):
+        plt.text(min(0.98, bar.get_width() + 0.02), bar.get_y() + bar.get_height() / 2, f"n={support}", va="center")
+    plt.xlim(0, 1.05)
+    plt.xlabel("Recall")
+    plt.title("Per-Tool Recall")
+    plt.grid(axis="x", alpha=0.25)
+    _finish(path)
