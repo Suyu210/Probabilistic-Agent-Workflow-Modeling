@@ -403,6 +403,7 @@ value(G_sub) = reuse_rate * saved_cost - failure_penalty
 
 增量文档：
 
+- `docs/research_iteration_process_record.md`
 - `docs/increments/2026-06-13-dag-graph-model-design.md`
 - `docs/increments/2026-06-13-dag-graph-e2e-results.md`
 - `outputs/increments/dag_model_report.md`
