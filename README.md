@@ -102,6 +102,7 @@ python -m agent_flow_miner.cli run --raw-path data/raw/your_traces.jsonl
 - `docs/requirements_spec.md`: requirements, acceptance criteria, data contract.
 - `docs/requirements_unified_probabilistic_workflow_graph.md`: new requirement analysis for the unified state-conditioned probabilistic workflow graph.
 - `docs/architecture.md`: module structure and data flow.
+- `docs/project_summary.md`: complete project summary, industry innovation assessment, fusion-method evaluation, and undergraduate internship evaluation.
 - `docs/research_iteration_process_record.md`: independent record of the research-thinking iteration from need to model, validation, problem discovery, and re-abstraction.
 - `docs/increments/2026-06-13-dag-graph-model-design.md`: incremental DAG graph model design.
 - `docs/increments/2026-06-13-dag-graph-e2e-results.md`: incremental E2E DAG comparison results.
