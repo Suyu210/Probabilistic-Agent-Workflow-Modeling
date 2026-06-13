@@ -857,6 +857,209 @@ I(A;P|S)
 I(A;S|P)
 ```
 
+### 13.6 融合方法相对级联方案的独特收益指标
+
+本需求需要专门评估：
+
+```text
+fusion model vs cascade baseline
+```
+
+而不只是评估：
+
+```text
+fusion model vs state model
+fusion model vs DAG model
+```
+
+因为本需求的核心主张是：统一概率工作流图相比“两阶段级联方案”具有独特价值。
+
+级联基线定义为：
+
+```text
+Cascade:
+  state_markov 先判断当前位置 / 下一步动作
+  dag_workflow_graph 再根据 workflow prefix 找可复用流程
+  最后用显式规则合并二者
+```
+
+融合方案定义为：
+
+```text
+Fusion:
+  直接学习 P(a | s,p)
+  在统一空间 z=(s,p) 上完成预测、稳定性判断和 workflow 复用
+```
+
+#### 13.6.1 预测增量收益
+
+比较融合方法相对级联方案在单步预测上的收益：
+
+```text
+DeltaAccuracy = Accuracy_fusion - Accuracy_cascade
+DeltaMacroRecall = MacroRecall_fusion - MacroRecall_cascade
+DeltaNLL = NLL_cascade - NLL_fusion
+DeltaBrier = Brier_cascade - Brier_fusion
+```
+
+其中 `DeltaNLL > 0` 和 `DeltaBrier > 0` 表示融合模型给出的概率分布质量更好。
+
+#### 13.6.2 联合信息收益
+
+融合方法是否有数学必要性，主要看：
+
+```text
+I(A;P|S) = H(A|S) - H(A|S,P)
+I(A;S|P) = H(A|P) - H(A|S,P)
+```
+
+判断标准：
+
+```text
+I(A;P|S) > 0
+I(A;S|P) > 0
+H(A|S,P) < H(A|S)
+H(A|S,P) < H(A|P)
+```
+
+若成立，说明 state 和 workflow prefix 都提供独立信息，统一空间不是简单工程拼接。
+
+#### 13.6.3 级联冲突样本收益
+
+级联方案的关键弱点是 state 判断和 DAG 判断可能冲突。定义冲突样本：
+
+```text
+state_prediction != dag_prediction
+```
+
+或：
+
+```text
+state_reuse_decision != dag_reuse_decision
+```
+
+在这些样本上比较：
+
+```text
+ConflictGain =
+Accuracy_fusion_on_conflicts
+-
+Accuracy_cascade_on_conflicts
+```
+
+如果 `ConflictGain > 0`，说明融合方法确实更擅长处理 state 与 workflow prefix 不一致的场景。
+
+#### 13.6.4 workflow 复用收益
+
+比较融合方法与级联方案的复用质量：
+
+```text
+DeltaReusePrecision =
+ReusePrecision_fusion - ReusePrecision_cascade
+
+DeltaCorrectStepRecall =
+CorrectStepRecall_fusion - CorrectStepRecall_cascade
+
+DeltaFalseReuseRate =
+FalseReuseRate_cascade - FalseReuseRate_fusion
+```
+
+更公平的比较方式是固定约束：
+
+```text
+reuse_precision >= 0.8
+```
+
+然后比较：
+
+```text
+CorrectStepRecall_fusion
+CorrectStepRecall_cascade
+```
+
+如果融合方法在同等 precision 约束下有更高 recall，说明它能更安全地复用更多 workflow。
+
+#### 13.6.5 净系统收益
+
+定义统一效用函数：
+
+```text
+U =
+saved_steps * C_step
++ saved_tokens * C_token
+- wrong_reuse * C_fail
+```
+
+比较：
+
+```text
+DeltaUtility = U_fusion - U_cascade
+```
+
+若：
+
+```text
+DeltaUtility > 0
+```
+
+说明融合方法带来了真实系统收益，而不只是指标改善。
+
+#### 13.6.6 流程压缩收益
+
+比较：
+
+```text
+DeltaCompressionGain =
+CompressionGain_fusion - CompressionGain_cascade
+
+DeltaCoveredStepRate =
+CoveredStepRate_fusion - CoveredStepRate_cascade
+```
+
+若融合方法在相同错误率或相同 reuse precision 下压缩更多步骤，说明它发现的是“当前状态下可复用的流程”，而不仅是“历史高频流程”。
+
+#### 13.6.7 迭代成本收益
+
+融合方法相对级联方案的另一个价值是减少系统调参和规则拼接成本。可定义：
+
+```text
+TuningCost =
+number_of_hyperparameters
++ number_of_validation_runs
++ number_of_manual_rules
+```
+
+比较：
+
+```text
+DeltaTuningCost =
+TuningCost_cascade - TuningCost_fusion
+```
+
+这里的“收敛更快”不指优化算法一定更快，而是指达到目标系统指标所需的研究和调参迭代路径更短。
+
+### 13.7 fusion vs cascade 最终评价表
+
+| 独特价值 | 推荐指标 | 判断标准 |
+|---|---|---|
+| 预测收益 | `DeltaAccuracy`, `DeltaMacroRecall`, `DeltaNLL` | fusion 优于 cascade |
+| 信息收益 | `I(A;P|S)`, `I(A;S|P)` | 二者大于 0 |
+| 冲突处理收益 | `ConflictGain` | fusion 在冲突样本上更准 |
+| 复用收益 | `DeltaReusePrecision`, `DeltaCorrectStepRecall` | 同等 precision 下 recall 更高 |
+| 压缩收益 | `DeltaCompressionGain`, `DeltaCoveredStepRate` | 覆盖更多步骤且不增加错误 |
+| 系统收益 | `DeltaUtility` | 净收益为正 |
+| 迭代收益 | `DeltaTuningCost` | 更少规则或验证轮次达到目标 |
+
+因此，融合方案相对级联方案的独特价值应被定量定义为：
+
+```text
+joint information gain
++ conflict resolution gain
++ net workflow reuse utility
++ compression gain
++ reduced tuning cost
+```
+
 ## 14. 验收标准
 
 | ID | 验收项 | 标准 |
@@ -871,6 +1074,7 @@ I(A;S|P)
 | AC-8 | 测试 | `python -m pytest -q` 通过 |
 | AC-9 | E2E | `python -m agent_flow_miner.cli run` 成功 |
 | AC-10 | 文档 | 设计文档和结果报告完整 |
+| AC-11 | fusion vs cascade 对照 | 后续实现必须显式构造 cascade baseline，并报告 fusion 相对 cascade 的增量收益 |
 
 ## 15. 约束
 
