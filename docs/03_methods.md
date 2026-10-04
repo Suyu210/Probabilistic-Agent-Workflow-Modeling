@@ -117,12 +117,12 @@ These are implementation-level bounds, not measured speedups. No GPU comparison 
 
 | Subsystem | Modules | Cooperation |
 |---|---|---|
-| Data and normalization | [schema](../src/agent_flow_miner/schema.py), [load_data](../src/agent_flow_miner/load_data.py), [sample_data](../src/agent_flow_miner/sample_data.py) | Generate or read events without calling real tools |
-| Representation | [state_abstraction](../src/agent_flow_miner/state_abstraction.py) | Sort each trace, construct pre-action state/history and labels |
-| Probability estimation | [models](../src/agent_flow_miner/models.py), [dag_model](../src/agent_flow_miner/dag_model.py), [unified_model](../src/agent_flow_miner/unified_model.py) | Fit all models on the same training split |
-| Workflow analysis | [workflow_mining](../src/agent_flow_miner/workflow_mining.py) | Discover candidates, replay DAG proposals, score observed windows, compress traces |
-| Evidence | [evaluation](../src/agent_flow_miner/evaluation.py), [visualization](../src/agent_flow_miner/visualization.py) | Compute metrics and draw inspectable diagnostics |
-| Execution | [experiment](../src/agent_flow_miner/experiment.py), [CLI](../src/agent_flow_miner/cli.py) | Orchestrate and write tables, figures, and reports |
+| Data and normalization | [schema](../src/pawm/schema.py), [load_data](../src/pawm/load_data.py), [sample_data](../src/pawm/sample_data.py) | Generate or read events without calling real tools |
+| Representation | [state_abstraction](../src/pawm/state_abstraction.py) | Sort each trace, construct pre-action state/history and labels |
+| Probability estimation | [models](../src/pawm/models.py), [dag_model](../src/pawm/dag_model.py), [unified_model](../src/pawm/unified_model.py) | Fit all models on the same training split |
+| Workflow analysis | [workflow_mining](../src/pawm/workflow_mining.py) | Discover candidates, replay DAG proposals, score observed windows, compress traces |
+| Evidence | [evaluation](../src/pawm/evaluation.py), [visualization](../src/pawm/visualization.py) | Compute metrics and draw inspectable diagnostics |
+| Execution | [experiment](../src/pawm/experiment.py), [CLI](../src/pawm/cli.py) | Orchestrate and write tables, figures, and reports |
 
 **Predict a tool:** input file → normalized events → examples → trace split → fitted distribution → prediction metrics.
 

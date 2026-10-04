@@ -20,7 +20,7 @@ Dependency ranges and packaging are defined in [pyproject.toml](../pyproject.tom
 ## Experiment: synthetic-240-seed13
 
 ~~~sh
-python -m agent_flow_miner.cli run --n-traces 240 --seed 13
+python -m pawm.cli run --n-traces 240 --seed 13
 python experiments/verify_reference.py --output-dir outputs
 ~~~
 
@@ -35,14 +35,14 @@ The run generates:
 - 13 PNG figures under `outputs/figures`.
 - `outputs/report.md` and three reports under `outputs/increments`: `dag_model_report.md`, `dag_workflow_reuse_e2e_report.md`, and `unified_probabilistic_workflow_graph_report.md`.
 
-These output paths and the `agent_flow_miner` package name remain stable across the model extensions. [Results](../reports/README.md) brings the comparisons together.
+These output paths are shared by all model comparisons. [Results](../reports/README.md) brings the comparisons together.
 
 ## File-Input Round Trip
 
 After the default run:
 
 ~~~sh
-python -m agent_flow_miner.cli run --raw-path data/raw/sample_agent_traces.jsonl --output-dir outputs/from_jsonl --data-dir outputs/from_jsonl/data
+python -m pawm.cli run --raw-path data/raw/sample_agent_traces.jsonl --output-dir outputs/from_jsonl --data-dir outputs/from_jsonl/data
 python experiments/verify_reference.py --output-dir outputs/from_jsonl
 ~~~
 

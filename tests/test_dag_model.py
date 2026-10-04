@@ -1,6 +1,6 @@
-from agent_flow_miner.dag_model import DAGWorkflowModel
-from agent_flow_miner.schema import Example, State
-from agent_flow_miner.workflow_mining import (
+from pawm.dag_model import DAGWorkflowModel
+from pawm.schema import Example, State
+from pawm.workflow_mining import (
     compress_with_subworkflows,
     evaluate_dag_workflow_reuse,
     mine_reusable_subworkflows,

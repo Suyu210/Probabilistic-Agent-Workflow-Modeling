@@ -1,7 +1,7 @@
 import csv
 from pathlib import Path
 
-from agent_flow_miner.experiment import run_experiment
+from pawm.experiment import run_experiment
 
 
 def test_run_experiment_smoke(tmp_path: Path):
@@ -46,6 +46,6 @@ def test_run_experiment_smoke(tmp_path: Path):
     assert (output_dir / "increments" / "dag_model_report.md").exists()
     assert (output_dir / "increments" / "dag_workflow_reuse_e2e_report.md").exists()
     assert (output_dir / "increments" / "unified_probabilistic_workflow_graph_report.md").exists()
-    assert (output_dir / "report.md").read_text(encoding="utf-8").startswith("# AgentFlowMiner")
+    assert (output_dir / "report.md").read_text(encoding="utf-8").startswith("# PAWM")
     assert int(summary["dag_compression_summary"]["raw_steps"]) > 0
     assert "delta_accuracy" in summary["fusion_vs_cascade_value"]

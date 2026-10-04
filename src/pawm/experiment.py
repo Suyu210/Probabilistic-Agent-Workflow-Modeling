@@ -550,7 +550,7 @@ def _write_report(
         else "Input trajectories supplied through the event-file interface; provenance requires separate review."
     )
     lines = [
-        "# AgentFlowMiner / PAWM Experiment Report",
+        "# PAWM Experiment Report",
         "",
         "## Summary",
         "",

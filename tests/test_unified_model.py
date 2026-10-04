@@ -1,7 +1,7 @@
-from agent_flow_miner.evaluation import conditional_information_rows
-from agent_flow_miner.schema import Example, State
-from agent_flow_miner.unified_model import CascadeStateDagModel, StateConditionedWorkflowGraphModel
-from agent_flow_miner.workflow_mining import mine_probabilistic_subworkflows, model_workflow_reuse_curve
+from pawm.evaluation import conditional_information_rows
+from pawm.schema import Example, State
+from pawm.unified_model import CascadeStateDagModel, StateConditionedWorkflowGraphModel
+from pawm.workflow_mining import mine_probabilistic_subworkflows, model_workflow_reuse_curve
 
 
 def _state(phase: str) -> State:

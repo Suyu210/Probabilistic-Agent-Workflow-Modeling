@@ -1,9 +1,9 @@
 import pytest
 
-from agent_flow_miner.load_data import event_from_mapping, event_to_mapping, read_events, write_csv, write_jsonl
-from agent_flow_miner.sample_data import generate_synthetic_events
-from agent_flow_miner.state_abstraction import build_examples
-from agent_flow_miner.evaluation import split_by_trace
+from pawm.load_data import event_from_mapping, event_to_mapping, read_events, write_csv, write_jsonl
+from pawm.sample_data import generate_synthetic_events
+from pawm.state_abstraction import build_examples
+from pawm.evaluation import split_by_trace
 
 
 @pytest.mark.parametrize("key", ["step_index", "step", "t"])

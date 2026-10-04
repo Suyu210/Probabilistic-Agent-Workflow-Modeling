@@ -1,5 +1,5 @@
-from agent_flow_miner.schema import Event
-from agent_flow_miner.state_abstraction import abstract_state, budget_bucket, build_examples
+from pawm.schema import Event
+from pawm.state_abstraction import abstract_state, budget_bucket, build_examples
 
 
 def test_budget_bucket_boundaries():

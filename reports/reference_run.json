@@ -2,7 +2,7 @@
   "experiment": "synthetic-240-seed13",
   "reproduced_on": "2026-10-04",
   "data_kind": "hand-authored synthetic templates",
-  "command": "python -m agent_flow_miner.cli run --n-traces 240 --seed 13",
+  "command": "python -m pawm.cli run --n-traces 240 --seed 13",
   "n_traces": 240,
   "seed": 13,
   "n_events": 1713,

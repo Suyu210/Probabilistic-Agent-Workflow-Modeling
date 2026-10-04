@@ -7,7 +7,7 @@ from .experiment import run_experiment
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="agent-flow-miner")
+    parser = argparse.ArgumentParser(prog="pawm")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     run = subparsers.add_parser("run", help="Run the full offline experiment pipeline.")

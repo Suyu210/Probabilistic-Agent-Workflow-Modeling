@@ -1,5 +1,5 @@
-from agent_flow_miner.models import MajorityActionModel, StateActionModel
-from agent_flow_miner.schema import Example, State
+from pawm.models import MajorityActionModel, StateActionModel
+from pawm.schema import Example, State
 
 
 def _example(state: State, action: str) -> Example:

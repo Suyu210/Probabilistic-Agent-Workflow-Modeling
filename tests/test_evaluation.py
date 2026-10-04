@@ -1,6 +1,6 @@
-from agent_flow_miner.evaluation import evaluate_model, per_class_recall, threshold_curve
-from agent_flow_miner.models import MajorityActionModel
-from agent_flow_miner.schema import Example, Prediction, State
+from pawm.evaluation import evaluate_model, per_class_recall, threshold_curve
+from pawm.models import MajorityActionModel
+from pawm.schema import Example, Prediction, State
 
 
 def _example(action: str) -> Example:

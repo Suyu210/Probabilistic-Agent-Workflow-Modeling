@@ -4,13 +4,13 @@ from dataclasses import replace
 import matplotlib.pyplot as plt
 import pytest
 
-from agent_flow_miner.dag_model import DAGWorkflowModel
-from agent_flow_miner.models import MajorityActionModel, BigramActionModel, StateActionModel, SecondOrderStateModel
-from agent_flow_miner.sample_data import generate_synthetic_events
-from agent_flow_miner.state_abstraction import build_examples
-from agent_flow_miner.unified_model import CascadeStateDagModel, StateConditionedWorkflowGraphModel
-from agent_flow_miner.workflow_mining import evaluate_model_workflow_reuse
-from agent_flow_miner import visualization
+from pawm.dag_model import DAGWorkflowModel
+from pawm.models import MajorityActionModel, BigramActionModel, StateActionModel, SecondOrderStateModel
+from pawm.sample_data import generate_synthetic_events
+from pawm.state_abstraction import build_examples
+from pawm.unified_model import CascadeStateDagModel, StateConditionedWorkflowGraphModel
+from pawm.workflow_mining import evaluate_model_workflow_reuse
+from pawm import visualization
 
 
 @pytest.mark.parametrize("model_class", [

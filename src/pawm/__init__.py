@@ -1,4 +1,4 @@
-"""AgentFlowMiner: probability models for tool-using agent trajectories."""
+"""PAWM: probability models for tool-using agent trajectories."""
 
 from .schema import Event, Example, State
 
