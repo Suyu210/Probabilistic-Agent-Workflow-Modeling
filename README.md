@@ -1,36 +1,69 @@
 # Probabilistic Agent Workflow Modeling
 
-**Agent workflow modeling with state abstraction and probabilistic graphs.**
+**What must a workflow remember?**
 
-After `inspect_code → edit_code → run_tests`, the next action depends on what the tests returned. Action history describes the route so far; state describes the situation now. PAWM studies how much each helps predict the next tool, and whether those predictions help identify reusable pieces of a workflow.
+After `inspect_code → edit_code → run_tests`, the next action depends on what the tests returned. Recent actions describe the route so far; state describes the situation now. A useful representation of the history may need both. But preserving enough information to predict one action is a different requirement from preserving enough to decide whether a whole sequence can be reused.
 
-The experiment runs offline on synthetic traces. Seven count-based models share one evaluation pipeline, from simple action frequencies to joint state-history estimates. Repeated fragments are evaluated through logged-continuation matching and trace compression.
+PAWM investigates that distinction through **state abstraction, conditional probability models, and workflow graphs**. Seven count-based models are compared on synthetic traces, then connected to sequence discovery and offline compression: does a better next-action model also provide a more useful workflow representation?
 
-## Two More Correct Predictions, No More Compression
+[Mathematical formulation](docs/02_formulation.md) · [Full results](reports/README.md) · [Reproduce the experiment](#run)
 
-In the reference run of **240 synthetic traces and 514 held-out steps**, the joint model gets 495 steps right. State-only gets 493; the fixed-rule cascade gets 485.
+## One History, Two Descriptions
 
-| Model | Accuracy | Macro recall | NLL, lower is better | Brier, lower is better |
-|---|---:|---:|---:|---:|
-| State-only | 95.91% | 96.92% | **0.4167** | **0.1236** |
-| Rule-based cascade | 94.36% | 95.50% | 0.5308 | 0.1748 |
-| Joint state-history | **96.30%** | **97.62%** | 0.4805 | 0.1508 |
+Let $H$ be the information available before a tool call and $A$ its action label. Two maps compress the history:
 
-The extra context helps against this cascade, but state-only still gives the better probability estimates. At the workflow level, joint and cascade dictionaries both compress the 514 test steps to 182 units. The best retrospective-window saved-unit proxy actually falls from 311 to 299 with joint modeling.
+$$
+S=\phi(H),\qquad P=\psi(H),\qquad Z=(S,P).
+$$
 
-![Retrospective window coverage and compression](reports/figures/fusion_cascade_reuse_comparison.png)
+$S$ records task, phase, previous tool, previous error, evidence, and budget. $P$ records task and up to four recent actions. Histories mapped to the same context share an estimated action distribution; combining the two maps refines that partition, retaining distinctions that either map alone can lose.
 
-These windows are selected using observed future states and actions. They describe structure already present in the logs; executable reuse would need its own success and failure measurements. All results come from one seed and four hand-authored templates. The [full results](reports/README.md) include all seven models, threshold trade-offs, and the negative compression result.
+The experiment compares $q(A\mid S)$, $q(A\mid P)$, and a joint estimate $q(A\mid S,P)$ with smoothing and backoff. A fixed-rule cascade provides a separate comparison: it combines the two marginal predictions after fitting them. Count tables keep the role of context, sparse observations, and mixing rules inspectable. These models predict the behavior in the logs; they do not estimate environment dynamics or an optimal policy.
+
+## Three Findings That Change the Question
+
+The reference run contains **240 synthetic traces**, with 168 used for training and 72 for testing: **514 held-out action predictions** across 19 tool labels.
+
+![Joint has the highest action accuracy, state-only has the lowest NLL, and joint and cascade tie on dictionary compression.](docs/figures/prediction_and_compression.png)
+
+**1. State is already a strong baseline.** State-only gets **493 / 514** predictions right (95.91%), compared with 385 for a previous-tool bigram and 446 for the prefix DAG. Adding the previous state gives 492. On these templates, a longer context does not automatically improve prediction.
+
+**2. Joint conditioning helps against the cascade, while state-only retains better probability estimates.** State and prefix predictions disagree on 73 test steps. The joint model gets 54 of those right; the cascade gets 44. Overall, joint reaches **495 / 514** correct predictions and **97.62% macro recall**. It gains ten correct predictions over the cascade, but only two over state-only. State-only still has lower NLL (0.4167 versus 0.4805) and Brier score (0.1236 versus 0.1508).
+
+**3. The prediction gain does not carry through to workflow compression.** Joint and cascade dictionaries both represent the 514 test steps in **182 units**. In a separate retrospective-window analysis, the best saved-unit proxy falls from 311 for cascade to 299 for joint. Those windows use observed future states and actions; they measure structure in the logs, not successful execution of a proposed workflow.
+
+Sources: [prediction metrics](reports/tables/metrics.csv), [disagreement cases](reports/tables/fusion_vs_cascade_conflicts.csv), and [workflow results](reports/README.md#4-retrospective-windows-and-dictionary-compression). All comparisons use one seed and four hand-authored task templates. Threshold scans are exploratory; this run does not establish a generalization gain or measured execution savings.
+
+The errors suggest where to look next. Of the joint model's 19 mistakes, **10 miss a return to `planner`**, all immediately after a failed action. Meanwhile, the graph identifies concrete repeated fragments: `clean_data → fit_model → evaluate_model → plot_results` appears in 37 training traces. Recovery decisions and repeated sequences give the next experiment specific cases to test. [Error analysis and examples](reports/README.md#where-the-joint-model-misses).
+
+## Why More Information Is Not the Whole Answer
+
+For fixed fitted predictors evaluated on the same population, expected log loss satisfies the standard decomposition
+
+$$
+\mathcal L_{SP}-\mathcal L_S
+=-I(A;P\mid S)+\mathcal E_{SP}-\mathcal E_S.
+$$
+
+Here $I(A;P\mid S)$ is the information added by the prefix after observing state, and $\mathcal E_X$ is the expected KL divergence between the true and fitted conditional distributions. Extra information cannot worsen the best achievable loss, but finer contexts can increase estimation and approximation error. The identity explains why more context need not improve a fitted model; its population terms have not been separately measured by this experiment. [Derivation and assumptions](docs/02_formulation.md#5-why-more-information-may-not-improve-the-fitted-model).
+
+There is also a change of target. If $Y^w$ is the execution outcome of a fixed workflow $w$, then
+
+$$
+A\perp H\mid Z\quad\not\Rightarrow\quad Y^w\perp H\mid Z.
+$$
+
+A representation can retain everything needed for the next action and still discard information needed for workflow success. For example, `inspect_code` may always be the next action, while completing `inspect_code → edit_code → run_tests` also requires write permission. This counterexample motivates collecting independent execution outcomes; it does not establish the cause of the observed compression result. The [decision analysis](docs/06_decision_sufficiency.md) develops the distinction into a cost-sensitive reuse rule and an information-loss bound.
 
 ## What the Code Covers
 
 - JSONL/CSV trajectory ingestion and six-field state abstraction.
-- Four initial baselines, a bounded-prefix DAG, a fixed-rule cascade, and a joint state-prefix model.
+- Seven models: majority, previous-tool bigram, state-only, second-order state, prefix DAG, fixed-rule cascade, and joint state-prefix.
 - Accuracy, macro/per-tool recall, top-k accuracy, probability losses, calibration bins, and disagreement diagnostics.
 - Forward DAG proposals scored against logged continuations, retrospective stable-window analysis, subworkflow mining, and dictionary compression.
-- A reproducible CLI, tests, all result tables, and 13 diagnostic figures.
+- A reproducible CLI, tests, and checked-in experiment outputs.
 
-The small conditional tables make it possible to inspect where a prediction came from: a particular state, a recent action suffix, their joint count, or a fallback distribution. The [methods](docs/03_methods.md) give the smoothing and mixing rules, along with the algorithms and their computational costs.
+The [methods](docs/03_methods.md) specify the smoothing, mixing, sequence-mining, and compression algorithms, with their computational costs. The result archive includes 22 CSV tables, all seven models' predicted distributions, and 13 diagnostic figures.
 
 ## Run
 
