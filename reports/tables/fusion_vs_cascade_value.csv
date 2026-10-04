@@ -1,0 +1,2 @@
+delta_accuracy,delta_macro_recall,delta_top_k_accuracy,delta_nll,delta_brier,delta_mean_confidence,conflict_rate,conflict_gain,delta_reuse_precision,delta_correct_step_recall,delta_false_reuse_rate,delta_compression_gain,delta_covered_step_rate,delta_utility
+0.01945525291828798,0.021232906828474785,0.0019455252918287869,0.05027106467323583,0.024011903145653574,0.007176506588240872,0.14202334630350194,0.136986301369863,0.0,-0.0311284046692607,0.0,0.0,0.0,-12.0

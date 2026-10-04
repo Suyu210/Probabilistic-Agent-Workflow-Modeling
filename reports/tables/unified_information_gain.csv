@@ -1,0 +1,2 @@
+n_examples,max_depth,h_action_given_state,h_action_given_prefix,h_action_given_state_prefix,i_action_prefix_given_state,i_action_state_given_prefix,joint_entropy_reduction_vs_state,joint_entropy_reduction_vs_prefix
+1199,4,0.023709207707926026,0.2200651918107517,0.015725398642429812,0.007983809065496214,0.2043397931683219,0.007983809065496214,0.2043397931683219

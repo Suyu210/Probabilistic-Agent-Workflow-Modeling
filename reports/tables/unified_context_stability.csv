@@ -1,0 +1,81 @@
+state,task_type,prefix,support,top_action,confidence,entropy
+coding|planning|START|prev_ok|evidence_no|budget_high,coding,TASK_PRIOR,42,planner,0.8252427184466019,1.3971973274579306
+customer_service|planning|START|prev_ok|evidence_no|budget_high,customer_service,TASK_PRIOR,42,planner,0.8252427184466019,1.3971973274579306
+data_analysis|planning|START|prev_ok|evidence_no|budget_high,data_analysis,TASK_PRIOR,42,planner,0.8252427184466019,1.3971973274579306
+research|planning|START|prev_ok|evidence_no|budget_high,research,TASK_PRIOR,42,planner,0.8252427184466019,1.3971973274579306
+customer_service|retrieval|planner|prev_ok|evidence_no|budget_high,customer_service,TASK_PRIOR,42,lookup_account,0.8058252427184466,1.5031688737467308
+customer_service|retrieval|planner|prev_ok|evidence_no|budget_high,customer_service,planner,42,lookup_account,0.8058252427184466,1.5031688737467308
+coding|verification|edit_code|prev_ok|evidence_no|budget_medium,coding,TASK_PRIOR,41,run_tests,0.8217821782178217,1.4193176926350148
+coding|verification|edit_code|prev_ok|evidence_no|budget_medium,coding,edit_code,41,run_tests,0.8217821782178217,1.4193176926350148
+customer_service|finalization|verify|prev_ok|evidence_yes|budget_low,customer_service,TASK_PRIOR,41,final,0.8217821782178217,1.4193176926350148
+customer_service|finalization|verify|prev_ok|evidence_yes|budget_low,customer_service,verify,41,final,0.8217821782178217,1.4193176926350148
+coding|inspection|planner|prev_ok|evidence_no|budget_high,coding,TASK_PRIOR,40,inspect_code,0.8181818181818182,1.4422066177194621
+coding|editing|inspect_code|prev_ok|evidence_no|budget_high,coding,TASK_PRIOR,40,edit_code,0.8181818181818182,1.4422066177194621
+coding|editing|inspect_code|prev_ok|evidence_no|budget_high,coding,inspect_code,40,edit_code,0.8181818181818182,1.4422066177194621
+coding|verification|edit_code|prev_ok|evidence_no|budget_medium,coding,inspect_code -> edit_code,40,run_tests,0.8181818181818182,1.4422066177194621
+coding|inspection|planner|prev_ok|evidence_no|budget_high,coding,planner,40,inspect_code,0.8181818181818182,1.4422066177194621
+coding|editing|inspect_code|prev_ok|evidence_no|budget_high,coding,planner -> inspect_code,40,edit_code,0.8181818181818182,1.4422066177194621
+coding|verification|edit_code|prev_ok|evidence_no|budget_medium,coding,planner -> inspect_code -> edit_code,40,run_tests,0.8181818181818182,1.4422066177194621
+customer_service|retrieval|lookup_account|prev_ok|evidence_yes|budget_high,customer_service,TASK_PRIOR,40,search_catalog,0.8181818181818182,1.4422066177194621
+customer_service|retrieval|lookup_account|prev_ok|evidence_yes|budget_high,customer_service,lookup_account,40,search_catalog,0.8181818181818182,1.4422066177194621
+customer_service|retrieval|lookup_account|prev_ok|evidence_yes|budget_high,customer_service,planner -> lookup_account,40,search_catalog,0.8181818181818182,1.4422066177194621
+data_analysis|retrieval|planner|prev_ok|evidence_no|budget_high,data_analysis,TASK_PRIOR,40,load_data,0.8181818181818182,1.4422066177194621
+data_analysis|retrieval|planner|prev_ok|evidence_no|budget_high,data_analysis,planner,40,load_data,0.8181818181818182,1.4422066177194621
+research|retrieval|planner|prev_ok|evidence_no|budget_high,research,TASK_PRIOR,40,search,0.8181818181818182,1.4422066177194621
+research|finalization|synthesize|prev_ok|evidence_yes|budget_low,research,TASK_PRIOR,40,final,0.8181818181818182,1.4422066177194621
+research|retrieval|planner|prev_ok|evidence_no|budget_high,research,planner,40,search,0.8181818181818182,1.4422066177194621
+research|finalization|synthesize|prev_ok|evidence_yes|budget_low,research,synthesize,40,final,0.8181818181818182,1.4422066177194621
+data_analysis|preparation|load_data|prev_ok|evidence_yes|budget_high,data_analysis,TASK_PRIOR,39,clean_data,0.8144329896907216,1.4659058410944357
+data_analysis|modeling|clean_data|prev_ok|evidence_yes|budget_medium,data_analysis,TASK_PRIOR,39,fit_model,0.8144329896907216,1.4659058410944357
+data_analysis|modeling|clean_data|prev_ok|evidence_yes|budget_medium,data_analysis,clean_data,39,fit_model,0.8144329896907216,1.4659058410944357
+data_analysis|preparation|load_data|prev_ok|evidence_yes|budget_high,data_analysis,load_data,39,clean_data,0.8144329896907216,1.4659058410944357
+data_analysis|modeling|clean_data|prev_ok|evidence_yes|budget_medium,data_analysis,load_data -> clean_data,39,fit_model,0.8144329896907216,1.4659058410944357
+data_analysis|preparation|load_data|prev_ok|evidence_yes|budget_high,data_analysis,planner -> load_data,39,clean_data,0.8144329896907216,1.4659058410944357
+data_analysis|modeling|clean_data|prev_ok|evidence_yes|budget_medium,data_analysis,planner -> load_data -> clean_data,39,fit_model,0.8144329896907216,1.4659058410944357
+research|retrieval|search|prev_ok|evidence_no|budget_high,research,TASK_PRIOR,39,browse,0.8144329896907216,1.4659058410944357
+research|synthesis|verify|prev_ok|evidence_yes|budget_low,research,TASK_PRIOR,39,synthesize,0.8144329896907216,1.4659058410944357
+research|retrieval|search|prev_ok|evidence_no|budget_high,research,planner -> search,39,browse,0.8144329896907216,1.4659058410944357
+research|retrieval|search|prev_ok|evidence_no|budget_high,research,search,39,browse,0.8144329896907216,1.4659058410944357
+research|synthesis|verify|prev_ok|evidence_yes|budget_low,research,verify,39,synthesize,0.8144329896907216,1.4659058410944357
+customer_service|execution|search_catalog|prev_ok|evidence_yes|budget_medium,customer_service,TASK_PRIOR,38,update_record,0.8105263157894737,1.4904602016624489
+customer_service|execution|search_catalog|prev_ok|evidence_yes|budget_medium,customer_service,lookup_account -> search_catalog,38,update_record,0.8105263157894737,1.4904602016624489
+customer_service|execution|search_catalog|prev_ok|evidence_yes|budget_medium,customer_service,planner -> lookup_account -> search_catalog,38,update_record,0.8105263157894737,1.4904602016624489
+customer_service|execution|search_catalog|prev_ok|evidence_yes|budget_medium,customer_service,search_catalog,38,update_record,0.8105263157894737,1.4904602016624489
+data_analysis|visualization|evaluate_model|prev_ok|evidence_yes|budget_low,data_analysis,TASK_PRIOR,38,plot_results,0.8105263157894737,1.4904602016624489
+data_analysis|visualization|evaluate_model|prev_ok|evidence_yes|budget_low,data_analysis,evaluate_model,38,plot_results,0.8105263157894737,1.4904602016624489
+data_analysis|visualization|evaluate_model|prev_ok|evidence_yes|budget_low,data_analysis,fit_model -> evaluate_model,38,plot_results,0.8105263157894737,1.4904602016624489
+research|synthesis|verify|prev_ok|evidence_yes|budget_low,research,extract -> verify,38,synthesize,0.8105263157894737,1.4904602016624489
+research|finalization|synthesize|prev_ok|evidence_yes|budget_low,research,verify -> synthesize,38,final,0.8105263157894737,1.4904602016624489
+customer_service|finalization|verify|prev_ok|evidence_yes|budget_low,customer_service,send_message -> verify,37,final,0.8064516129032258,1.5159179316758693
+data_analysis|visualization|evaluate_model|prev_ok|evidence_yes|budget_low,data_analysis,clean_data -> fit_model -> evaluate_model,37,plot_results,0.8064516129032258,1.5159179316758693
+research|finalization|synthesize|prev_ok|evidence_yes|budget_low,research,extract -> verify -> synthesize,37,final,0.8064516129032258,1.5159179316758693
+coding|finalization|run_tests|prev_ok|evidence_no|budget_low,coding,TASK_PRIOR,36,final,0.8021978021978022,1.5423309830751661
+coding|finalization|run_tests|prev_ok|evidence_no|budget_low,coding,run_tests,36,final,0.8021978021978022,1.5423309830751661
+customer_service|verification|send_message|prev_ok|evidence_yes|budget_low,customer_service,TASK_PRIOR,36,verify,0.8021978021978022,1.5423309830751661
+customer_service|finalization|verify|prev_ok|evidence_yes|budget_low,customer_service,search_catalog -> update_record -> send_message -> verify,36,final,0.8021978021978022,1.5423309830751661
+customer_service|verification|send_message|prev_ok|evidence_yes|budget_low,customer_service,send_message,36,verify,0.8021978021978022,1.5423309830751661
+customer_service|finalization|verify|prev_ok|evidence_yes|budget_low,customer_service,update_record -> send_message -> verify,36,final,0.8021978021978022,1.5423309830751661
+data_analysis|evaluation|fit_model|prev_ok|evidence_yes|budget_medium,data_analysis,TASK_PRIOR,36,evaluate_model,0.8021978021978022,1.5423309830751661
+data_analysis|evaluation|fit_model|prev_ok|evidence_yes|budget_medium,data_analysis,clean_data -> fit_model,36,evaluate_model,0.8021978021978022,1.5423309830751661
+data_analysis|evaluation|fit_model|prev_ok|evidence_yes|budget_medium,data_analysis,fit_model,36,evaluate_model,0.8021978021978022,1.5423309830751661
+data_analysis|evaluation|fit_model|prev_ok|evidence_yes|budget_medium,data_analysis,load_data -> clean_data -> fit_model,36,evaluate_model,0.8021978021978022,1.5423309830751661
+data_analysis|evaluation|fit_model|prev_ok|evidence_yes|budget_medium,data_analysis,planner -> load_data -> clean_data -> fit_model,36,evaluate_model,0.8021978021978022,1.5423309830751661
+customer_service|verification|send_message|prev_ok|evidence_yes|budget_low,customer_service,lookup_account -> search_catalog -> update_record -> send_message,35,verify,0.797752808988764,1.5697553918109772
+customer_service|verification|send_message|prev_ok|evidence_yes|budget_low,customer_service,search_catalog -> update_record -> send_message,35,verify,0.797752808988764,1.5697553918109772
+customer_service|verification|send_message|prev_ok|evidence_yes|budget_low,customer_service,update_record -> send_message,35,verify,0.797752808988764,1.5697553918109772
+data_analysis|visualization|evaluate_model|prev_ok|evidence_yes|budget_low,data_analysis,load_data -> clean_data -> fit_model -> evaluate_model,35,plot_results,0.797752808988764,1.5697553918109772
+coding|editing|run_tests|prev_ok|evidence_no|budget_medium,coding,TASK_PRIOR,34,edit_code,0.7931034482758621,1.598251685300525
+coding|verification|edit_code|prev_ok|evidence_no|budget_low,coding,TASK_PRIOR,34,run_tests,0.7931034482758621,1.598251685300525
+coding|verification|edit_code|prev_ok|evidence_no|budget_low,coding,edit_code,34,run_tests,0.7931034482758621,1.598251685300525
+coding|editing|run_tests|prev_ok|evidence_no|budget_medium,coding,run_tests,34,edit_code,0.7931034482758621,1.598251685300525
+data_analysis|finalization|plot_results|prev_ok|evidence_yes|budget_low,data_analysis,TASK_PRIOR,33,final,0.788235294117647,1.62788533895334
+data_analysis|finalization|plot_results|prev_ok|evidence_yes|budget_low,data_analysis,plot_results,33,final,0.788235294117647,1.62788533895334
+research|extraction|browse|prev_ok|evidence_yes|budget_medium,research,TASK_PRIOR,33,extract,0.788235294117647,1.62788533895334
+research|verification|extract|prev_ok|evidence_yes|budget_medium,research,TASK_PRIOR,33,verify,0.788235294117647,1.62788533895334
+research|extraction|browse|prev_ok|evidence_yes|budget_medium,research,browse,33,extract,0.788235294117647,1.62788533895334
+research|verification|extract|prev_ok|evidence_yes|budget_medium,research,extract,33,verify,0.788235294117647,1.62788533895334
+research|extraction|browse|prev_ok|evidence_yes|budget_medium,research,planner -> search -> browse,33,extract,0.788235294117647,1.62788533895334
+research|extraction|browse|prev_ok|evidence_yes|budget_medium,research,search -> browse,33,extract,0.788235294117647,1.62788533895334
+coding|editing|run_tests|prev_ok|evidence_no|budget_medium,coding,edit_code -> run_tests,32,edit_code,0.7831325301204819,1.6587272886137976
+coding|finalization|run_tests|prev_ok|evidence_no|budget_low,coding,edit_code -> run_tests,32,final,0.7831325301204819,1.6587272886137976
+customer_service|communication|update_record|prev_ok|evidence_yes|budget_medium,customer_service,TASK_PRIOR,32,send_message,0.7831325301204819,1.6587272886137976

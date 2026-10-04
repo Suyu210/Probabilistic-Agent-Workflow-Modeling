@@ -1,0 +1,46 @@
+{
+  "experiment": "synthetic-240-seed13",
+  "reproduced_on": "2026-10-04",
+  "data_kind": "hand-authored synthetic templates",
+  "command": "python -m agent_flow_miner.cli run --n-traces 240 --seed 13",
+  "n_traces": 240,
+  "seed": 13,
+  "n_events": 1713,
+  "train_traces": 168,
+  "test_traces": 72,
+  "train_examples": 1199,
+  "test_examples": 514,
+  "action_labels": 19,
+  "train_fraction": 0.7,
+  "max_depth": 4,
+  "min_joint_support": 2,
+  "models": ["majority", "bigram_previous_tool", "state_markov", "second_order_state", "dag_workflow_graph", "cascade_state_dag", "state_conditioned_workflow_graph"],
+  "environment": {
+    "os": "Windows",
+    "python": "3.14.3",
+    "matplotlib": "3.11.2",
+    "networkx": "3.7",
+    "numpy": "2.5.3",
+    "pytest": "9.1.1",
+    "pillow": "12.3.0",
+    "accelerator": "none required; CPU run"
+  },
+  "validation": {
+    "tests_passed": 34,
+    "test_seconds_observed": 5.75,
+    "default_run_seconds_observed": 9.7566277,
+    "csv_tables": 22,
+    "prediction_json": "tables/predictions.json",
+    "figures": 13,
+    "generated_reports": 4,
+    "numerical_reference_match": "byte-for-byte for all 22 CSV files and prediction JSON",
+    "jsonl_input_round_trip": "passed"
+  },
+  "limitations": [
+    "single seed; no independent development selection",
+    "same template families across train and test",
+    "closed label vocabulary includes test labels",
+    "retrospective window precision is not online reliability",
+    "compression and costs are proxies, not measured execution savings"
+  ]
+}

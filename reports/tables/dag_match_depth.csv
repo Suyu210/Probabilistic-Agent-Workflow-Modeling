@@ -1,0 +1,515 @@
+trace_id,step_index,task_type,history,matched_depth,truth
+trace_0168_research,0,research,TASK_PRIOR,0,planner
+trace_0168_research,1,research,planner,1,search
+trace_0168_research,2,research,planner -> search,2,browse
+trace_0168_research,3,research,planner -> search -> browse,3,extract
+trace_0168_research,4,research,planner -> search -> browse -> extract,4,verify
+trace_0168_research,5,research,planner -> search -> browse -> extract -> verify,4,synthesize
+trace_0168_research,6,research,planner -> search -> browse -> extract -> verify -> synthesize,4,final
+trace_0169_coding,0,coding,TASK_PRIOR,0,planner
+trace_0169_coding,1,coding,planner,1,inspect_code
+trace_0169_coding,2,coding,planner -> inspect_code,2,edit_code
+trace_0169_coding,3,coding,planner -> inspect_code -> edit_code,3,run_tests
+trace_0169_coding,4,coding,planner -> inspect_code -> edit_code -> run_tests,4,edit_code
+trace_0169_coding,5,coding,planner -> inspect_code -> edit_code -> run_tests -> edit_code,4,run_tests
+trace_0169_coding,6,coding,planner -> inspect_code -> edit_code -> run_tests -> edit_code -> run_tests,4,final
+trace_0170_data_analysis,0,data_analysis,TASK_PRIOR,0,planner
+trace_0170_data_analysis,1,data_analysis,planner,1,load_data
+trace_0170_data_analysis,2,data_analysis,planner -> load_data,2,clean_data
+trace_0170_data_analysis,3,data_analysis,planner -> load_data -> clean_data,3,fit_model
+trace_0170_data_analysis,4,data_analysis,planner -> load_data -> clean_data -> fit_model,4,evaluate_model
+trace_0170_data_analysis,5,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model,4,plot_results
+trace_0170_data_analysis,6,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model -> plot_results,4,final
+trace_0171_customer_service,0,customer_service,TASK_PRIOR,0,planner
+trace_0171_customer_service,1,customer_service,planner,1,lookup_account
+trace_0171_customer_service,2,customer_service,planner -> lookup_account,2,search_catalog
+trace_0171_customer_service,3,customer_service,planner -> lookup_account -> search_catalog,3,update_record
+trace_0171_customer_service,4,customer_service,planner -> lookup_account -> search_catalog -> update_record,4,update_record
+trace_0171_customer_service,5,customer_service,planner -> lookup_account -> search_catalog -> update_record -> update_record,4,verify
+trace_0171_customer_service,6,customer_service,planner -> lookup_account -> search_catalog -> update_record -> update_record -> verify,4,final
+trace_0172_research,0,research,TASK_PRIOR,0,planner
+trace_0172_research,1,research,planner,1,search
+trace_0172_research,2,research,planner -> search,2,browse
+trace_0172_research,3,research,planner -> search -> browse,3,extract
+trace_0172_research,4,research,planner -> search -> browse -> extract,4,verify
+trace_0172_research,5,research,planner -> search -> browse -> extract -> verify,4,synthesize
+trace_0172_research,6,research,planner -> search -> browse -> extract -> verify -> synthesize,4,final
+trace_0173_coding,0,coding,TASK_PRIOR,0,planner
+trace_0173_coding,1,coding,planner,1,inspect_code
+trace_0173_coding,2,coding,planner -> inspect_code,2,edit_code
+trace_0173_coding,3,coding,planner -> inspect_code -> edit_code,3,run_tests
+trace_0173_coding,4,coding,planner -> inspect_code -> edit_code -> run_tests,4,edit_code
+trace_0173_coding,5,coding,planner -> inspect_code -> edit_code -> run_tests -> edit_code,4,run_tests
+trace_0173_coding,6,coding,planner -> inspect_code -> edit_code -> run_tests -> edit_code -> run_tests,4,final
+trace_0174_data_analysis,0,data_analysis,TASK_PRIOR,0,planner
+trace_0174_data_analysis,1,data_analysis,planner,1,load_data
+trace_0174_data_analysis,2,data_analysis,planner -> load_data,2,clean_data
+trace_0174_data_analysis,3,data_analysis,planner -> load_data -> clean_data,3,fit_model
+trace_0174_data_analysis,4,data_analysis,planner -> load_data -> clean_data -> fit_model,4,evaluate_model
+trace_0174_data_analysis,5,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model,4,plot_results
+trace_0174_data_analysis,6,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model -> plot_results,4,final
+trace_0175_customer_service,0,customer_service,TASK_PRIOR,0,planner
+trace_0175_customer_service,1,customer_service,planner,1,lookup_account
+trace_0175_customer_service,2,customer_service,planner -> lookup_account,2,search_catalog
+trace_0175_customer_service,3,customer_service,planner -> lookup_account -> search_catalog,3,update_record
+trace_0175_customer_service,4,customer_service,planner -> lookup_account -> search_catalog -> update_record,4,send_message
+trace_0175_customer_service,5,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message,4,verify
+trace_0175_customer_service,6,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message -> verify,4,final
+trace_0176_research,0,research,TASK_PRIOR,0,planner
+trace_0176_research,1,research,planner,1,search
+trace_0176_research,2,research,planner -> search,2,browse
+trace_0176_research,3,research,planner -> search -> browse,3,extract
+trace_0176_research,4,research,planner -> search -> browse -> extract,4,verify
+trace_0176_research,5,research,planner -> search -> browse -> extract -> verify,4,synthesize
+trace_0176_research,6,research,planner -> search -> browse -> extract -> verify -> synthesize,4,final
+trace_0177_coding,0,coding,TASK_PRIOR,0,planner
+trace_0177_coding,1,coding,planner,1,inspect_code
+trace_0177_coding,2,coding,planner -> inspect_code,2,edit_code
+trace_0177_coding,3,coding,planner -> inspect_code -> edit_code,3,run_tests
+trace_0177_coding,4,coding,planner -> inspect_code -> edit_code -> run_tests,4,edit_code
+trace_0177_coding,5,coding,planner -> inspect_code -> edit_code -> run_tests -> edit_code,4,run_tests
+trace_0177_coding,6,coding,planner -> inspect_code -> edit_code -> run_tests -> edit_code -> run_tests,4,final
+trace_0178_data_analysis,0,data_analysis,TASK_PRIOR,0,planner
+trace_0178_data_analysis,1,data_analysis,planner,1,load_data
+trace_0178_data_analysis,2,data_analysis,planner -> load_data,2,clean_data
+trace_0178_data_analysis,3,data_analysis,planner -> load_data -> clean_data,3,fit_model
+trace_0178_data_analysis,4,data_analysis,planner -> load_data -> clean_data -> fit_model,4,evaluate_model
+trace_0178_data_analysis,5,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model,4,plot_results
+trace_0178_data_analysis,6,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model -> plot_results,4,final
+trace_0179_customer_service,0,customer_service,TASK_PRIOR,0,planner
+trace_0179_customer_service,1,customer_service,planner,1,lookup_account
+trace_0179_customer_service,2,customer_service,planner -> lookup_account,2,search_catalog
+trace_0179_customer_service,3,customer_service,planner -> lookup_account -> search_catalog,3,update_record
+trace_0179_customer_service,4,customer_service,planner -> lookup_account -> search_catalog -> update_record,4,send_message
+trace_0179_customer_service,5,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message,4,planner
+trace_0179_customer_service,6,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message -> planner,1,final
+trace_0180_research,0,research,TASK_PRIOR,0,planner
+trace_0180_research,1,research,planner,1,search
+trace_0180_research,2,research,planner -> search,2,browse
+trace_0180_research,3,research,planner -> search -> browse,3,search
+trace_0180_research,4,research,planner -> search -> browse -> search,4,extract
+trace_0180_research,5,research,planner -> search -> browse -> search -> extract,4,verify
+trace_0180_research,6,research,planner -> search -> browse -> search -> extract -> verify,4,synthesize
+trace_0180_research,7,research,planner -> search -> browse -> search -> extract -> verify -> synthesize,4,final
+trace_0181_coding,0,coding,TASK_PRIOR,0,planner
+trace_0181_coding,1,coding,planner,1,planner
+trace_0181_coding,2,coding,planner -> planner,2,edit_code
+trace_0181_coding,3,coding,planner -> planner -> edit_code,3,run_tests
+trace_0181_coding,4,coding,planner -> planner -> edit_code -> run_tests,4,inspect_code
+trace_0181_coding,5,coding,planner -> planner -> edit_code -> run_tests -> inspect_code,3,edit_code
+trace_0181_coding,6,coding,planner -> planner -> edit_code -> run_tests -> inspect_code -> edit_code,4,edit_code
+trace_0181_coding,7,coding,planner -> planner -> edit_code -> run_tests -> inspect_code -> edit_code -> edit_code,4,run_tests
+trace_0181_coding,8,coding,planner -> planner -> edit_code -> run_tests -> inspect_code -> edit_code -> edit_code -> run_tests,4,final
+trace_0182_data_analysis,0,data_analysis,TASK_PRIOR,0,planner
+trace_0182_data_analysis,1,data_analysis,planner,1,load_data
+trace_0182_data_analysis,2,data_analysis,planner -> load_data,2,clean_data
+trace_0182_data_analysis,3,data_analysis,planner -> load_data -> clean_data,3,fit_model
+trace_0182_data_analysis,4,data_analysis,planner -> load_data -> clean_data -> fit_model,4,fit_model
+trace_0182_data_analysis,5,data_analysis,planner -> load_data -> clean_data -> fit_model -> fit_model,1,plot_results
+trace_0182_data_analysis,6,data_analysis,planner -> load_data -> clean_data -> fit_model -> fit_model -> plot_results,1,final
+trace_0183_customer_service,0,customer_service,TASK_PRIOR,0,planner
+trace_0183_customer_service,1,customer_service,planner,1,lookup_account
+trace_0183_customer_service,2,customer_service,planner -> lookup_account,2,search_catalog
+trace_0183_customer_service,3,customer_service,planner -> lookup_account -> search_catalog,3,update_record
+trace_0183_customer_service,4,customer_service,planner -> lookup_account -> search_catalog -> update_record,4,send_message
+trace_0183_customer_service,5,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message,4,verify
+trace_0183_customer_service,6,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message -> verify,4,final
+trace_0184_research,0,research,TASK_PRIOR,0,planner
+trace_0184_research,1,research,planner,1,search
+trace_0184_research,2,research,planner -> search,2,browse
+trace_0184_research,3,research,planner -> search -> browse,3,extract
+trace_0184_research,4,research,planner -> search -> browse -> extract,4,verify
+trace_0184_research,5,research,planner -> search -> browse -> extract -> verify,4,synthesize
+trace_0184_research,6,research,planner -> search -> browse -> extract -> verify -> synthesize,4,final
+trace_0185_coding,0,coding,TASK_PRIOR,0,planner
+trace_0185_coding,1,coding,planner,1,inspect_code
+trace_0185_coding,2,coding,planner -> inspect_code,2,edit_code
+trace_0185_coding,3,coding,planner -> inspect_code -> edit_code,3,run_tests
+trace_0185_coding,4,coding,planner -> inspect_code -> edit_code -> run_tests,4,inspect_code
+trace_0185_coding,5,coding,planner -> inspect_code -> edit_code -> run_tests -> inspect_code,4,edit_code
+trace_0185_coding,6,coding,planner -> inspect_code -> edit_code -> run_tests -> inspect_code -> edit_code,4,edit_code
+trace_0185_coding,7,coding,planner -> inspect_code -> edit_code -> run_tests -> inspect_code -> edit_code -> edit_code,4,run_tests
+trace_0185_coding,8,coding,planner -> inspect_code -> edit_code -> run_tests -> inspect_code -> edit_code -> edit_code -> run_tests,4,final
+trace_0186_data_analysis,0,data_analysis,TASK_PRIOR,0,planner
+trace_0186_data_analysis,1,data_analysis,planner,1,load_data
+trace_0186_data_analysis,2,data_analysis,planner -> load_data,2,clean_data
+trace_0186_data_analysis,3,data_analysis,planner -> load_data -> clean_data,3,fit_model
+trace_0186_data_analysis,4,data_analysis,planner -> load_data -> clean_data -> fit_model,4,evaluate_model
+trace_0186_data_analysis,5,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model,4,plot_results
+trace_0186_data_analysis,6,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model -> plot_results,4,final
+trace_0187_customer_service,0,customer_service,TASK_PRIOR,0,planner
+trace_0187_customer_service,1,customer_service,planner,1,lookup_account
+trace_0187_customer_service,2,customer_service,planner -> lookup_account,2,search_catalog
+trace_0187_customer_service,3,customer_service,planner -> lookup_account -> search_catalog,3,update_record
+trace_0187_customer_service,4,customer_service,planner -> lookup_account -> search_catalog -> update_record,4,send_message
+trace_0187_customer_service,5,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message,4,verify
+trace_0187_customer_service,6,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message -> verify,4,final
+trace_0188_research,0,research,TASK_PRIOR,0,planner
+trace_0188_research,1,research,planner,1,search
+trace_0188_research,2,research,planner -> search,2,browse
+trace_0188_research,3,research,planner -> search -> browse,3,search
+trace_0188_research,4,research,planner -> search -> browse -> search,4,extract
+trace_0188_research,5,research,planner -> search -> browse -> search -> extract,4,verify
+trace_0188_research,6,research,planner -> search -> browse -> search -> extract -> verify,4,synthesize
+trace_0188_research,7,research,planner -> search -> browse -> search -> extract -> verify -> synthesize,4,final
+trace_0189_coding,0,coding,TASK_PRIOR,0,planner
+trace_0189_coding,1,coding,planner,1,inspect_code
+trace_0189_coding,2,coding,planner -> inspect_code,2,edit_code
+trace_0189_coding,3,coding,planner -> inspect_code -> edit_code,3,run_tests
+trace_0189_coding,4,coding,planner -> inspect_code -> edit_code -> run_tests,4,planner
+trace_0189_coding,5,coding,planner -> inspect_code -> edit_code -> run_tests -> planner,4,run_tests
+trace_0189_coding,6,coding,planner -> inspect_code -> edit_code -> run_tests -> planner -> run_tests,4,final
+trace_0190_data_analysis,0,data_analysis,TASK_PRIOR,0,planner
+trace_0190_data_analysis,1,data_analysis,planner,1,load_data
+trace_0190_data_analysis,2,data_analysis,planner -> load_data,2,clean_data
+trace_0190_data_analysis,3,data_analysis,planner -> load_data -> clean_data,3,fit_model
+trace_0190_data_analysis,4,data_analysis,planner -> load_data -> clean_data -> fit_model,4,evaluate_model
+trace_0190_data_analysis,5,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model,4,plot_results
+trace_0190_data_analysis,6,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model -> plot_results,4,final
+trace_0191_customer_service,0,customer_service,TASK_PRIOR,0,planner
+trace_0191_customer_service,1,customer_service,planner,1,lookup_account
+trace_0191_customer_service,2,customer_service,planner -> lookup_account,2,search_catalog
+trace_0191_customer_service,3,customer_service,planner -> lookup_account -> search_catalog,3,update_record
+trace_0191_customer_service,4,customer_service,planner -> lookup_account -> search_catalog -> update_record,4,send_message
+trace_0191_customer_service,5,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message,4,verify
+trace_0191_customer_service,6,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message -> verify,4,verify
+trace_0192_research,0,research,TASK_PRIOR,0,planner
+trace_0192_research,1,research,planner,1,search
+trace_0192_research,2,research,planner -> search,2,browse
+trace_0192_research,3,research,planner -> search -> browse,3,extract
+trace_0192_research,4,research,planner -> search -> browse -> extract,4,verify
+trace_0192_research,5,research,planner -> search -> browse -> extract -> verify,4,synthesize
+trace_0192_research,6,research,planner -> search -> browse -> extract -> verify -> synthesize,4,final
+trace_0193_coding,0,coding,TASK_PRIOR,0,planner
+trace_0193_coding,1,coding,planner,1,inspect_code
+trace_0193_coding,2,coding,planner -> inspect_code,2,planner
+trace_0193_coding,3,coding,planner -> inspect_code -> planner,1,run_tests
+trace_0193_coding,4,coding,planner -> inspect_code -> planner -> run_tests,2,edit_code
+trace_0193_coding,5,coding,planner -> inspect_code -> planner -> run_tests -> edit_code,2,run_tests
+trace_0193_coding,6,coding,planner -> inspect_code -> planner -> run_tests -> edit_code -> run_tests,3,final
+trace_0194_data_analysis,0,data_analysis,TASK_PRIOR,0,planner
+trace_0194_data_analysis,1,data_analysis,planner,1,load_data
+trace_0194_data_analysis,2,data_analysis,planner -> load_data,2,clean_data
+trace_0194_data_analysis,3,data_analysis,planner -> load_data -> clean_data,3,fit_model
+trace_0194_data_analysis,4,data_analysis,planner -> load_data -> clean_data -> fit_model,4,evaluate_model
+trace_0194_data_analysis,5,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model,4,plot_results
+trace_0194_data_analysis,6,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model -> plot_results,4,final
+trace_0195_customer_service,0,customer_service,TASK_PRIOR,0,planner
+trace_0195_customer_service,1,customer_service,planner,1,lookup_account
+trace_0195_customer_service,2,customer_service,planner -> lookup_account,2,search_catalog
+trace_0195_customer_service,3,customer_service,planner -> lookup_account -> search_catalog,3,update_record
+trace_0195_customer_service,4,customer_service,planner -> lookup_account -> search_catalog -> update_record,4,send_message
+trace_0195_customer_service,5,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message,4,verify
+trace_0195_customer_service,6,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message -> verify,4,final
+trace_0196_research,0,research,TASK_PRIOR,0,planner
+trace_0196_research,1,research,planner,1,search
+trace_0196_research,2,research,planner -> search,2,browse
+trace_0196_research,3,research,planner -> search -> browse,3,extract
+trace_0196_research,4,research,planner -> search -> browse -> extract,4,verify
+trace_0196_research,5,research,planner -> search -> browse -> extract -> verify,4,synthesize
+trace_0196_research,6,research,planner -> search -> browse -> extract -> verify -> synthesize,4,final
+trace_0197_coding,0,coding,TASK_PRIOR,0,planner
+trace_0197_coding,1,coding,planner,1,inspect_code
+trace_0197_coding,2,coding,planner -> inspect_code,2,edit_code
+trace_0197_coding,3,coding,planner -> inspect_code -> edit_code,3,run_tests
+trace_0197_coding,4,coding,planner -> inspect_code -> edit_code -> run_tests,4,run_tests
+trace_0197_coding,5,coding,planner -> inspect_code -> edit_code -> run_tests -> run_tests,4,run_tests
+trace_0197_coding,6,coding,planner -> inspect_code -> edit_code -> run_tests -> run_tests -> run_tests,4,final
+trace_0198_data_analysis,0,data_analysis,TASK_PRIOR,0,planner
+trace_0198_data_analysis,1,data_analysis,planner,1,load_data
+trace_0198_data_analysis,2,data_analysis,planner -> load_data,2,clean_data
+trace_0198_data_analysis,3,data_analysis,planner -> load_data -> clean_data,3,fit_model
+trace_0198_data_analysis,4,data_analysis,planner -> load_data -> clean_data -> fit_model,4,evaluate_model
+trace_0198_data_analysis,5,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model,4,plot_results
+trace_0198_data_analysis,6,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model -> plot_results,4,final
+trace_0199_customer_service,0,customer_service,TASK_PRIOR,0,planner
+trace_0199_customer_service,1,customer_service,planner,1,lookup_account
+trace_0199_customer_service,2,customer_service,planner -> lookup_account,2,search_catalog
+trace_0199_customer_service,3,customer_service,planner -> lookup_account -> search_catalog,3,update_record
+trace_0199_customer_service,4,customer_service,planner -> lookup_account -> search_catalog -> update_record,4,send_message
+trace_0199_customer_service,5,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message,4,verify
+trace_0199_customer_service,6,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message -> verify,4,final
+trace_0200_research,0,research,TASK_PRIOR,0,planner
+trace_0200_research,1,research,planner,1,search
+trace_0200_research,2,research,planner -> search,2,browse
+trace_0200_research,3,research,planner -> search -> browse,3,extract
+trace_0200_research,4,research,planner -> search -> browse -> extract,4,verify
+trace_0200_research,5,research,planner -> search -> browse -> extract -> verify,4,synthesize
+trace_0200_research,6,research,planner -> search -> browse -> extract -> verify -> synthesize,4,final
+trace_0201_coding,0,coding,TASK_PRIOR,0,planner
+trace_0201_coding,1,coding,planner,1,inspect_code
+trace_0201_coding,2,coding,planner -> inspect_code,2,edit_code
+trace_0201_coding,3,coding,planner -> inspect_code -> edit_code,3,run_tests
+trace_0201_coding,4,coding,planner -> inspect_code -> edit_code -> run_tests,4,edit_code
+trace_0201_coding,5,coding,planner -> inspect_code -> edit_code -> run_tests -> edit_code,4,run_tests
+trace_0201_coding,6,coding,planner -> inspect_code -> edit_code -> run_tests -> edit_code -> run_tests,4,final
+trace_0202_data_analysis,0,data_analysis,TASK_PRIOR,0,planner
+trace_0202_data_analysis,1,data_analysis,planner,1,load_data
+trace_0202_data_analysis,2,data_analysis,planner -> load_data,2,clean_data
+trace_0202_data_analysis,3,data_analysis,planner -> load_data -> clean_data,3,fit_model
+trace_0202_data_analysis,4,data_analysis,planner -> load_data -> clean_data -> fit_model,4,evaluate_model
+trace_0202_data_analysis,5,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model,4,plot_results
+trace_0202_data_analysis,6,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model -> plot_results,4,final
+trace_0203_customer_service,0,customer_service,TASK_PRIOR,0,planner
+trace_0203_customer_service,1,customer_service,planner,1,lookup_account
+trace_0203_customer_service,2,customer_service,planner -> lookup_account,2,search_catalog
+trace_0203_customer_service,3,customer_service,planner -> lookup_account -> search_catalog,3,update_record
+trace_0203_customer_service,4,customer_service,planner -> lookup_account -> search_catalog -> update_record,4,send_message
+trace_0203_customer_service,5,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message,4,verify
+trace_0203_customer_service,6,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message -> verify,4,final
+trace_0204_research,0,research,TASK_PRIOR,0,planner
+trace_0204_research,1,research,planner,1,search
+trace_0204_research,2,research,planner -> search,2,browse
+trace_0204_research,3,research,planner -> search -> browse,3,extract
+trace_0204_research,4,research,planner -> search -> browse -> extract,4,verify
+trace_0204_research,5,research,planner -> search -> browse -> extract -> verify,4,synthesize
+trace_0204_research,6,research,planner -> search -> browse -> extract -> verify -> synthesize,4,final
+trace_0205_coding,0,coding,TASK_PRIOR,0,planner
+trace_0205_coding,1,coding,planner,1,inspect_code
+trace_0205_coding,2,coding,planner -> inspect_code,2,edit_code
+trace_0205_coding,3,coding,planner -> inspect_code -> edit_code,3,run_tests
+trace_0205_coding,4,coding,planner -> inspect_code -> edit_code -> run_tests,4,edit_code
+trace_0205_coding,5,coding,planner -> inspect_code -> edit_code -> run_tests -> edit_code,4,run_tests
+trace_0205_coding,6,coding,planner -> inspect_code -> edit_code -> run_tests -> edit_code -> run_tests,4,final
+trace_0206_data_analysis,0,data_analysis,TASK_PRIOR,0,planner
+trace_0206_data_analysis,1,data_analysis,planner,1,load_data
+trace_0206_data_analysis,2,data_analysis,planner -> load_data,2,clean_data
+trace_0206_data_analysis,3,data_analysis,planner -> load_data -> clean_data,3,fit_model
+trace_0206_data_analysis,4,data_analysis,planner -> load_data -> clean_data -> fit_model,4,evaluate_model
+trace_0206_data_analysis,5,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model,4,plot_results
+trace_0206_data_analysis,6,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model -> plot_results,4,evaluate_model
+trace_0206_data_analysis,7,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model -> plot_results -> evaluate_model,4,final
+trace_0207_customer_service,0,customer_service,TASK_PRIOR,0,planner
+trace_0207_customer_service,1,customer_service,planner,1,lookup_account
+trace_0207_customer_service,2,customer_service,planner -> lookup_account,2,search_catalog
+trace_0207_customer_service,3,customer_service,planner -> lookup_account -> search_catalog,3,update_record
+trace_0207_customer_service,4,customer_service,planner -> lookup_account -> search_catalog -> update_record,4,send_message
+trace_0207_customer_service,5,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message,4,verify
+trace_0207_customer_service,6,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message -> verify,4,final
+trace_0208_research,0,research,TASK_PRIOR,0,planner
+trace_0208_research,1,research,planner,1,search
+trace_0208_research,2,research,planner -> search,2,browse
+trace_0208_research,3,research,planner -> search -> browse,3,extract
+trace_0208_research,4,research,planner -> search -> browse -> extract,4,verify
+trace_0208_research,5,research,planner -> search -> browse -> extract -> verify,4,synthesize
+trace_0208_research,6,research,planner -> search -> browse -> extract -> verify -> synthesize,4,final
+trace_0209_coding,0,coding,TASK_PRIOR,0,planner
+trace_0209_coding,1,coding,planner,1,inspect_code
+trace_0209_coding,2,coding,planner -> inspect_code,2,edit_code
+trace_0209_coding,3,coding,planner -> inspect_code -> edit_code,3,run_tests
+trace_0209_coding,4,coding,planner -> inspect_code -> edit_code -> run_tests,4,inspect_code
+trace_0209_coding,5,coding,planner -> inspect_code -> edit_code -> run_tests -> inspect_code,4,edit_code
+trace_0209_coding,6,coding,planner -> inspect_code -> edit_code -> run_tests -> inspect_code -> edit_code,4,edit_code
+trace_0209_coding,7,coding,planner -> inspect_code -> edit_code -> run_tests -> inspect_code -> edit_code -> edit_code,4,run_tests
+trace_0209_coding,8,coding,planner -> inspect_code -> edit_code -> run_tests -> inspect_code -> edit_code -> edit_code -> run_tests,4,final
+trace_0210_data_analysis,0,data_analysis,TASK_PRIOR,0,planner
+trace_0210_data_analysis,1,data_analysis,planner,1,load_data
+trace_0210_data_analysis,2,data_analysis,planner -> load_data,2,clean_data
+trace_0210_data_analysis,3,data_analysis,planner -> load_data -> clean_data,3,fit_model
+trace_0210_data_analysis,4,data_analysis,planner -> load_data -> clean_data -> fit_model,4,evaluate_model
+trace_0210_data_analysis,5,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model,4,plot_results
+trace_0210_data_analysis,6,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model -> plot_results,4,final
+trace_0211_customer_service,0,customer_service,TASK_PRIOR,0,planner
+trace_0211_customer_service,1,customer_service,planner,1,lookup_account
+trace_0211_customer_service,2,customer_service,planner -> lookup_account,2,search_catalog
+trace_0211_customer_service,3,customer_service,planner -> lookup_account -> search_catalog,3,update_record
+trace_0211_customer_service,4,customer_service,planner -> lookup_account -> search_catalog -> update_record,4,planner
+trace_0211_customer_service,5,customer_service,planner -> lookup_account -> search_catalog -> update_record -> planner,4,verify
+trace_0211_customer_service,6,customer_service,planner -> lookup_account -> search_catalog -> update_record -> planner -> verify,4,final
+trace_0212_research,0,research,TASK_PRIOR,0,planner
+trace_0212_research,1,research,planner,1,search
+trace_0212_research,2,research,planner -> search,2,browse
+trace_0212_research,3,research,planner -> search -> browse,3,search
+trace_0212_research,4,research,planner -> search -> browse -> search,4,extract
+trace_0212_research,5,research,planner -> search -> browse -> search -> extract,4,verify
+trace_0212_research,6,research,planner -> search -> browse -> search -> extract -> verify,4,synthesize
+trace_0212_research,7,research,planner -> search -> browse -> search -> extract -> verify -> synthesize,4,final
+trace_0213_coding,0,coding,TASK_PRIOR,0,planner
+trace_0213_coding,1,coding,planner,1,inspect_code
+trace_0213_coding,2,coding,planner -> inspect_code,2,edit_code
+trace_0213_coding,3,coding,planner -> inspect_code -> edit_code,3,run_tests
+trace_0213_coding,4,coding,planner -> inspect_code -> edit_code -> run_tests,4,planner
+trace_0213_coding,5,coding,planner -> inspect_code -> edit_code -> run_tests -> planner,4,run_tests
+trace_0213_coding,6,coding,planner -> inspect_code -> edit_code -> run_tests -> planner -> run_tests,4,final
+trace_0214_data_analysis,0,data_analysis,TASK_PRIOR,0,planner
+trace_0214_data_analysis,1,data_analysis,planner,1,load_data
+trace_0214_data_analysis,2,data_analysis,planner -> load_data,2,clean_data
+trace_0214_data_analysis,3,data_analysis,planner -> load_data -> clean_data,3,fit_model
+trace_0214_data_analysis,4,data_analysis,planner -> load_data -> clean_data -> fit_model,4,evaluate_model
+trace_0214_data_analysis,5,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model,4,plot_results
+trace_0214_data_analysis,6,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model -> plot_results,4,final
+trace_0215_customer_service,0,customer_service,TASK_PRIOR,0,planner
+trace_0215_customer_service,1,customer_service,planner,1,lookup_account
+trace_0215_customer_service,2,customer_service,planner -> lookup_account,2,search_catalog
+trace_0215_customer_service,3,customer_service,planner -> lookup_account -> search_catalog,3,update_record
+trace_0215_customer_service,4,customer_service,planner -> lookup_account -> search_catalog -> update_record,4,send_message
+trace_0215_customer_service,5,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message,4,verify
+trace_0215_customer_service,6,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message -> verify,4,final
+trace_0216_research,0,research,TASK_PRIOR,0,planner
+trace_0216_research,1,research,planner,1,search
+trace_0216_research,2,research,planner -> search,2,browse
+trace_0216_research,3,research,planner -> search -> browse,3,extract
+trace_0216_research,4,research,planner -> search -> browse -> extract,4,verify
+trace_0216_research,5,research,planner -> search -> browse -> extract -> verify,4,synthesize
+trace_0216_research,6,research,planner -> search -> browse -> extract -> verify -> synthesize,4,final
+trace_0217_coding,0,coding,TASK_PRIOR,0,planner
+trace_0217_coding,1,coding,planner,1,inspect_code
+trace_0217_coding,2,coding,planner -> inspect_code,2,edit_code
+trace_0217_coding,3,coding,planner -> inspect_code -> edit_code,3,run_tests
+trace_0217_coding,4,coding,planner -> inspect_code -> edit_code -> run_tests,4,edit_code
+trace_0217_coding,5,coding,planner -> inspect_code -> edit_code -> run_tests -> edit_code,4,run_tests
+trace_0217_coding,6,coding,planner -> inspect_code -> edit_code -> run_tests -> edit_code -> run_tests,4,final
+trace_0218_data_analysis,0,data_analysis,TASK_PRIOR,0,planner
+trace_0218_data_analysis,1,data_analysis,planner,1,load_data
+trace_0218_data_analysis,2,data_analysis,planner -> load_data,2,clean_data
+trace_0218_data_analysis,3,data_analysis,planner -> load_data -> clean_data,3,fit_model
+trace_0218_data_analysis,4,data_analysis,planner -> load_data -> clean_data -> fit_model,4,evaluate_model
+trace_0218_data_analysis,5,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model,4,plot_results
+trace_0218_data_analysis,6,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model -> plot_results,4,final
+trace_0219_customer_service,0,customer_service,TASK_PRIOR,0,planner
+trace_0219_customer_service,1,customer_service,planner,1,lookup_account
+trace_0219_customer_service,2,customer_service,planner -> lookup_account,2,search_catalog
+trace_0219_customer_service,3,customer_service,planner -> lookup_account -> search_catalog,3,update_record
+trace_0219_customer_service,4,customer_service,planner -> lookup_account -> search_catalog -> update_record,4,send_message
+trace_0219_customer_service,5,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message,4,verify
+trace_0219_customer_service,6,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message -> verify,4,final
+trace_0220_research,0,research,TASK_PRIOR,0,planner
+trace_0220_research,1,research,planner,1,search
+trace_0220_research,2,research,planner -> search,2,browse
+trace_0220_research,3,research,planner -> search -> browse,3,browse
+trace_0220_research,4,research,planner -> search -> browse -> browse,4,verify
+trace_0220_research,5,research,planner -> search -> browse -> browse -> verify,4,planner
+trace_0220_research,6,research,planner -> search -> browse -> browse -> verify -> planner,1,final
+trace_0221_coding,0,coding,TASK_PRIOR,0,planner
+trace_0221_coding,1,coding,planner,1,inspect_code
+trace_0221_coding,2,coding,planner -> inspect_code,2,edit_code
+trace_0221_coding,3,coding,planner -> inspect_code -> edit_code,3,run_tests
+trace_0221_coding,4,coding,planner -> inspect_code -> edit_code -> run_tests,4,edit_code
+trace_0221_coding,5,coding,planner -> inspect_code -> edit_code -> run_tests -> edit_code,4,run_tests
+trace_0221_coding,6,coding,planner -> inspect_code -> edit_code -> run_tests -> edit_code -> run_tests,4,final
+trace_0222_data_analysis,0,data_analysis,TASK_PRIOR,0,planner
+trace_0222_data_analysis,1,data_analysis,planner,1,load_data
+trace_0222_data_analysis,2,data_analysis,planner -> load_data,2,clean_data
+trace_0222_data_analysis,3,data_analysis,planner -> load_data -> clean_data,3,fit_model
+trace_0222_data_analysis,4,data_analysis,planner -> load_data -> clean_data -> fit_model,4,evaluate_model
+trace_0222_data_analysis,5,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model,4,plot_results
+trace_0222_data_analysis,6,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model -> plot_results,4,final
+trace_0223_customer_service,0,customer_service,TASK_PRIOR,0,planner
+trace_0223_customer_service,1,customer_service,planner,1,lookup_account
+trace_0223_customer_service,2,customer_service,planner -> lookup_account,2,search_catalog
+trace_0223_customer_service,3,customer_service,planner -> lookup_account -> search_catalog,3,update_record
+trace_0223_customer_service,4,customer_service,planner -> lookup_account -> search_catalog -> update_record,4,send_message
+trace_0223_customer_service,5,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message,4,verify
+trace_0223_customer_service,6,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message -> verify,4,final
+trace_0224_research,0,research,TASK_PRIOR,0,planner
+trace_0224_research,1,research,planner,1,search
+trace_0224_research,2,research,planner -> search,2,browse
+trace_0224_research,3,research,planner -> search -> browse,3,extract
+trace_0224_research,4,research,planner -> search -> browse -> extract,4,verify
+trace_0224_research,5,research,planner -> search -> browse -> extract -> verify,4,synthesize
+trace_0224_research,6,research,planner -> search -> browse -> extract -> verify -> synthesize,4,final
+trace_0225_coding,0,coding,TASK_PRIOR,0,planner
+trace_0225_coding,1,coding,planner,1,inspect_code
+trace_0225_coding,2,coding,planner -> inspect_code,2,edit_code
+trace_0225_coding,3,coding,planner -> inspect_code -> edit_code,3,run_tests
+trace_0225_coding,4,coding,planner -> inspect_code -> edit_code -> run_tests,4,edit_code
+trace_0225_coding,5,coding,planner -> inspect_code -> edit_code -> run_tests -> edit_code,4,planner
+trace_0225_coding,6,coding,planner -> inspect_code -> edit_code -> run_tests -> edit_code -> planner,4,final
+trace_0226_data_analysis,0,data_analysis,TASK_PRIOR,0,planner
+trace_0226_data_analysis,1,data_analysis,planner,1,load_data
+trace_0226_data_analysis,2,data_analysis,planner -> load_data,2,clean_data
+trace_0226_data_analysis,3,data_analysis,planner -> load_data -> clean_data,3,fit_model
+trace_0226_data_analysis,4,data_analysis,planner -> load_data -> clean_data -> fit_model,4,evaluate_model
+trace_0226_data_analysis,5,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model,4,plot_results
+trace_0226_data_analysis,6,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model -> plot_results,4,final
+trace_0227_customer_service,0,customer_service,TASK_PRIOR,0,planner
+trace_0227_customer_service,1,customer_service,planner,1,lookup_account
+trace_0227_customer_service,2,customer_service,planner -> lookup_account,2,search_catalog
+trace_0227_customer_service,3,customer_service,planner -> lookup_account -> search_catalog,3,update_record
+trace_0227_customer_service,4,customer_service,planner -> lookup_account -> search_catalog -> update_record,4,send_message
+trace_0227_customer_service,5,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message,4,verify
+trace_0227_customer_service,6,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message -> verify,4,final
+trace_0228_research,0,research,TASK_PRIOR,0,planner
+trace_0228_research,1,research,planner,1,search
+trace_0228_research,2,research,planner -> search,2,browse
+trace_0228_research,3,research,planner -> search -> browse,3,extract
+trace_0228_research,4,research,planner -> search -> browse -> extract,4,verify
+trace_0228_research,5,research,planner -> search -> browse -> extract -> verify,4,synthesize
+trace_0228_research,6,research,planner -> search -> browse -> extract -> verify -> synthesize,4,final
+trace_0229_coding,0,coding,TASK_PRIOR,0,planner
+trace_0229_coding,1,coding,planner,1,inspect_code
+trace_0229_coding,2,coding,planner -> inspect_code,2,edit_code
+trace_0229_coding,3,coding,planner -> inspect_code -> edit_code,3,run_tests
+trace_0229_coding,4,coding,planner -> inspect_code -> edit_code -> run_tests,4,edit_code
+trace_0229_coding,5,coding,planner -> inspect_code -> edit_code -> run_tests -> edit_code,4,planner
+trace_0229_coding,6,coding,planner -> inspect_code -> edit_code -> run_tests -> edit_code -> planner,4,final
+trace_0230_data_analysis,0,data_analysis,TASK_PRIOR,0,planner
+trace_0230_data_analysis,1,data_analysis,planner,1,load_data
+trace_0230_data_analysis,2,data_analysis,planner -> load_data,2,clean_data
+trace_0230_data_analysis,3,data_analysis,planner -> load_data -> clean_data,3,planner
+trace_0230_data_analysis,4,data_analysis,planner -> load_data -> clean_data -> planner,1,evaluate_model
+trace_0230_data_analysis,5,data_analysis,planner -> load_data -> clean_data -> planner -> evaluate_model,1,plot_results
+trace_0230_data_analysis,6,data_analysis,planner -> load_data -> clean_data -> planner -> evaluate_model -> plot_results,2,final
+trace_0231_customer_service,0,customer_service,TASK_PRIOR,0,planner
+trace_0231_customer_service,1,customer_service,planner,1,lookup_account
+trace_0231_customer_service,2,customer_service,planner -> lookup_account,2,search_catalog
+trace_0231_customer_service,3,customer_service,planner -> lookup_account -> search_catalog,3,update_record
+trace_0231_customer_service,4,customer_service,planner -> lookup_account -> search_catalog -> update_record,4,send_message
+trace_0231_customer_service,5,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message,4,verify
+trace_0231_customer_service,6,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message -> verify,4,final
+trace_0232_research,0,research,TASK_PRIOR,0,planner
+trace_0232_research,1,research,planner,1,search
+trace_0232_research,2,research,planner -> search,2,browse
+trace_0232_research,3,research,planner -> search -> browse,3,extract
+trace_0232_research,4,research,planner -> search -> browse -> extract,4,verify
+trace_0232_research,5,research,planner -> search -> browse -> extract -> verify,4,synthesize
+trace_0232_research,6,research,planner -> search -> browse -> extract -> verify -> synthesize,4,final
+trace_0233_coding,0,coding,TASK_PRIOR,0,planner
+trace_0233_coding,1,coding,planner,1,inspect_code
+trace_0233_coding,2,coding,planner -> inspect_code,2,edit_code
+trace_0233_coding,3,coding,planner -> inspect_code -> edit_code,3,run_tests
+trace_0233_coding,4,coding,planner -> inspect_code -> edit_code -> run_tests,4,edit_code
+trace_0233_coding,5,coding,planner -> inspect_code -> edit_code -> run_tests -> edit_code,4,run_tests
+trace_0233_coding,6,coding,planner -> inspect_code -> edit_code -> run_tests -> edit_code -> run_tests,4,final
+trace_0234_data_analysis,0,data_analysis,TASK_PRIOR,0,planner
+trace_0234_data_analysis,1,data_analysis,planner,1,load_data
+trace_0234_data_analysis,2,data_analysis,planner -> load_data,2,clean_data
+trace_0234_data_analysis,3,data_analysis,planner -> load_data -> clean_data,3,fit_model
+trace_0234_data_analysis,4,data_analysis,planner -> load_data -> clean_data -> fit_model,4,evaluate_model
+trace_0234_data_analysis,5,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model,4,plot_results
+trace_0234_data_analysis,6,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model -> plot_results,4,final
+trace_0235_customer_service,0,customer_service,TASK_PRIOR,0,planner
+trace_0235_customer_service,1,customer_service,planner,1,lookup_account
+trace_0235_customer_service,2,customer_service,planner -> lookup_account,2,search_catalog
+trace_0235_customer_service,3,customer_service,planner -> lookup_account -> search_catalog,3,update_record
+trace_0235_customer_service,4,customer_service,planner -> lookup_account -> search_catalog -> update_record,4,planner
+trace_0235_customer_service,5,customer_service,planner -> lookup_account -> search_catalog -> update_record -> planner,4,verify
+trace_0235_customer_service,6,customer_service,planner -> lookup_account -> search_catalog -> update_record -> planner -> verify,4,final
+trace_0236_research,0,research,TASK_PRIOR,0,planner
+trace_0236_research,1,research,planner,1,search
+trace_0236_research,2,research,planner -> search,2,browse
+trace_0236_research,3,research,planner -> search -> browse,3,extract
+trace_0236_research,4,research,planner -> search -> browse -> extract,4,verify
+trace_0236_research,5,research,planner -> search -> browse -> extract -> verify,4,synthesize
+trace_0236_research,6,research,planner -> search -> browse -> extract -> verify -> synthesize,4,final
+trace_0237_coding,0,coding,TASK_PRIOR,0,planner
+trace_0237_coding,1,coding,planner,1,inspect_code
+trace_0237_coding,2,coding,planner -> inspect_code,2,planner
+trace_0237_coding,3,coding,planner -> inspect_code -> planner,1,run_tests
+trace_0237_coding,4,coding,planner -> inspect_code -> planner -> run_tests,2,edit_code
+trace_0237_coding,5,coding,planner -> inspect_code -> planner -> run_tests -> edit_code,2,run_tests
+trace_0237_coding,6,coding,planner -> inspect_code -> planner -> run_tests -> edit_code -> run_tests,3,final
+trace_0238_data_analysis,0,data_analysis,TASK_PRIOR,0,planner
+trace_0238_data_analysis,1,data_analysis,planner,1,load_data
+trace_0238_data_analysis,2,data_analysis,planner -> load_data,2,clean_data
+trace_0238_data_analysis,3,data_analysis,planner -> load_data -> clean_data,3,fit_model
+trace_0238_data_analysis,4,data_analysis,planner -> load_data -> clean_data -> fit_model,4,evaluate_model
+trace_0238_data_analysis,5,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model,4,plot_results
+trace_0238_data_analysis,6,data_analysis,planner -> load_data -> clean_data -> fit_model -> evaluate_model -> plot_results,4,final
+trace_0239_customer_service,0,customer_service,TASK_PRIOR,0,planner
+trace_0239_customer_service,1,customer_service,planner,1,lookup_account
+trace_0239_customer_service,2,customer_service,planner -> lookup_account,2,search_catalog
+trace_0239_customer_service,3,customer_service,planner -> lookup_account -> search_catalog,3,update_record
+trace_0239_customer_service,4,customer_service,planner -> lookup_account -> search_catalog -> update_record,4,send_message
+trace_0239_customer_service,5,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message,4,verify
+trace_0239_customer_service,6,customer_service,planner -> lookup_account -> search_catalog -> update_record -> send_message -> verify,4,final
