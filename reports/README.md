@@ -4,7 +4,7 @@
 
 Reference: `synthetic-240-seed13`, locally reproduced on 2026-10-04. Four hand-authored task templates, 240 trajectories, 1,713 events, 19 actions; 168/72 train/test traces and 1,199/514 train/test steps. [Protocol](../docs/04_evaluation.md) and [commands](../experiments/README.md) explain the assumptions.
 
-All 22 CSV outputs and the all-model prediction JSON were regenerated and matched the prior numerical reference byte-for-byte. Figure captions were clarified without altering those measurements. This is a single-seed synthetic reference, not a new public benchmark evaluation.
+The reference contains all 22 CSV outputs, the all-model prediction JSON, and 13 figures. The [reproduction check](../experiments/README.md) compares a fresh run with these files. Results below concern this single seed and these four synthetic task families.
 
 ## 1. Prediction
 
@@ -21,6 +21,12 @@ All 22 CSV outputs and the all-model prediction JSON were regenerated and matche
 Source: [metrics.csv](tables/metrics.csv). Joint minus cascade: +1.95 percentage points accuracy, +2.12 points macro recall; probability-loss reductions 0.05027 NLL and 0.02401 Brier. Against state-only, joint adds only two correct examples and has **worse probability losses**.
 
 This supports a limited prediction benefit over the implemented cascade. It does not establish a significant generalization gain or that all probability-quality criteria improve.
+
+### Where the Joint Model Misses
+
+Of the joint model's 19 mistakes, 10 are missed `planner` actions. Planner recall is 74/84 (88.10%), the lowest of the 19 classes. The other misses are `final` and `run_tests` twice each, and `browse`, `evaluate_model`, `fit_model`, `plot_results`, and `verify` once each. All classes have at least 15 test examples; even a recall of 1 here is based on a small sample. See [per-tool recall](tables/per_tool_recall.csv) and [individual predictions](tables/predictions.csv).
+
+Matching those predictions to the regenerated event log locates 13 mistakes immediately after an error, in the recovery phase; all 10 missed planner actions are among them. For example, at step 5 of `trace_0179_customer_service`, the previous `send_message` has failed. The logged action is `planner`, but the joint model predicts `verify` with confidence 0.326. The following `final` action is also missed. This is a concrete reason to inspect recovery contexts and their aftermath before adding more state fields. The synthetic recovery choices are randomized, so not every mismatch is necessarily resolvable from the available history.
 
 ## 2. Disagreement and Information
 
@@ -52,7 +58,7 @@ Source: [all thresholds](tables/dag_workflow_reuse.csv). Values from 0.40 throug
 
 ![DAG replay trade-off](figures/dag_reuse_compression.png)
 
-The x-axis is a threshold on the model's conditional probability at **every proposed step**, not a measured physical quantity. At 0.80, precision is high but only 66 of 514 steps are correctly covered. Above 0.80, there are no proposals; the curve no longer draws precision instead of presenting empty-set accounting zero as a performance collapse.
+The x-axis is a threshold on the model's conditional probability at **every proposed step**. At 0.80, precision is high but only 66 of 514 steps are correctly covered. Above 0.80, there are no proposals, so precision is undefined and is left unplotted.
 
 ## 4. Retrospective Windows and Dictionary Compression
 
@@ -85,7 +91,7 @@ Subworkflow tables retain support, path products, minimum probability, event-sta
 
 ## 6. Complete Artifact Index
 
-All tables are retained, not only the headline metrics.
+The tables contain the complete predictions, diagnostics, and workflow measurements for this run.
 
 | Evidence | Tables |
 |---|---|
@@ -113,7 +119,7 @@ All tables are retained, not only the headline metrics.
 | [Context scatter](figures/unified_context_stability.png) | Top 80 training contexts; support/confidence/entropy, not convergence |
 | [Joint candidates](figures/unified_subworkflow_discovery.png) | Training sequence-level candidates scored in observed states |
 
-The reference manifest is [reference_run.json](reference_run.json). Generated runtime reports retain their original filenames for compatibility; this document is the consolidated interpretation.
+The [reference manifest](reference_run.json) records the experiment settings and output files. The CLI also writes four Markdown reports under `outputs/`; their paths are listed in the [reproduction guide](../experiments/README.md).
 
 ## 7. Conclusion
 

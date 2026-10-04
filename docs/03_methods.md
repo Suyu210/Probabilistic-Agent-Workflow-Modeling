@@ -87,7 +87,15 @@ $$
 \operatorname{compressionGain}=1-U/N.
 $$
 
-Coverage is the fraction of raw steps contained in matched macros. A macro of length $\ell$ replaces $\ell$ planning/representation units with one, but does **not** eliminate its internal API calls. Dictionary size and encoding overhead are not included, so this is not a full minimum-description-length code.
+Coverage is the fraction of raw steps contained in matched macros. A macro of length $\ell$ replaces $\ell$ planning/representation units with one, but does **not** eliminate its internal API calls.
+
+The broader compression idea is the minimum-description-length objective
+
+$$
+\min_G\;L(G)+L(D\mid G),
+$$
+
+where $L(G)$ encodes the workflow dictionary and $L(D\mid G)$ encodes the traces using it. The current unit count omits dictionary storage and encoding overhead; it measures representation reduction rather than optimizing this full objective. A large dictionary can cover more traces while costing more to store.
 
 ## 5. Strategy and Complexity
 

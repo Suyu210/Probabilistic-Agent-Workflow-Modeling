@@ -1,22 +1,20 @@
-# Related Work and Positioning
+# Related Work
 
 ## Workflow Experience and Event Logs
 
-[Wang et al., Agent Workflow Memory (2024)](https://arxiv.org/abs/2409.07429) induce routines from prior agent experience and use them to guide subsequent runs. PAWM does not reproduce their system or web-navigation experiments. It isolates count-based context estimation and offline fragment analysis.
+[Wang et al., Agent Workflow Memory (2024)](https://arxiv.org/abs/2409.07429) induce reusable routines from prior agent experience and provide them to guide subsequent runs. Their web-navigation experiments connect workflow memory to task performance. PAWM examines a smaller question within that setting: what state and action-history counts reveal about next-tool prediction and repeated fragments, before testing execution.
 
-[Yue et al., From Static Templates to Dynamic Runtime Graphs (2026)](https://arxiv.org/abs/2603.22386) distinguish reusable workflow templates, run-specific graphs, and execution traces. This distinction helps locate PAWM: its inputs are traces and its outputs are statistical contexts and candidate fragments, not an adaptive runtime graph optimizer.
+[Yue et al., From Static Templates to Dynamic Runtime Graphs (2026)](https://arxiv.org/abs/2603.22386) distinguish reusable workflow templates, run-specific graphs, and execution traces. In those terms, PAWM starts with traces and produces statistical contexts and candidate fragments. Its prefix DAG represents action-sequence contexts rather than an optimized runtime execution graph.
 
-The [IEEE Task Force on Process Mining](https://www.tf-pm.org/resources/xes-standard/about-xes) provides an event-log perspective for process analysis and interchange. PAWM uses a small JSONL/CSV schema, not XES conformance checking, Petri-net discovery, or general concurrent-process induction.
-
-The [Process Mining Manifesto (2012)](https://www.tf-pm.org/resources/manifesto) and [van der Aalst, Process Mining: Data Science in Action (2016)](https://link.springer.com/book/10.1007/978-3-662-49851-4) provide broader background for learning about processes from event data. They are background references, not evidence that PAWM implements the full process-mining toolkit.
+Process mining provides a broader account of learning process structure from event logs. The [Process Mining Manifesto (2012)](https://www.tf-pm.org/resources/manifesto) and [van der Aalst, Process Mining: Data Science in Action (2016)](https://link.springer.com/book/10.1007/978-3-662-49851-4) introduce this setting; the [XES standard](https://www.tf-pm.org/resources/xes-standard/about-xes) addresses event-log interchange. PAWM's JSONL/CSV schema and contiguous-fragment mining cover a narrower case than Petri-net discovery, process induction with concurrency, or conformance checking.
 
 ## Candidate Evaluation Environments
 
-[Trivedi et al., AppWorld (2024)](https://arxiv.org/abs/2407.18901) describe a simulated multi-app execution environment with programmatic, state-based task evaluation. It could supply independent workflow outcomes. It is not a collection of real-user logs, and no AppWorld data or adapter is included here.
+[Trivedi et al., AppWorld (2024)](https://arxiv.org/abs/2407.18901) describe a simulated multi-app execution environment with programmatic, state-based task evaluation. Those independent outcomes could address a missing part of PAWM's current evaluation: whether a proposed workflow actually completes its task. AppWorld contains simulated activity, rather than real-user logs, and integrating its execution records is still planned work here.
 
 The [Berkeley Function Calling Leaderboard](https://gorilla.cs.berkeley.edu/leaderboard.html) evaluates function-calling capabilities, including multi-turn categories. Its metrics are not equivalent to PAWM's normalized next-tool classification.
 
-[Qin et al., ToolLLM / ToolBench (2023)](https://arxiv.org/abs/2307.16789) address tool-use data, training, and evaluation. Their dataset construction is distinct from PAWM's hand-authored synthetic templates. None of these benchmark scores is claimed for PAWM.
+[Qin et al., ToolLLM / ToolBench (2023)](https://arxiv.org/abs/2307.16789) address tool-use data, training, and evaluation. Their dataset construction differs from PAWM's hand-authored synthetic templates. A comparison using either benchmark would need its own adapter and evaluation protocol; the current results are entirely synthetic.
 
 ## Mathematical Connections
 
@@ -32,17 +30,19 @@ Conditional counting, Dirichlet smoothing, variable-length context backoff, cros
 
 ## A Related Conceptual Question: Sparse Tool Selection
 
-A related focused-review direction concerns selecting a small sufficient tool set before execution. For capability matrix $C$, requirement vector $r$, binary tool choices $x$, and nonnegative tool costs $c$, a teaching formulation is
+Tool selection before execution offers a related abstraction problem. For capability matrix $C$, requirement vector $r$, binary tool choices $x$, nonnegative tool costs $c$, and penalty $\lambda\geq0$, a simple covering formulation is
 
 $$
 \min_{x\in\{0,1\}^m}c^\top x+\lambda\|x\|_1
 \quad\text{subject to}\quad Cx\geq r.
 $$
 
-This is capability coverage, whereas PAWM compresses histories and planning units under prediction or execution criteria. A covering tool set need not admit a valid execution order. Semantic intent retrieval, sparse selection, submodular coverage, and permission filtering are conceptual upstream connections, not implemented modules or empirical results in this repository.
+This asks which tools cover the requirements. PAWM asks which history distinctions and repeated sequences support prediction or workflow reuse. A covering tool set can still lack a valid execution order. Semantic intent retrieval, sparse selection, submodular coverage, and permission filtering are upstream conceptual connections; the repository has no implementations or experiments for them.
 
-## Contribution Boundary
+A future combined study would evaluate each stage separately: retrieval Recall@k, requirement coverage, valid function calls, executable order, and final task success. Success at an earlier stage cannot substitute for the later measurements.
 
-The substantive work is the coherent problem decomposition, explicit state/prefix/joint estimators, preserved baseline ladder, workflow-analysis code, and reproducible positive and negative evidence. The later mathematical account explains how information loss and estimation error interact and why a different target may be required for reuse.
+## PAWM's Experimental Focus
 
-No claim of a first-ever fusion method, state-of-the-art performance, published empirical paper, or general optimality is made. Establishing a new method contribution would require a dedicated novelty review, stronger tuned comparisons, and executable external-benchmark evidence.
+The comparison brings state, prefix, and joint estimators into one small pipeline, with the original baselines retained and separate measurements for prediction, probability quality, and workflow compression. Its most informative result is the mismatch among those measurements: the joint model wins on top-action accuracy, state-only on probability loss, and joint adds no dictionary compression over the cascade.
+
+The mathematical analysis explains how information loss, sparse estimation, and the choice of target can produce such a mismatch. A stronger method comparison will need a dedicated literature review, tuned alternatives, and executable outcomes on external tasks; the present single-seed experiment establishes neither general optimality nor benchmark superiority.

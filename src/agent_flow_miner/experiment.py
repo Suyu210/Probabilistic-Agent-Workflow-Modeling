@@ -176,11 +176,10 @@ def _write_dag_increment_report(
         "",
         "## Scope",
         "",
-        "This is an incremental document. The existing baseline schemes remain unchanged: "
-        "`majority`, `bigram_previous_tool`, `state_markov`, and `second_order_state` keep their original estimation logic. "
-        "The new method is added as `dag_workflow_graph`.",
+        "The prefix DAG predicts actions from recent tool order. The comparison includes global and "
+        "previous-tool counts, state-conditioned models, and the cascade and joint state-prefix models.",
         "",
-        "## Model Idea",
+        "## Prefix Model",
         "",
         "The DAG model mines bounded action-prefix subworkflows per task type. A node is an observed action history such as "
         "`planner -> search`; an edge appends one next action. Edges always increase prefix length in the visualization, "
@@ -228,7 +227,7 @@ def _write_dag_increment_report(
     lines.extend(
         [
             "",
-            "## New Artifacts",
+            "## Output Files",
             "",
             "- `outputs/figures/dag_workflow_graph.png`",
             "- `outputs/tables/dag_edges.csv`",
@@ -236,10 +235,10 @@ def _write_dag_increment_report(
             "- `outputs/tables/dag_threshold_curve.csv`",
             "- `outputs/increments/dag_model_report.md`",
             "",
-            "## Research Conclusion",
+            "## Discussion",
             "",
-            "The DAG model is a useful second-stage candidate because it tests whether reusable workflow order exists in the action sequence itself. "
-            "It should be kept as a comparison model beside the state-transition model, not as a replacement for the original baselines.",
+            "The prefix DAG provides an order-based comparison for the state model. Its edges also expose "
+            "repeated action fragments for the replay and compression analyses.",
         ]
     )
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -261,17 +260,17 @@ def _write_dag_workflow_reuse_report(
         "Zero-proposal precision is undefined; the compatibility table records zero. "
         "Compression counts representation units, not eliminated API calls.",
         "",
-        "## New Requirement",
+        "## Scope",
         "",
-        "Use the DAG workflow graph model not only for next-action prediction, but also to implement three workflow-level abilities:",
+        "The workflow analysis examines three uses of repeated action fragments:",
         "",
         "1. Workflow reuse: propose a multi-step macro when DAG transition probabilities are stable.",
         "2. Process compression: replace repeated tool-call fragments with discovered macro units.",
         "3. Subworkflow discovery: list high-support, high-stability DAG paths as reusable workflow candidates.",
         "",
-        "All existing baseline models remain unchanged. This increment adds a workflow-mining layer above `dag_workflow_graph`.",
+        "Candidate fragments come from the fitted `dag_workflow_graph`; replay and compression are evaluated on held-out traces.",
         "",
-        "## Mathematical Object",
+        "## Fragment Model",
         "",
         "For a trace prefix `p_t = (a_0, ..., a_{t-1})`, the DAG estimates:",
         "",
@@ -289,7 +288,7 @@ def _write_dag_workflow_reuse_report(
         "are diagnostics, not independently enforced safety thresholds. A matched fragment replaces "
         "its individual steps with one representation unit.",
         "",
-        "## E2E Workflow-Reuse Result",
+        "## Workflow Evaluation",
         "",
         "| Threshold | Proposals | Correct Reuses | Reuse Precision | Correct Step Recall | Compression Gain | Net Saved Steps |",
         "|---:|---:|---:|---:|---:|---:|---:|",
@@ -303,7 +302,7 @@ def _write_dag_workflow_reuse_report(
     lines.extend(
         [
             "",
-            "## Best Operating Point",
+            "## Threshold Comparison",
             "",
             f"The best DAG reuse point by net saved steps is threshold `{float(best_reuse['threshold']):.2f}`: "
             f"reuse precision `{float(best_reuse['reuse_precision']):.3f}`, "
@@ -335,7 +334,7 @@ def _write_dag_workflow_reuse_report(
     lines.extend(
         [
             "",
-            "## New Artifacts",
+            "## Output Files",
             "",
             "- `outputs/tables/dag_subworkflows.csv`",
             "- `outputs/tables/dag_workflow_reuse.csv`",
@@ -346,7 +345,9 @@ def _write_dag_workflow_reuse_report(
             "",
             "## Interpretation",
             "",
-            "This increment changes the role of DAG from a next-action predictor to a workflow-structure miner. The best DAG paths are not just accurate one-step transitions; they are repeated, stable, compressible fragments that can become reusable workflow units.",
+            "The candidate table identifies repeated fragments; replay measures agreement with held-out continuations. "
+            "Dictionary compression asks how many representation units those fragments can replace. "
+            "Using a fragment during execution would also require checking its arguments and current-state preconditions.",
         ]
     )
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -380,19 +381,23 @@ def _write_unified_increment_report(
         "is one by construction, not online reliability. Entropies are training plug-in estimates in bits. "
         "Model ranking and threshold selection on the same test split are exploratory.",
         "",
-        "## Requirement",
+        "## Model Comparison",
         "",
-        "Implement a unified probabilistic graph model that jointly supports next-action prediction, stability judgement, workflow reuse, process compression, and subworkflow discovery. The comparison target is a two-stage cascade that first predicts from state and then uses DAG workflow evidence with a hand-written conflict rule.",
+        "The joint model estimates action probabilities within a state-prefix context. The cascade instead "
+        "combines separate state and prefix predictions using fixed rules. This report compares their prediction "
+        "scores, context diagnostics, retrospective windows, and fragment dictionaries.",
         "",
-        "All previous baselines remain unchanged. The new models are appended after `dag_workflow_graph`: `cascade_state_dag` and `state_conditioned_workflow_graph`.",
+        "The two model IDs are `cascade_state_dag` and `state_conditioned_workflow_graph`.",
         "",
-        "## Problem-Domain Intuition",
+        "## State and History",
         "",
-        "A state model asks: under the current task phase, previous tool, evidence flag, error flag, and budget bucket, what should the next action be? A DAG workflow model asks: given the recent action prefix, what action usually comes next? A cascade keeps these as two separate experts and then resolves disagreement after the fact.",
+        "The state model uses task phase, previous tool, evidence, error, and budget fields. The prefix model "
+        "uses recent action order. The cascade fits both predictors separately and combines their outputs.",
         "",
-        "The unified model treats state and workflow prefix as two coordinates of the same decision space. It estimates the action distribution inside a joint context and only backs off to state-only or prefix-only evidence when that joint context is sparse. This is the first-principles difference: the cascade fuses decisions; the unified graph fuses sufficient statistics before the decision.",
+        "The joint model also counts actions for each state-prefix pair. Its estimate mixes these joint counts "
+        "with state, prefix, and global distributions; context support determines the mixture weights.",
         "",
-        "## Mathematical Mapping",
+        "## Probability Estimates",
         "",
         "Let `S_t` be the discrete agent state, `P_t = (A_{t-k}, ..., A_{t-1})` be the bounded workflow prefix, and `A_t` be the next action. The cascade computes two marginal predictors and combines outputs:",
         "",
@@ -409,7 +414,7 @@ def _write_unified_increment_report(
         "                         + lambda_0 q(a)",
         "```",
         "",
-        "The model's unique value should appear when the conditional interaction term is nonzero:",
+        "Conditional information measures the remaining action uncertainty that each source of context can explain:",
         "",
         "```text",
         "I(A; P | S) = H(A | S) - H(A | S, P)",
@@ -433,7 +438,7 @@ def _write_unified_increment_report(
     lines.extend(
         [
             "",
-            "## Information-Gain Evidence",
+            "## Conditional Information",
             "",
             "| H(A given S) | H(A given P) | H(A given S,P) | I(A;P given S) | I(A;S given P) |",
             "|---:|---:|---:|---:|---:|",
@@ -443,7 +448,7 @@ def _write_unified_increment_report(
             "",
             "Interpretation: `H(A|S,P)` is the residual uncertainty after seeing both state and workflow prefix. The two conditional information values estimate how much one coordinate still contributes after the other is already known.",
             "",
-            "## Fusion vs Cascade Quantitative Value",
+            "## Joint-minus-Cascade Differences",
             "",
             "| Delta Accuracy | Delta Macro Recall | Delta NLL | Delta Brier | Conflict Gain | Delta Correct Step Recall | Delta Compression Gain | Delta Utility |",
             "|---:|---:|---:|---:|---:|---:|---:|---:|",
@@ -455,7 +460,7 @@ def _write_unified_increment_report(
             "probability scores, not necessarily calibration alone. `Delta Compression Gain` is the "
             "dictionary difference; `Delta Utility` is the best retrospective-window net-step difference.",
             "",
-            "## Disagreement Stress Test",
+            "## Disagreement Cases",
             "",
             "| Conflict Examples | Conflict Rate | Cascade Conflict Accuracy | Fusion Conflict Accuracy | Conflict Gain |",
             "|---:|---:|---:|---:|---:|",
@@ -463,7 +468,8 @@ def _write_unified_increment_report(
                 **conflict
             ),
             "",
-            "The disagreement subset is important because it isolates the cases where state and DAG evidence do not vote for the same action. That is where a unified decision space should have the clearest advantage over a rule-based cascade.",
+            "These are the test steps where state and DAG predict different top actions. Comparing correctness "
+            "on this subset shows how the fixed cascade and joint model handle those disagreements.",
             "",
             "## Workflow Reuse and Compression",
             "",
@@ -491,20 +497,20 @@ def _write_unified_increment_report(
             f"{candidate.min_step_probability:.3f} | {candidate.success_rate:.3f} | {candidate.value_score:.3f} |"
         )
 
-    conclusion = "supported" if float(value["delta_utility"]) >= 0 else "not supported on this run"
     lines.extend(
         [
             "",
             "## Conclusion",
             "",
-            f"On this E2E run, the claim that unified state-prefix modelling improves the fusion-vs-cascade value is `{conclusion}` by the best-step-utility metric.",
+            f"The best retrospective-window saved-unit proxy is `{int(best_fusion['net_saved_steps'])}` for the joint model "
+            f"and `{int(best_cascade['net_saved_steps'])}` for the cascade.",
             f"Prediction delta: accuracy `{float(value['delta_accuracy']):+.3f}`, macro recall `{float(value['delta_macro_recall']):+.3f}`. Workflow delta: correct step recall `{float(value['delta_correct_step_recall']):+.3f}`, compression gain `{float(value['delta_compression_gain']):+.3f}`, utility `{float(value['delta_utility']):+.3f}`.",
             "",
             "These deltas describe this dataset and this fixed cascade. The cause of a negative workflow "
             "delta is not identified: representation, smoothing, and metric choice require separate ablations. "
             "A positive prediction delta does not establish safer execution or faster convergence.",
             "",
-            "## New Artifacts",
+            "## Output Files",
             "",
             "- `outputs/tables/fusion_vs_cascade_value.csv`",
             "- `outputs/tables/unified_information_gain.csv`",
@@ -570,8 +576,8 @@ def _write_report(
             "## Confidence-Gated Cost Proxy",
             "",
             f"The highest token proxy occurs at threshold `{float(best_threshold['threshold']):.2f}`: "
-            f"reuse coverage = `{float(best_threshold['reuse_coverage']):.3f}`，"
-            f"correct reuse recall = `{float(best_threshold['correct_reuse_recall']):.3f}`，"
+            f"reuse coverage = `{float(best_threshold['reuse_coverage']):.3f}`, "
+            f"correct reuse recall = `{float(best_threshold['correct_reuse_recall']):.3f}`, "
             f"net token savings = `{int(best_threshold['net_token_savings'])}`.",
             "",
             "The proxy assumes 1,200 tokens per skipped planning decision and 2,400 tokens per wrong "

@@ -8,6 +8,11 @@ import json
 import math
 from pathlib import Path
 
+from PIL import Image
+
+
+REFERENCE = Path(__file__).resolve().parents[1] / "reports"
+
 
 def compare(expected, actual, location):
     if isinstance(expected, dict):
@@ -31,36 +36,93 @@ def compare(expected, actual, location):
                 raise ValueError(f"{location}: {left} != {right}")
 
 
+def require_inventory(root: Path, folder: str, expected: set[str]) -> None:
+    actual = {path.relative_to(root).as_posix() for path in (root / folder).iterdir() if path.is_file()}
+    if actual != expected:
+        raise ValueError(
+            f"{root / folder}: artifact inventory differs; "
+            f"missing={sorted(expected - actual)}, unexpected={sorted(actual - expected)}"
+        )
+
+
+def read_table(path: Path, fields: list[str]) -> list[dict[str, str]]:
+    with path.open(encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        if reader.fieldnames != fields:
+            raise ValueError(f"{path}: CSV header differs from the artifact contract")
+        return list(reader)
+
+
+def verify_png(path: Path) -> None:
+    try:
+        with Image.open(path) as picture:
+            if picture.format != "PNG":
+                raise ValueError(f"{path}: expected PNG format")
+            picture.verify()
+        with Image.open(path) as picture:
+            picture.load()
+    except (OSError, SyntaxError) as exc:
+        raise ValueError(f"{path}: invalid PNG") from exc
+
+
+def verify_report(path: Path, required_sections: list[str]) -> None:
+    content = path.read_text(encoding="utf-8").strip()
+    if not content.startswith("# ") or "\ufffd" in content:
+        raise ValueError(f"{path}: empty or invalid report")
+    sections = {}
+    current = None
+    for line in content.splitlines():
+        if line.startswith("## "):
+            current = line[3:].strip()
+            sections[current] = []
+        elif current is not None:
+            sections[current].append(line)
+    for heading in required_sections:
+        if not "\n".join(sections.get(heading, [])).strip():
+            raise ValueError(f"{path}: missing or empty report section {heading!r}")
+
+
+def verify_run(output_dir: Path, reference: Path = REFERENCE) -> tuple[int, int, int]:
+    manifest = json.loads((reference / "reference_run.json").read_text(encoding="utf-8"))
+    contract = manifest["artifacts"]
+    tables, figures, reports = contract["csv_tables"], contract["figures"], contract["reports"]
+    prediction_file = contract["prediction_json"]
+    for name, size in [("csv_tables", len(tables)), ("figures", len(figures)),
+                       ("generated_reports", len(reports))]:
+        if manifest["validation"][name] != size:
+            raise ValueError(f"Artifact contract count differs: {name}")
+
+    for root in [reference, output_dir]:
+        require_inventory(root, "tables", set(tables) | {prediction_file})
+        require_inventory(root, "figures", set(figures))
+        for filename in figures:
+            verify_png(root / filename)
+    for filename, fields in tables.items():
+        compare(read_table(reference / filename, fields), read_table(output_dir / filename, fields), filename)
+
+    expected_predictions = json.loads((reference / prediction_file).read_text(encoding="utf-8"))
+    if set(expected_predictions) != set(manifest["models"]) or any(
+        len(rows) != manifest["test_examples"] for rows in expected_predictions.values()
+    ):
+        raise ValueError("Reference predictions differ from manifest models or test-step count")
+    compare(expected_predictions, json.loads((output_dir / prediction_file).read_text(encoding="utf-8")), prediction_file)
+
+    actual_reports = {path.relative_to(output_dir).as_posix() for pattern in ["*.md", "increments/*.md"]
+                      for path in output_dir.glob(pattern) if path.is_file()}
+    if actual_reports != set(reports):
+        raise ValueError("Generated report inventory differs from the artifact contract")
+    for filename, sections in reports.items():
+        verify_report(output_dir / filename, sections)
+    return len(tables), len(figures), len(reports)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=Path("outputs"))
     args = parser.parse_args()
-    reference = Path(__file__).resolve().parents[1] / "reports"
-    tables = sorted((reference / "tables").glob("*.csv"))
-    if not tables:
-        raise ValueError("No reference tables found")
-    for path in tables:
-        with path.open(encoding="utf-8", newline="") as handle:
-            expected = list(csv.DictReader(handle))
-        with (args.output_dir / "tables" / path.name).open(encoding="utf-8", newline="") as handle:
-            actual = list(csv.DictReader(handle))
-        compare(expected, actual, path.name)
-    compare(
-        json.loads((reference / "tables/predictions.json").read_text(encoding="utf-8")),
-        json.loads((args.output_dir / "tables/predictions.json").read_text(encoding="utf-8")),
-        "predictions.json",
-    )
-    figures = sorted((reference / "figures").glob("*.png"))
-    for figure in figures:
-        path = args.output_dir / "figures" / figure.name
-        if not path.is_file() or path.stat().st_size < 1000:
-            raise ValueError(f"Missing or unexpectedly small figure: {path}")
-    for filename in ["report.md", "increments/dag_model_report.md",
-                     "increments/dag_workflow_reuse_e2e_report.md",
-                     "increments/unified_probabilistic_workflow_graph_report.md"]:
-        if not (args.output_dir / filename).is_file():
-            raise ValueError(f"Missing report: {filename}")
-    print(f"PASS: {len(tables)} CSV tables, all-model predictions, {len(figures)} figures, and 4 reports")
+    table_count, figure_count, report_count = verify_run(args.output_dir)
+    print(f"PASS: {table_count} CSV tables, all-model predictions, {figure_count} figures, and {report_count} reports")
+    print("Verified artifact inventory, CSV headers, PNG decoding, and report sections.")
     print("Numeric tolerance: rtol=1e-10, atol=1e-12. PNG identity is not required.")
 
 

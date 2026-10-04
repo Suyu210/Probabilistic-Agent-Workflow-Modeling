@@ -2,7 +2,7 @@
 
 ## Environment
 
-Install from this repository, independently of any earlier working directory:
+Create an environment in the repository root:
 
 ~~~sh
 python -m venv .venv
@@ -15,7 +15,7 @@ python -m pip install -e ".[dev]"
 python -m pytest -q
 ~~~
 
-Dependency ranges and packaging are defined in [pyproject.toml](../pyproject.toml). The observed reference environment is recorded in [reference_run.json](../reports/reference_run.json); it is an environment record, not a second dependency manager. Only the recorded platform/version has been verified in this preparation.
+Dependency ranges and packaging are defined in [pyproject.toml](../pyproject.toml). Exact versions used for the reference run are recorded in [reference_run.json](../reports/reference_run.json). Other platforms and versions have not yet been checked.
 
 ## Experiment: synthetic-240-seed13
 
@@ -35,7 +35,7 @@ The run generates:
 - 13 PNG figures under `outputs/figures`.
 - `outputs/report.md` and three reports under `outputs/increments`: `dag_model_report.md`, `dag_workflow_reuse_e2e_report.md`, and `unified_probabilistic_workflow_graph_report.md`.
 
-The old output filenames and package imports are retained for compatibility. The consolidated interpretation is [Results](../reports/README.md), rather than several competing narrative reports.
+These output paths and the `agent_flow_miner` package name remain stable across the model extensions. [Results](../reports/README.md) brings the comparisons together.
 
 ## File-Input Round Trip
 
@@ -46,18 +46,18 @@ python -m agent_flow_miner.cli run --raw-path data/raw/sample_agent_traces.jsonl
 python experiments/verify_reference.py --output-dir outputs/from_jsonl
 ~~~
 
-This exercises the input parser, including zero-based event indices, and should reproduce the same tables. CSV serialization and loading are covered by tests. A user-supplied dataset will generally produce different results and should not be compared with this synthetic snapshot as a regression target.
+This exercises the input parser, including zero-based event indices, and should reproduce the same tables. A CSV export of the same events has also been run through the full pipeline and matches the reference. A user-supplied dataset will generally produce different results and should not be compared with this synthetic snapshot as a regression target.
 
 ## Recorded Local Validation
 
-On 2026-10-04, a newly created environment passed **34 tests** (the 15 preserved tests plus 19 added cases) in 5.75 seconds. The default CLI run took approximately **9.76 seconds wall time**, including all figures, on this Windows CPU run. This is a single local observation, not a performance benchmark or speedup comparison.
+On 2026-10-04, the environment passed **45 tests**: 15 original tests, 19 input/semantics checks, and 11 reference-verifier cases. In the final check, the tests took 7.10 seconds and the full CLI run took approximately **10.87 seconds wall time**, including all figures. They ran concurrently on the recorded Windows CPU environment, so these timings are observations rather than isolated performance measurements.
 
-The default and JSONL-input runs both passed the reference verifier: 22 CSV tables, all seven models' prediction distributions, 13 figure files, and four generated reports. Initial regenerated numerical files also matched the pre-existing reference byte-for-byte.
+The default, JSONL-input, and CSV-input runs passed the reference verifier: 22 CSV tables, all seven models' prediction distributions, 13 figure files, and four generated reports. All 23 numerical output files matched the baseline byte-for-byte.
 
-The verifier compares ordered CSV fields/rows and recursively compares prediction JSON with relative tolerance $10^{-10}$ and absolute tolerance $10^{-12}$. It checks figure/report presence; numerical equality of tables is distinct from visual inspection. Image pixels can differ across rendering-library versions. Published figures receive separate visual inspection.
+The verifier uses the manifest's explicit output list, so a missing reference file cannot silently reduce the check. It compares ordered CSV headers and rows, checks the model/sample counts, and recursively compares prediction JSON with relative tolerance $10^{-10}$ and absolute tolerance $10^{-12}$. It also decodes each PNG and checks that every generated report has its expected sections and text. Missing files, fake PNGs, empty reports, altered predictions, and invalid empty-table headers are covered by failure tests. Image pixels can differ across rendering-library versions; decoding and numerical agreement do not replace visual inspection of the 13 published figures.
 
 ## Extending the Evaluation
 
-Use a different output directory for another seed or imported dataset; do not silently replace the reviewed reference. The synthetic generator and schema are described in [Data](../data/README.md). Task-held-out evaluation, independent development selection, executable macros, and neural models remain [planned](../docs/08_future_work.md).
+Use a different output directory for another seed or imported dataset; keep the reference available for comparison. The synthetic generator and schema are described in [Data](../data/README.md). Task-held-out evaluation, independent development selection, executable macros, and neural models remain [planned](../docs/08_future_work.md).
 
 The current study is not a multi-seed benchmark merely because arbitrary seeds can be passed to the CLI. New evidence must be labeled with its actual conditions.

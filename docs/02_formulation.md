@@ -113,6 +113,15 @@ Weights are nonnegative and sum to one. Actual weights and backoff rules are giv
 
 ## 5. Why More Information May Not Improve the Fitted Model
 
+For classification under zero-one loss, define the Bayes risk
+$R^*(X)=1-\mathbb E[\max_a p(a\mid X)]$. Because a predictor observing $(S,P)$ can always ignore $P$,
+
+$$
+R^*(S,P)\leq R^*(S).
+$$
+
+This compares optimal population predictors. It does not order the finite-sample estimators in the results table.
+
 At the true distribution, the best expected log loss given $X$ equals
 $\mathrm H(A\mid X)$. Hence
 
@@ -149,3 +158,26 @@ For example, let independent fair bits $S,P$ determine $A=S\oplus P$. Either mar
 This is an explanatory counterexample, not an empirical description of the synthetic corpus. A cascade given raw coordinates and a learned interaction model need not have this limitation. The experiment compares one specified cascade, not all possible cascades.
 
 The next step in the argument is [whether a representation sufficient for $A$ is sufficient for workflow outcomes](06_decision_sufficiency.md).
+
+## 7. From a Behavior Model to a Trajectory Model
+
+The broader modeling proposal also considered environment transitions. Under an additional controlled-Markov assumption, a trajectory of states and actions could have the factorization
+
+$$
+p(s_{0:T},p_{0:T},a_{0:T-1})
+=p(s_0,p_0)\prod_{t=0}^{T-1}
+\pi(a_t\mid s_t,p_t)\,
+T(s_{t+1}\mid s_t,a_t)\,
+\mathbf1[p_{t+1}=f(p_t,a_t)],
+$$
+
+where $f$ appends the action and retains the bounded suffix, within a fixed task. This factorization requires both the action law and the next-state law to depend only on their displayed arguments. The chosen six-field state has not been shown to satisfy those assumptions. PAWM estimates the behavior term $\pi$; it does not fit $T$ or sample future environment states. That missing transition model is why the joint workflow analysis uses observed future states.
+
+At the population level, dropping a coordinate means averaging over it:
+
+$$
+p(a\mid s)=\sum_p p(a\mid s,p)p(p\mid s),\qquad
+p(a\mid p)=\sum_s p(a\mid s,p)p(s\mid p).
+$$
+
+This relates the state and prefix descriptions to the joint one. The separately smoothed, interpolated implementations are not required to satisfy these marginalization identities exactly. Their shared interface permits direct comparisons while retaining each estimator's own pooling rule.

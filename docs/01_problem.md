@@ -1,59 +1,57 @@
 # Problem: Repeated Decisions in Tool-Using Agents
 
-## 1. The Practical Question
+## 1. When Is a Familiar Sequence Enough?
 
-A coding agent often follows inspection, editing, and testing with another round of editing or finalization. Repeating a planner call at every familiar position may be unnecessary. Yet two identical action sequences can require different continuations: successful tests and failed tests are different situations even when the tool names match.
+A coding trace may contain `inspect_code → edit_code → run_tests`. After successful tests, the agent may finish; after a failure, it may inspect the code again. The tool sequence is the same, but the execution state changes what should follow.
 
-This produces two linked but distinct questions:
+Repeated sequences suggest a way to reduce planning effort: recognize a familiar situation and reuse several decisions together. That requires answering two different questions:
 
 1. **Behavior prediction:** given the information available before an action, what normalized tool type will the logged agent choose?
-2. **Workflow reuse:** can a sequence be treated as one planning unit without losing the information needed for safe execution?
+2. **Workflow reuse:** can a sequence serve as one planning unit while retaining the information needed for successful execution?
 
-The first question has labels in ordinary traces. The second needs a definition of success, failure cost, and often an executable environment. The current implementation answers the first and measures offline proxies for the second.
+Ordinary traces provide labels for the first question. The second needs workflow outcomes, failure costs, and an environment in which a proposed sequence can run. PAWM estimates next-action probabilities and measures offline reuse proxies; connecting the two is the main unresolved problem.
 
-## 2. The Gap
+## 2. What Each Representation Leaves Out
 
-A frequency baseline ignores context. A previous-tool model captures local order but loses task phase and execution outcome. A hand-built state can retain these signals but lose longer sequential context. A workflow-prefix model preserves order but may merge situations with different permissions, evidence, or errors.
+An action-frequency baseline ignores context. A previous-tool model captures local order but loses task phase and execution outcome. A hand-built state can retain those signals while discarding longer sequential context. A workflow-prefix model keeps order but can merge situations with different evidence, errors, or permissions.
 
-Combining the outputs of two predictors need not recover interactions already discarded by each predictor. Joint conditioning is therefore worth testing. However, larger context spaces split the available observations into smaller groups. Additional information and additional estimation error must both be considered.
+Joint conditioning can retain interactions that disappear when two separately estimated predictions are combined. It also divides the observations among more contexts, leaving fewer examples per estimate. The comparison therefore depends on both the information retained and the error introduced by fitting sparse counts.
 
-There is a further gap: a representation sufficient to predict the next tool need not predict whether an entire macro can succeed. This motivates the [decision-sufficiency analysis](06_decision_sufficiency.md), rather than interpreting high next-tool accuracy as proof of reliable automation.
+Even a good next-action representation can omit information needed to decide whether a whole fragment will succeed. The [decision-sufficiency analysis](06_decision_sufficiency.md) examines that mismatch. Workflow memory, joint conditional modeling, and temporal abstraction have established research histories; [related work](07_related_work.md) connects those ideas to this experiment.
 
-This is a project-level research gap, not a claim that workflow reuse or joint conditional modeling is new to the literature. [Related work](07_related_work.md) identifies the relevant established ideas.
+## 3. Research Questions
 
-## 3. Questions and Objectives
-
-| Research question | Observable test |
+| Question | Measurement |
 |---|---|
-| Does explicit context improve behavior prediction? | Accuracy and macro recall against majority and previous-tool baselines |
-| Does longer action history help? | DAG versus bigram, with state-only retained as a strong control |
+| Does explicit state improve behavior prediction? | Accuracy and macro recall against majority and previous-tool baselines |
+| Does longer action history help? | DAG versus bigram, with state-only as a control |
 | Does joint conditioning improve over output-level combination? | Joint versus fixed cascade, overall and on disagreements |
-| Are confidence scores useful? | NLL, Brier, calibration bins, confidence-coverage curves |
-| Do traces contain repeatable fragments? | Training support, held-out exact matches, covered steps and compression |
+| How useful are confidence scores? | NLL, Brier, calibration bins, confidence-coverage curves |
+| Which fragments repeat? | Training support, held-out exact matches, covered steps, and compression |
 | Does prediction improvement translate to workflow value? | Separate window and dictionary metrics, including negative deltas |
 
-Accuracy and recall remain core objectives throughout. No universal target such as “accuracy above 95%” is imposed: difficulty depends on data construction and available information. Rare-tool recall and support are reported rather than hidden by the average.
+Accuracy is paired with macro and per-tool recall because frequent actions can hide failures on rarer verification and recovery steps. Numeric targets depend on the data and observable context; the synthetic experiment has no universal accuracy cutoff. Confidence gates are evaluated for coverage as well as precision: a rule that accepts almost nothing has little reuse value.
 
-## 4. Functional Scope
+## 4. Implemented Scope
 
-The initial requirements remain supported: event loading, state abstraction, four baselines, classification and probability metrics, confidence gates, cost proxies, visualizations, generated reports, and tests. Extensions retain these capabilities and add:
+The pipeline loads events, constructs discrete states, fits four initial baselines, evaluates classification and probability metrics, scans confidence gates and assumed costs, and produces tables, figures, reports, and tests. Three extensions add:
 
-- Bounded action-history graph prediction and longest-suffix backoff.
+- A bounded action-history graph with longest-suffix backoff.
 - Supported subworkflow discovery, forward proposal replay, and trace compression.
-- Joint counts, sparse-context interpolation, entropy/support diagnostics, and fusion-versus-cascade comparison.
+- Joint state-prefix counts, sparse-context interpolation, entropy/support diagnostics, and comparison with a fixed cascade.
 
-The current stability outputs are confidence and entropy, not an independently validated stability classifier. Subworkflow candidates are repeated contiguous sequences, not arbitrary branching executable programs.
+Here, stability means concentration of an estimated action distribution, measured by confidence and entropy. It has no independent success label. Subworkflow candidates are repeated contiguous sequences; their applicability as branching or executable programs has not been established.
 
-## 5. Constraints and Non-Goals
+## 5. Data and Computational Constraints
 
-The code is CPU-friendly and uses NumPy, NetworkX, and Matplotlib rather than a neural framework. Explicit counts make the results inspectable. Event interfaces allow another data source without replacing the model interface.
+The default corpus comes from four hand-authored templates. Phase is highly predictive by construction, while costs and latencies are sampled. Tool arguments, permissions, semantic equivalence between alternative solutions, and final task success are absent. A real-data adapter will also need to establish which state fields are observable before each action.
 
-The default data are generated from four hand-authored templates. Phase is a strong predictor by construction. Costs and latencies are sampled, not measured. Tool arguments, permissions, semantic equivalence of alternative solutions, and final task success are not modeled.
+Explicit counts keep the models inspectable and suitable for a small CPU experiment. NumPy, NetworkX, and Matplotlib support the pipeline without a neural framework. A common event schema allows additional data sources to enter through the existing model interface.
 
-No environment transition kernel, reinforcement-learning policy, causal graph discovery, concurrency induction, or production execution controller is implemented. Neural models and public benchmark adapters remain [specified future work](08_future_work.md).
+The initial resource-saving goal also included latency, storage, caching, and transfer between tasks. Those directions require execution and resource measurements beyond the current offline pipeline. The [remaining experiments](08_future_work.md) distinguish these longer-term questions from the implemented analysis and the specified small-model study.
 
-## 6. What Would Count as Progress?
+## 6. The Test That Still Matters
 
-For this prototype, progress means a reproducible comparison with clear failure cases, not a forced positive result. The evidence already separates a modest prediction benefit from no additional compression benefit.
+In the reference run, the joint model makes two more correct predictions than state-only and ten more than the cascade. It produces no additional dictionary compression and a lower retrospective-window saved-unit proxy. This separates the prediction question from the reuse question in a concrete way.
 
-A stronger next study would show greater executable reuse **at the same failure-risk and task-success constraints**, on task-held-out data, with actual planning costs. That claim requires new data and evaluation; it does not follow from the current tables.
+A stronger result would be greater executable reuse at the same failure risk and task-success tolerance, on held-out tasks and with measured planning costs. Establishing that result requires new outcome data rather than another interpretation of the current accuracy table.

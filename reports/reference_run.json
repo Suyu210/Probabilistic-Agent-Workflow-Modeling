@@ -14,7 +14,15 @@
   "train_fraction": 0.7,
   "max_depth": 4,
   "min_joint_support": 2,
-  "models": ["majority", "bigram_previous_tool", "state_markov", "second_order_state", "dag_workflow_graph", "cascade_state_dag", "state_conditioned_workflow_graph"],
+  "models": [
+    "majority",
+    "bigram_previous_tool",
+    "state_markov",
+    "second_order_state",
+    "dag_workflow_graph",
+    "cascade_state_dag",
+    "state_conditioned_workflow_graph"
+  ],
   "environment": {
     "os": "Windows",
     "python": "3.14.3",
@@ -26,15 +34,18 @@
     "accelerator": "none required; CPU run"
   },
   "validation": {
-    "tests_passed": 34,
-    "test_seconds_observed": 5.75,
-    "default_run_seconds_observed": 9.7566277,
+    "tests_passed": 45,
+    "test_seconds_observed": 7.1,
+    "default_run_seconds_observed": 10.8665039,
     "csv_tables": 22,
     "prediction_json": "tables/predictions.json",
     "figures": 13,
     "generated_reports": 4,
     "numerical_reference_match": "byte-for-byte for all 22 CSV files and prediction JSON",
-    "jsonl_input_round_trip": "passed"
+    "jsonl_input_round_trip": "passed",
+    "csv_input_round_trip": "passed",
+    "artifact_integrity": "exact reference/run inventories, ordered CSV headers, PNG verify and decode, nonempty required report sections",
+    "verifier_fault_injection": "missing reference and output files, extra tables, invalid empty-table headers, fake PNGs, empty reports, changed predictions rejected"
   },
   "limitations": [
     "single seed; no independent development selection",
@@ -42,5 +53,314 @@
     "closed label vocabulary includes test labels",
     "retrospective window precision is not online reliability",
     "compression and costs are proxies, not measured execution savings"
-  ]
+  ],
+  "artifacts": {
+    "csv_tables": {
+      "tables/calibration_bins.csv": [
+        "bin_lower",
+        "bin_upper",
+        "count",
+        "mean_confidence",
+        "accuracy"
+      ],
+      "tables/cascade_compression_summary.csv": [
+        "candidate_count",
+        "raw_steps",
+        "compressed_units",
+        "macro_uses",
+        "covered_steps",
+        "covered_step_rate",
+        "mean_macro_length",
+        "planner_decisions_saved",
+        "compression_ratio",
+        "compression_gain"
+      ],
+      "tables/cascade_subworkflows.csv": [
+        "task_type",
+        "sequence",
+        "length",
+        "occurrence_count",
+        "trace_support",
+        "path_probability",
+        "min_step_probability",
+        "success_rate",
+        "mean_tokens_per_occurrence",
+        "saved_steps_per_use",
+        "value_score"
+      ],
+      "tables/cascade_workflow_reuse.csv": [
+        "threshold",
+        "raw_steps",
+        "compressed_units",
+        "proposals",
+        "correct_reuses",
+        "wrong_reuses",
+        "reuse_precision",
+        "false_reuse_rate",
+        "proposed_step_rate",
+        "correct_step_recall",
+        "covered_steps",
+        "mean_reuse_length",
+        "planner_decisions_saved",
+        "compression_ratio",
+        "compression_gain",
+        "net_saved_steps"
+      ],
+      "tables/confusion_table.csv": [
+        "truth",
+        "predicted",
+        "count"
+      ],
+      "tables/dag_compression_summary.csv": [
+        "candidate_count",
+        "raw_steps",
+        "compressed_units",
+        "macro_uses",
+        "covered_steps",
+        "covered_step_rate",
+        "mean_macro_length",
+        "planner_decisions_saved",
+        "compression_ratio",
+        "compression_gain"
+      ],
+      "tables/dag_edges.csv": [
+        "task_type",
+        "source",
+        "action",
+        "target",
+        "count",
+        "probability"
+      ],
+      "tables/dag_match_depth.csv": [
+        "trace_id",
+        "step_index",
+        "task_type",
+        "history",
+        "matched_depth",
+        "truth"
+      ],
+      "tables/dag_subworkflows.csv": [
+        "task_type",
+        "sequence",
+        "length",
+        "occurrence_count",
+        "trace_support",
+        "path_probability",
+        "min_step_probability",
+        "success_rate",
+        "mean_tokens_per_occurrence",
+        "saved_steps_per_use",
+        "value_score"
+      ],
+      "tables/dag_threshold_curve.csv": [
+        "threshold",
+        "reuse_coverage",
+        "gated_accuracy",
+        "conservative_recall",
+        "correct_reuse_recall",
+        "false_reuse_rate",
+        "planner_calls_saved",
+        "gross_token_savings",
+        "penalty_tokens",
+        "net_token_savings"
+      ],
+      "tables/dag_workflow_reuse.csv": [
+        "threshold",
+        "raw_steps",
+        "compressed_units",
+        "proposals",
+        "correct_reuses",
+        "wrong_reuses",
+        "reuse_precision",
+        "false_reuse_rate",
+        "proposed_step_rate",
+        "correct_step_recall",
+        "covered_steps",
+        "mean_reuse_length",
+        "planner_decisions_saved",
+        "compression_ratio",
+        "compression_gain",
+        "net_saved_steps"
+      ],
+      "tables/fusion_compression_summary.csv": [
+        "candidate_count",
+        "raw_steps",
+        "compressed_units",
+        "macro_uses",
+        "covered_steps",
+        "covered_step_rate",
+        "mean_macro_length",
+        "planner_decisions_saved",
+        "compression_ratio",
+        "compression_gain"
+      ],
+      "tables/fusion_subworkflows.csv": [
+        "task_type",
+        "sequence",
+        "length",
+        "occurrence_count",
+        "trace_support",
+        "path_probability",
+        "min_step_probability",
+        "success_rate",
+        "mean_tokens_per_occurrence",
+        "saved_steps_per_use",
+        "value_score"
+      ],
+      "tables/fusion_vs_cascade_conflicts.csv": [
+        "conflict_examples",
+        "conflict_rate",
+        "cascade_conflict_accuracy",
+        "fusion_conflict_accuracy",
+        "conflict_gain"
+      ],
+      "tables/fusion_vs_cascade_value.csv": [
+        "delta_accuracy",
+        "delta_macro_recall",
+        "delta_top_k_accuracy",
+        "delta_nll",
+        "delta_brier",
+        "delta_mean_confidence",
+        "conflict_rate",
+        "conflict_gain",
+        "delta_reuse_precision",
+        "delta_correct_step_recall",
+        "delta_false_reuse_rate",
+        "delta_compression_gain",
+        "delta_covered_step_rate",
+        "delta_utility"
+      ],
+      "tables/fusion_workflow_reuse.csv": [
+        "threshold",
+        "raw_steps",
+        "compressed_units",
+        "proposals",
+        "correct_reuses",
+        "wrong_reuses",
+        "reuse_precision",
+        "false_reuse_rate",
+        "proposed_step_rate",
+        "correct_step_recall",
+        "covered_steps",
+        "mean_reuse_length",
+        "planner_decisions_saved",
+        "compression_ratio",
+        "compression_gain",
+        "net_saved_steps"
+      ],
+      "tables/metrics.csv": [
+        "model",
+        "n_test",
+        "accuracy",
+        "macro_recall",
+        "top_k_accuracy",
+        "negative_log_likelihood",
+        "brier_score",
+        "mean_confidence"
+      ],
+      "tables/per_tool_recall.csv": [
+        "tool_type",
+        "support",
+        "recall"
+      ],
+      "tables/predictions.csv": [
+        "trace_id",
+        "step_index",
+        "truth",
+        "predicted",
+        "confidence",
+        "correct"
+      ],
+      "tables/threshold_curve.csv": [
+        "threshold",
+        "reuse_coverage",
+        "gated_accuracy",
+        "conservative_recall",
+        "correct_reuse_recall",
+        "false_reuse_rate",
+        "planner_calls_saved",
+        "gross_token_savings",
+        "penalty_tokens",
+        "net_token_savings"
+      ],
+      "tables/unified_context_stability.csv": [
+        "state",
+        "task_type",
+        "prefix",
+        "support",
+        "top_action",
+        "confidence",
+        "entropy"
+      ],
+      "tables/unified_information_gain.csv": [
+        "n_examples",
+        "max_depth",
+        "h_action_given_state",
+        "h_action_given_prefix",
+        "h_action_given_state_prefix",
+        "i_action_prefix_given_state",
+        "i_action_state_given_prefix",
+        "joint_entropy_reduction_vs_state",
+        "joint_entropy_reduction_vs_prefix"
+      ]
+    },
+    "prediction_json": "tables/predictions.json",
+    "figures": [
+      "figures/confidence_accuracy.png",
+      "figures/cost_savings.png",
+      "figures/dag_reuse_compression.png",
+      "figures/dag_subworkflow_discovery.png",
+      "figures/dag_workflow_graph.png",
+      "figures/fusion_cascade_reuse_comparison.png",
+      "figures/fusion_vs_cascade_value.png",
+      "figures/per_tool_recall.png",
+      "figures/state_action_heatmap.png",
+      "figures/transition_network.png",
+      "figures/unified_context_stability.png",
+      "figures/unified_information_gain.png",
+      "figures/unified_subworkflow_discovery.png"
+    ],
+    "reports": {
+      "report.md": [
+        "Summary",
+        "Model Comparison",
+        "Confidence-Gated Cost Proxy",
+        "Figures",
+        "Limits and Next Experiments"
+      ],
+      "increments/dag_model_report.md": [
+        "Scope",
+        "Prefix Model",
+        "Comparison",
+        "Interpretation",
+        "Confidence-Gated Reuse",
+        "Top DAG Edges",
+        "Output Files",
+        "Discussion"
+      ],
+      "increments/dag_workflow_reuse_e2e_report.md": [
+        "Scope",
+        "Fragment Model",
+        "Workflow Evaluation",
+        "Threshold Comparison",
+        "Dictionary Compression Summary",
+        "Top Discovered Subworkflows",
+        "Output Files",
+        "Interpretation"
+      ],
+      "increments/unified_probabilistic_workflow_graph_report.md": [
+        "Model Comparison",
+        "State and History",
+        "Probability Estimates",
+        "Prediction Metrics",
+        "Conditional Information",
+        "Joint-minus-Cascade Differences",
+        "Disagreement Cases",
+        "Workflow Reuse and Compression",
+        "Top Unified Subworkflows",
+        "Conclusion",
+        "Output Files"
+      ]
+    }
+  }
 }

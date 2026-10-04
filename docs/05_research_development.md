@@ -1,57 +1,45 @@
-# Research Development
+# From Next-Tool Prediction to Workflow Value
 
-This account records how the technical question changed. It is a reconstruction from the implemented models, requirements, and results, not a claim that every later mathematical interpretation guided the original implementation.
+## 1. Starting with an Observable Decision
 
-## 1. Narrowing a Broad Automation Goal
+The initial motivation was the cost of repeated agent planning: could a familiar stretch of tool use be recalled as a workflow? A complete execution system would involve planning, tool arguments, memory, and recovery. The first experiment focused on the part already visible in event logs: predicting the next normalized tool from the available history.
 
-The initial motivation was repeated agent planning. Building a complete orchestrator would mix representation, planning, tool execution, and memory. The first tractable question instead became: can event histories be mapped to interpretable states that predict normalized next actions?
+The state representation retained task type, phase, previous tool, previous error, evidence, and budget. Four baselines tested how much this context added beyond action frequency and the previous tool alone. Macro and per-tool recall accompanied accuracy so that a model could not hide missed verification or recovery actions behind frequent labels. Probability losses and confidence gates then tested what the predicted distributions added beyond their top label.
 
-That choice made the target observable and allowed a complete offline experiment. It also limited the conclusion to behavior prediction.
+## 2. State Was Already a Strong Control
 
-## 2. Making Recall a Core Objective
+On the reference synthetic split, state-only predicts 493 of 514 held-out steps correctly. Adding the previous state gives 492. The more detailed representation does not improve the result.
 
-Global accuracy can reward frequent tools while ignoring verification or recovery actions. Accuracy was therefore paired with macro recall, class-level support and recall, and top-k accuracy. Probability losses and confidence gates were added because a top-action label alone cannot justify a decision to stop replanning.
+This is a useful constraint on subsequent models. The templates already make task phase highly informative, so a new model has little room to improve the top-action prediction. State-only remains a central comparison throughout the workflow and joint-model extensions.
 
-The four original baselines tested progressively richer context. State-only was already strong on the template-generated data. This was evidence to preserve it as a serious control, not merely a preliminary model to discard.
+## 3. What the Prefix Graph Added
 
-## 3. Adding Workflow Order
+The bounded-prefix DAG represents recent action order explicitly. It predicts 446 steps correctly, compared with the bigram's 385 and state-only's 493: accuracies of 86.77%, 74.90%, and 95.91%, respectively.
 
-A state-action table does not explicitly represent a repeated multi-step fragment. The bounded-prefix DAG added an order-based view, with longest-suffix backoff and inspectable expansion edges.
+The graph is more useful for exposing repeated sequences than for replacing the state predictor. For example, `clean_data → fit_model → evaluate_model → plot_results` occurs 37 times in 37 training traces. That fragment gives the workflow study a concrete object: a sequence whose support, continuation probabilities, logged matches, and representation savings can all be measured.
 
-In the first five-model comparison, DAG accuracy was 86.77%, above bigram's 74.90% but below state-only's 95.91%. This supported keeping sequential context while rejecting the expectation that a graph representation must improve next-action prediction.
+Forward proposal replay also exposes a coverage trade-off. At a minimum step probability of 0.70, 101 of 135 DAG proposals match the logged continuation exactly. At 0.80, 33 of 35 match, but they correctly cover only 66 of the 514 test steps. A higher match rate alone would miss this loss of coverage. The [results](../reports/README.md) retain the complete threshold scan.
 
-The graph's role expanded into supported fragment discovery and compression. This introduced a second target: not just classifying actions, but representing repeated sequences in fewer units.
+## 4. Ten Steps Against the Cascade, Two Against State-Only
 
-## 4. Testing Joint Conditioning Against a Cascade
+The joint model estimates next-action probabilities from state and prefix together, with smoothing and support-based backoff. The fixed cascade estimates them separately and combines the output distributions using explicit rules.
 
-The next question was whether state and prefix should be combined before or after probability estimation. The implementation added joint counts and compared them with a transparent fixed-rule cascade.
+State-only and DAG disagree on 73 held-out examples. On those examples, the cascade gets 44 right and the joint model gets 54 right. Overall, joint reaches 495 correct predictions against the cascade's 485. Yet it is only two predictions ahead of state-only, which also has better NLL and Brier scores.
 
-The joint model improved accuracy and macro recall over that cascade. On the state-DAG disagreement subset, it made 10 additional correct predictions. Yet its overall improvement over state-only was just 2 correct predictions, and state-only had better NLL and Brier.
+The fitted models therefore rank differently under classification and probability loss. The joint model helps against the implemented cascade; this comparison does not settle how it would fare against tuned mixing rules, a different seed, or a different task distribution.
 
-This changed the interpretation from “one model should dominate” to “different metrics reveal different strengths.” The fixed cascade is not the strongest conceivable combination, and the comparison remains single-seed and synthetic.
+## 5. Better Prediction Did Not Buy More Compression
 
-## 5. The Important Negative Result
+Joint and cascade dictionaries each compress the 514 test steps to 182 representation units, covering the same 467 steps. The retrospective-window comparison favors the cascade: its best saved-unit proxy is 311, against 299 for joint. Prediction gains did not carry through to these workflow measurements.
 
-Joint modeling did not increase dictionary compression and reduced the best retrospective-window net-step proxy from 311 to 299. The negative finding was retained.
+There is also a limitation in what the window measurement can test. It accepts a fragment only after inspecting its observed future states and actions. Accepted windows consequently have precision one by construction. That is useful for locating supported structure in a log, but an execution system cannot inspect the future in this way.
 
-Subsequent inspection clarified that the window evaluator selects fragments using their observed future states and actions. Its reported perfect precision is built into the selection rule. This makes it useful for diagnosing structure in logs but unsuitable for proving online reliability.
+The open question becomes more specific: which information and labels are needed to decide whether to execute a fragment, rather than merely predict its next tool?
 
-Two questions now need separation: is the joint distribution well estimated, and is next-action prediction the right learning target for workflow reuse? The first leads to the information-versus-estimation decomposition; the second leads to [decision sufficiency](06_decision_sufficiency.md).
+## 6. Interpreting the Gap
 
-## 6. What Was Added Later as Mathematical Interpretation
+The later mathematical analysis separates two possible sources of the gap. First, retaining more information also creates sparser contexts; information gain can be outweighed by estimation error. Second, next-action prediction and workflow execution have different targets. A representation can preserve everything needed for one and still lose something essential for the other.
 
-The partition view of state abstraction, XOR example, NLL decomposition, and fixed-macro regret argument explain the observed modeling choices and motivate future experiments. They apply standard probability, information theory, and decision theory. They are not new convergence guarantees for the existing code.
+The partition view, XOR example, and NLL decomposition in the [formulation](02_formulation.md) describe the first issue. The fixed-macro argument in [decision sufficiency](06_decision_sufficiency.md) describes the second. These applications of standard probability, information theory, and decision theory interpret the completed experiment; they are separate from the count-model implementation and do not provide a convergence guarantee for it.
 
-The neural proposal is likewise a plan, not a completed experiment. It is most useful if it tests target-aligned representation learning, rather than merely replacing a transparent estimator with a larger one.
-
-## 7. The Research Loop
-
-| Need | Model or test | Observation | Revised question |
-|---|---|---|---|
-| Reduce repeated planning | State-conditioned counts | Strong next-action prediction on templates | Where does action order add information? |
-| Capture workflow order | Bounded-prefix DAG | Better than bigram, worse than state-only | Can order support fragment discovery? |
-| Reuse fragments | Replay and compression | Repeated paths and threshold trade-offs | Does current state affect applicability? |
-| Combine state and order | Joint counts versus cascade | Better prediction, no extra compression | Is the target sufficient for execution decisions? |
-| Learn a better shared representation | Small-model specification | No implementation evidence yet | Which independent outcome labels and risk constraints are needed? |
-
-The reusable methodological lesson is to define a target, build a strong comparison, inspect what the metric actually measures, and revise the question when the evidence does not support the original expectation.
+The [small-model proposal](08_future_work.md) follows from this distinction. Its shared representation would be trained on action, stability, boundary, and value targets. Independent execution outcomes are needed to establish whether those additional targets improve reuse. Reproducing graph-derived labels alone would leave the central question unanswered.

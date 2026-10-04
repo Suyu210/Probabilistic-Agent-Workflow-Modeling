@@ -2,13 +2,13 @@
 
 **Agent workflow modeling with state abstraction and probabilistic graphs.**
 
-When a tool-using agent reaches a familiar situation, can its past executions tell us what comes next, and whether several planning decisions can be replaced by one workflow? This project studies those two questions separately, then examines why a better answer to the first does not necessarily improve the second.
+After `inspect_code → edit_code → run_tests`, the next action depends on what the tests returned. Action history describes the route so far; state describes the situation now. PAWM studies how much each helps predict the next tool, and whether those predictions help identify reusable pieces of a workflow.
 
-PAWM is an offline, count-based research prototype. It implements interpretable state abstraction, bounded action-history graphs, and joint state-history probability estimation. The Python package retains the name `agent_flow_miner` for compatibility.
+The experiment runs offline on synthetic traces. Seven count-based models share one evaluation pipeline, from simple action frequencies to joint state-history estimates. Repeated fragments are evaluated through logged-continuation matching and trace compression.
 
-## Main Finding
+## Two More Correct Predictions, No More Compression
 
-On the reproducible **synthetic** experiment (240 traces; 514 held-out steps), joint modeling improves on the implemented rule-based cascade, but its advantage over the strong state-only baseline is small:
+In the reference run of **240 synthetic traces and 514 held-out steps**, the joint model gets 495 steps right. State-only gets 493; the fixed-rule cascade gets 485.
 
 | Model | Accuracy | Macro recall | NLL, lower is better | Brier, lower is better |
 |---|---:|---:|---:|---:|
@@ -16,13 +16,13 @@ On the reproducible **synthetic** experiment (240 traces; 514 held-out steps), j
 | Rule-based cascade | 94.36% | 95.50% | 0.5308 | 0.1748 |
 | Joint state-history | **96.30%** | **97.62%** | 0.4805 | 0.1508 |
 
-Joint modeling predicts 10 more steps correctly than the cascade, but only 2 more than state-only. It does **not** improve the measured workflow-compression proxies. These are single-seed, same-template results, not external-benchmark or deployment evidence. See the [complete seven-model results and limitations](reports/README.md).
+The extra context helps against this cascade, but state-only still gives the better probability estimates. At the workflow level, joint and cascade dictionaries both compress the 514 test steps to 182 units. The best retrospective-window saved-unit proxy actually falls from 311 to 299 with joint modeling.
 
 ![Retrospective window coverage and compression](reports/figures/fusion_cascade_reuse_comparison.png)
 
-The figure uses observed future states and actions to identify supported windows. It measures retrospective structure, not the success probability of executing a proposed workflow.
+These windows are selected using observed future states and actions. They describe structure already present in the logs; executable reuse would need its own success and failure measurements. All results come from one seed and four hand-authored templates. The [full results](reports/README.md) include all seven models, threshold trade-offs, and the negative compression result.
 
-## What Is Implemented
+## What the Code Covers
 
 - JSONL/CSV trajectory ingestion and six-field state abstraction.
 - Four initial baselines, a bounded-prefix DAG, a fixed-rule cascade, and a joint state-prefix model.
@@ -30,7 +30,7 @@ The figure uses observed future states and actions to identify supported windows
 - Forward DAG proposals scored against logged continuations, retrospective stable-window analysis, subworkflow mining, and dictionary compression.
 - A reproducible CLI, tests, all result tables, and 13 diagnostic figures.
 
-The contribution is an inspectable comparison and an explicit separation of prediction, probability quality, and workflow value. The underlying estimators and information-theoretic tools are standard; no universal fusion advantage or new optimal-control guarantee is claimed.
+The small conditional tables make it possible to inspect where a prediction came from: a particular state, a recent action suffix, their joint count, or a fallback distribution. The [methods](docs/03_methods.md) give the smoothing and mixing rules, along with the algorithms and their computational costs.
 
 ## Run
 
@@ -45,20 +45,20 @@ python -m agent_flow_miner.cli run --n-traces 240 --seed 13
 python experiments/verify_reference.py --output-dir outputs
 ~~~
 
-No API key, external dataset, GPU, or model download is needed. The CLI creates synthetic data under `data/raw`, examples under `data/processed`, and runtime artifacts under ignored `outputs/`. The reviewed snapshot is under `reports/`. [Reproduction details](experiments/README.md) include an input-file round trip and all artifact checks.
+No API key, external dataset, GPU, or model download is needed. The CLI creates synthetic data under `data/raw`, examples under `data/processed`, and runtime artifacts under ignored `outputs/`. The checked-in results are under `reports/`. [Reproduction details](experiments/README.md) include an input-file round trip and artifact checks.
 
-## Read
+## Documentation
 
-| Question | Document |
+| Topic | Document |
 |---|---|
-| What problem, gap, and requirements motivate the study? | [Problem](docs/01_problem.md) |
-| What do the variables and probability matrices mean? | [Formulation](docs/02_formulation.md) |
-| How do all seven models and workflow algorithms work? | [Methods and implementation](docs/03_methods.md) |
-| Which measurements test which claims? | [Evaluation](docs/04_evaluation.md) |
-| What changed as the project developed? | [Research development](docs/05_research_development.md) |
-| Why is next-action sufficiency not enough for reuse? | [Decision sufficiency](docs/06_decision_sufficiency.md) |
-| How does this relate to prior research? | [Related work](docs/07_related_work.md) |
-| What remains planned, including small neural models? | [Future work](docs/08_future_work.md) |
-| Where do the data come from? | [Data](data/README.md) |
+| Repeated planning, prediction, and reuse | [Problem](docs/01_problem.md) |
+| States, conditional distributions, and information loss | [Formulation](docs/02_formulation.md) |
+| Seven models and workflow algorithms | [Methods and implementation](docs/03_methods.md) |
+| Data splits, metrics, and evaluation limits | [Evaluation](docs/04_evaluation.md) |
+| How the comparisons changed the research question | [Research development](docs/05_research_development.md) |
+| Information needed for a reuse decision | [Decision sufficiency](docs/06_decision_sufficiency.md) |
+| Workflow memory, process mining, and temporal abstraction | [Related work](docs/07_related_work.md) |
+| Outcome labels, small neural models, and remaining experiments | [Future work](docs/08_future_work.md) |
+| Synthetic templates and event schema | [Data](data/README.md) |
 
-For a 30-60 minute reading, follow Problem → Formulation → Methods → Results → Decision Sufficiency. The repository does not implement a production orchestrator, environment dynamics, neural training, or an AppWorld adapter.
+The next empirical step is an executable benchmark export with independent task and workflow outcomes. Neural training, environment dynamics, an AppWorld adapter, and online execution remain open work.

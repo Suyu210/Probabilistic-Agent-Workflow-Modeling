@@ -45,7 +45,7 @@ Provide one event per row in UTF-8 JSONL or CSV. Recommended canonical fields:
 
 This single row illustrates schema only. A meaningful split requires multiple traces. The loader is permissive: it does not validate every numeric range, uniqueness of steps, or causal observability. CSV metadata should be JSON-encoded. Unparseable optional numeric fields fall back to defaults.
 
-The public-edition loader fixes numeric zero being discarded during step-alias selection. The model logic is unchanged, and generated JSONL/CSV round trips are tested.
+Numeric step zero is a valid index and takes precedence over aliases. Generated JSONL/CSV round trips exercise this case as well as later positions.
 
 ## Usage and Boundaries
 
