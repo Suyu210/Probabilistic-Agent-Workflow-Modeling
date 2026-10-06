@@ -1,0 +1,92 @@
+{
+  "study": "validation-limited state selection",
+  "version": "0.1",
+  "fixed_on": "2026-10-06",
+  "parent_research_commit": "2eb5e5adb72496e4d20c5565a12322579b30c349",
+  "question": "Does the training-only complexity-penalty shortlist reduce validation selection error, and at what cost from excluding candidates?",
+  "scenarios": [
+    "single_signal",
+    "interaction"
+  ],
+  "sample_sizes": [
+    100,
+    1000
+  ],
+  "validation_sizes": [
+    20,
+    100,
+    500
+  ],
+  "seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129
+  ],
+  "noise_bits": 3,
+  "alpha": 1.0,
+  "flip_probability": 0.1,
+  "coefficient_grid": [
+    0.0,
+    0.1,
+    0.3,
+    1.0,
+    3.0,
+    10.0,
+    30.0,
+    100.0
+  ],
+  "candidate_bank": "All 32 subsets of the original five binary pre-action features",
+  "methods": [
+    "coarse",
+    "fine",
+    "regularized",
+    "validation_only"
+  ],
+  "selection": "Unchanged pilot algorithm. Training selects each coefficient's candidate; validation chooses coefficient. Direct comparison selects over the full candidate bank on the same validation sample.",
+  "pairing": "Fresh seeds disjoint from pilot 0..4. Each scenario and seed shares nested training and validation prefixes across sizes. Train and validation use independent streams.",
+  "evaluation": "After choices are frozen, sum exact population NLL over all 32 equally likely contexts and both actions under the known data-generating distribution. Population risks never select an operational model.",
+  "primary_comparison": "regularized minus validation_only exact population NLL within each of the 12 design cells; negative favors regularized",
+  "diagnostics": [
+    "selected parameter count",
+    "essential-feature retention",
+    "number of unique models on penalty path",
+    "shortlist restriction cost",
+    "shortlist selection regret",
+    "full-bank selection regret",
+    "paired gap decomposition"
+  ],
+  "bootstrap": {
+    "resamples": 5000,
+    "seed": 20261006,
+    "interval": "95% percentile intervals of paired seed-level mean differences"
+  },
+  "interpretation": "30 independent seed pairs per cell; 360 paired conditions are not 360 independent repetitions. Intervals are pointwise descriptive, not multiplicity-adjusted or evidence of universal superiority.",
+  "stop_rule": "Run this fixed study once, retain all cells including adverse results, and interpret before considering algorithm changes. No automatic seed or parameter extension."
+}

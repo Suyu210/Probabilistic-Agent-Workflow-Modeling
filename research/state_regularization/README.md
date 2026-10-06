@@ -57,6 +57,17 @@ python -m pytest -q
 
 The checked-in pilot is stored separately under [`pilot/`](pilot/). Its protocol, per-seed metrics, candidate scores, penalty paths, paired differences, and source hashes make the result inspectable. [Pilot findings](pilot_results.md) distinguish measured outcomes from remaining questions. Diagnostic test curves are not a second opportunity to tune the frozen protocol.
 
+## Follow-up: what does candidate restriction add?
+
+The [fixed follow-up protocol](validation_protocol.json) compares the unchanged selectors using 30 fresh seeds and validation sizes 20, 100, and 500. After selection, the known finite distribution permits exact population-risk evaluation. The [selection analysis](selection_theory.md) decomposes the difference into shortlist restriction cost and the two validation selection errors.
+
+[Follow-up findings](validation_results.md) report all 12 settings, pointwise uncertainty intervals, and concrete failure cases. Average models are smaller in every setting, but a general predictive advantage is not established. The checked-in data are under [`validation_study/`](validation_study/); the original pilot is unchanged.
+
+```sh
+python experiments/run_selection_validation.py --output-dir outputs/selection_validation
+python experiments/plot_selection_validation.py --input-dir outputs/selection_validation
+```
+
 ## Two-week scope
 
 | Stage | Work | Deliverable |

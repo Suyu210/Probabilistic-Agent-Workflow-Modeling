@@ -1,0 +1,13 @@
+{
+  "condition_count": 360,
+  "python_version": "3.14.3",
+  "numpy_version": "2.5.3",
+  "source_hash_normalization": "UTF-8 source text with CRLF and CR normalized to LF",
+  "source_sha256": {
+    "src/pawm/state_regularization.py": "bc39356064edef1427c7416d4d47a407a0d82f285306b34c4930717236720660",
+    "src/pawm/regularization_experiment.py": "6b573097641d40f719a2d81dcb41c0a46b9e38b754298604068d6d53b1d3dbe6",
+    "src/pawm/selection_validation.py": "9482561e9529450d82c601e3c0be2c87e0a4e350139b6cb11c5b1be5aa138674",
+    "experiments/run_selection_validation.py": "014e6a0b2595b326e453460ddb0d99c6e8fb91d588ea6714b6c9f14d345f9377"
+  },
+  "population_evaluation": "Exact expected NLL of a fitted model; not an oracle used for selection"
+}
