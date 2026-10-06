@@ -1,0 +1,32 @@
+{
+  "case_count": 2,
+  "measured_run_count": 56,
+  "warmup_run_count": 8,
+  "python_version": "3.14.3",
+  "os": "Windows",
+  "os_release": "11",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+  "clock": "time.perf_counter_ns",
+  "source_hash_normalization": "UTF-8 source text with CRLF and CR normalized to LF",
+  "source_sha256": {
+    "src/pawm/tradeoff_benchmark.py": "a28c9f8dcd53eb1dbff6f91500ee6f152d45fdd3232a8a632acf7e73df8242f9",
+    "src/pawm/confidence_path.py": "da2bce6194dc3be2e1f7853d1627e49f1c64e33532193c0c8af732a56ee495eb",
+    "src/pawm/confidence_regularization.py": "074c8ea2e255a6c972bbaedadae3f90892918408307da67b912a5a6c0003b5ad",
+    "src/pawm/candidate_expansion.py": "003ee7f6fcb7b70547a08b6cbcc0c89f553563f9ffc4b93eb50005fe97f6b19c",
+    "src/pawm/state_regularization.py": "bc39356064edef1427c7416d4d47a407a0d82f285306b34c4930717236720660",
+    "src/pawm/regularization_experiment.py": "6b573097641d40f719a2d81dcb41c0a46b9e38b754298604068d6d53b1d3dbe6",
+    "src/pawm/models.py": "00813f47942f1d362abf8e8be56c3e0ef632f100035bd4d194ac6026eb08a063",
+    "src/pawm/schema.py": "d30f1cf4e5cfccd07536bf47599244d7bf0a20727df85d14b64bc4a2f8daa07b",
+    "experiments/benchmark_tradeoff.py": "56d25da54424c1cbc4ce452aad13964d707b455632ae76902abb7827f522fa20"
+  },
+  "data_streams": [
+    "tradeoff_train",
+    "tradeoff_validation"
+  ],
+  "total_boundary": "One fresh base fit/selection plus confidence cache and solve; excludes data generation, population risk, IO and teardown",
+  "phase_identity": "total=base+cache+solve+dispatch; calibration=cache+solve+dispatch, both totals measured directly",
+  "cache_entry_scope": "Entries built equals correct-label prediction calls; largest cache is one cache object, not peak process memory",
+  "comparison_scope": "Same beta predictors; shared solver also calculates clean/reference objective diagnostics; naive repeats original build and scalar solve",
+  "summary": "Median and inclusive quartiles across warmed, randomized-order, sequential rounds"
+}

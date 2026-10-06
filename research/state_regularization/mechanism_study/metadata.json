@@ -1,0 +1,31 @@
+{
+  "fitted_condition_count": 120,
+  "metrics_row_count": 1800,
+  "invariance_group_count": 600,
+  "ideal_check_count": 120,
+  "python_version": "3.14.3",
+  "source_hash_normalization": "UTF-8 text; CRLF and CR normalized to LF",
+  "source_sha256": {
+    "src/pawm/models.py": "00813f47942f1d362abf8e8be56c3e0ef632f100035bd4d194ac6026eb08a063",
+    "src/pawm/schema.py": "d30f1cf4e5cfccd07536bf47599244d7bf0a20727df85d14b64bc4a2f8daa07b",
+    "src/pawm/state_regularization.py": "bc39356064edef1427c7416d4d47a407a0d82f285306b34c4930717236720660",
+    "src/pawm/candidate_expansion.py": "003ee7f6fcb7b70547a08b6cbcc0c89f553563f9ffc4b93eb50005fe97f6b19c",
+    "src/pawm/regularization_experiment.py": "6b573097641d40f719a2d81dcb41c0a46b9e38b754298604068d6d53b1d3dbe6",
+    "src/pawm/selection_validation.py": "9482561e9529450d82c601e3c0be2c87e0a4e350139b6cb11c5b1be5aa138674",
+    "src/pawm/expansion_experiment.py": "7e0e4378be4e4ad1f8c3cbbeefedc90e2d880b27c9397d0193fc4faace59fcd4",
+    "src/pawm/robustness_evaluation.py": "7f4a530b8da693e8534e77ffe90af86fad44c6858e3844eb318bad772a62a0f4",
+    "src/pawm/confidence_regularization.py": "074c8ea2e255a6c972bbaedadae3f90892918408307da67b912a5a6c0003b5ad",
+    "src/pawm/confidence_path.py": "da2bce6194dc3be2e1f7853d1627e49f1c64e33532193c0c8af732a56ee495eb",
+    "src/pawm/tradeoff_mechanism.py": "e95fbbced45fae05bf44463a6faa311c7d4bb264ccadfa67c9a127614a0e8c61",
+    "experiments/run_tradeoff_mechanism.py": "b4dac9bcfd3b92a35dcda502b50132c9a4cef73f50157038fad0aeda21d2e39d"
+  },
+  "selection_boundary": "One base and all 15 channel/exposure points fixed before population evaluation",
+  "analytic_boundary": "beta=u/delta is predetermined; ideal_lambda=2u never selects a fitted model",
+  "derived_mixture": "(1-beta)*risk_clean+beta*risk_reference; Bayes floor h(0.1+0.8*u), evaluated after all fits",
+  "data_streams": [
+    "mechanism_train",
+    "mechanism_validation"
+  ],
+  "summary_boundary": "Across-seed means/SD and within-fit reference spreads; no bootstrap claims",
+  "paired_direction": "reference b minus reference a; all three reference pairs at each same-fit exposure"
+}

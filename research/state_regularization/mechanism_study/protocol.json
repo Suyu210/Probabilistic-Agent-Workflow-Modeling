@@ -1,0 +1,95 @@
+{
+  "study": "Mechanism invariance under analytically matched decision-rule corruption",
+  "version": "0.1",
+  "parent_research_commit": "ae25731",
+  "motivation": "Check stable probabilistic meaning, not fit a parameter curve to favorable outcomes. Beta is a preference; u=beta*delta is the effective probability that the mixture input channel reverses the decision rule.",
+  "scenarios": [
+    "single_signal",
+    "interaction"
+  ],
+  "sample_sizes": [
+    100,
+    1000
+  ],
+  "validation_size": 100,
+  "seeds": [
+    600,
+    601,
+    602,
+    603,
+    604,
+    605,
+    606,
+    607,
+    608,
+    609,
+    610,
+    611,
+    612,
+    613,
+    614,
+    615,
+    616,
+    617,
+    618,
+    619,
+    620,
+    621,
+    622,
+    623,
+    624,
+    625,
+    626,
+    627,
+    628,
+    629
+  ],
+  "training_label_corruption": [
+    0.0
+  ],
+  "alpha": 1.0,
+  "base_flip_probability": 0.1,
+  "coefficient_grid": [
+    0.0,
+    0.1,
+    0.3,
+    1.0,
+    3.0,
+    10.0,
+    30.0,
+    100.0
+  ],
+  "reference_input_flips": [
+    0.1,
+    0.2,
+    0.3
+  ],
+  "exposures": [
+    0.0,
+    0.025,
+    0.05,
+    0.075,
+    0.1
+  ],
+  "ideal_base_errors": [
+    0.05,
+    0.1,
+    0.2,
+    0.3
+  ],
+  "confidence": {
+    "lambda_tolerance": 1e-06,
+    "max_bisections": 30
+  },
+  "predeclared_mapping": "delta=rho for single_signal, delta=2*rho*(1-rho) for interaction. beta=u/delta; no sample outcomes or fitted horizontal scaling enter this mapping. All u are feasible for every reference channel.",
+  "prediction": "For an ideal clean binary base with intrinsic error e<0.5 under symmetric rule flips, lambda*=2u, independent of e, task label and decomposition of u into beta and delta. Finite-sample departures must be retained and measured.",
+  "fit_boundary": "One original regularized base per scenario/n/seed, fixed across all reference channels and u. Freeze the entire 15-point family before computing any exact population risk. Same validation records reused for state and confidence selection.",
+  "metrics": "All 1800 predictor records; mean and SD of lambda error against2u; within-fit same-u range across reference strengths; clean-risk range; cross-reference paired lambda differences. Retain endpoint solutions and every selected-feature case.",
+  "ideal_check": "Deterministic solver check over all listed e, both mechanisms, three reference strengths and five u; weighted correct-label probabilities from the analytically known ideal channel. This checks the derivation and solver separately from finite-sample evidence.",
+  "scope": "Symmetric binary-channel mechanism test. General empirical Pareto ordering needs convex fixed objectives, but the specific lambda=2u collapse uses channel symmetry and an ideal clean base. No universal scalar representation of arbitrary asymmetric or state-dependent noise is assumed.",
+  "data_streams": [
+    "mechanism_train",
+    "mechanism_validation"
+  ],
+  "stop_rule": "Freeze before running this supplement, without using main-study outcome values to select settings. Run once after tests; keep all predetermined values and adverse departures. No additional reference levels, seeds, or rescaling after results."
+}

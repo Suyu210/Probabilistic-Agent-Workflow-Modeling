@@ -111,6 +111,22 @@ python experiments/plot_confidence.py --input-dir outputs/confidence
 
 Run the independent timing matrix after other jobs finish. The [protocol](confidence_protocol.json) was committed before execution; [`confidence_study/`](confidence_study/) and [`confidence_runtime/`](confidence_runtime/) retain the complete paired results and timing records.
 
+## The meaning and stability of the confidence path
+
+The [trade-off report](tradeoff_results.md) traces six fixed preferences and separates calibration weight from the actual environment mixture. Its [convex analysis](tradeoff_theory.md) orders the empirical clean and perturbed losses. The [channel derivation](tradeoff_mechanism.md) supplies a common probability scale: effective rule-reversal exposure `u = beta * delta`. A matched clean predictor under symmetric binary noise has `lambda = 2u`, obtained by matching the channel's contrast attenuation with confidence shrinkage. The same mechanism extends to symmetric multiclass channels; general channels can require several contraction modes.
+
+The [main protocol](tradeoff_protocol.json) and [independent mechanism protocol](mechanism_protocol.json) were frozen before their respective experiments. All weights, exposures and channel strengths are specified in advance. The 0.01 validation-loss budget is an operating example; it is separate from the tests of the channel mechanism.
+
+```sh
+python experiments/run_tradeoff.py --output-dir outputs/tradeoff
+python experiments/run_tradeoff_mechanism.py --output-dir outputs/tradeoff_mechanism
+python experiments/benchmark_tradeoff.py --output-dir outputs/tradeoff_runtime
+python experiments/plot_tradeoff.py --input-dir outputs/tradeoff
+python experiments/plot_tradeoff_mechanism.py --input-dir outputs/tradeoff_mechanism
+```
+
+Run timing separately after other jobs finish. Complete results are retained under [`tradeoff_study/`](tradeoff_study/), [`mechanism_study/`](mechanism_study/), and [`tradeoff_runtime/`](tradeoff_runtime/). Each study refuses to overwrite a nonempty output directory.
+
 ## Two-week scope
 
 | Stage | Work | Deliverable |
