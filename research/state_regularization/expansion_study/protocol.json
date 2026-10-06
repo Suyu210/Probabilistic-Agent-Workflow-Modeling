@@ -1,0 +1,155 @@
+{
+  "study": "Same-complexity candidate expansion and practical tradeoffs",
+  "version": "0.1",
+  "fixed_on": "2026-10-06",
+  "parent_research_commit": "92a351d",
+  "scenarios": [
+    "single_signal",
+    "interaction"
+  ],
+  "sample_sizes": [
+    50,
+    100,
+    300,
+    1000,
+    3000
+  ],
+  "validation_size": 100,
+  "seeds": [
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    218,
+    219,
+    220,
+    221,
+    222,
+    223,
+    224,
+    225,
+    226,
+    227,
+    228,
+    229
+  ],
+  "methods": [
+    "coarse",
+    "fine",
+    "regularized",
+    "expanded_top2",
+    "validation_only"
+  ],
+  "alpha": 1.0,
+  "flip_probability": 0.1,
+  "top_k": 2,
+  "coefficient_grid": [
+    0.0,
+    0.1,
+    0.3,
+    1.0,
+    3.0,
+    10.0,
+    30.0,
+    100.0
+  ],
+  "candidate_rule": "Compute the original training-only penalty path; for each visited complexity retain the two smallest training-NLL candidates, ties by feature names. Select from their union by validation NLL. No additional tuning of top_k.",
+  "fitting": "Identical Laplace count estimates for all comparisons. Compute training NLL from sufficient counts rather than rescanning examples; this is algebraically the same mean log loss. No old source or result is overwritten.",
+  "pairing": "Same data and nested training prefixes within each scenario and fresh seed; validation independent of training. Same fitted models across selectors.",
+  "evaluation": {
+    "iid": "Exact expected NLL over the 32 uniform binary contexts and both action outcomes",
+    "covariate_shift": "Keep x1,x2 uniform and the conditional action rule unchanged; independently set each nuisance bit z1,z2,z3 to Bernoulli(0.8). Evaluate the already-frozen model with exact context weights.",
+    "worst_nuisance_group": "Maximum exact conditional NLL over the eight z1,z2,z3 groups, each averaged over uniform x1,x2",
+    "boundary": "Same finite support and same action mechanism; this is a controlled covariate shift, not evidence on unseen tools or real workflows. Population truth never selects a model."
+  },
+  "primary_comparisons": [
+    "expanded_top2 minus regularized",
+    "expanded_top2 minus validation_only"
+  ],
+  "diagnostics": [
+    "oracle restriction cost",
+    "validation selection regret",
+    "candidate count",
+    "selected parameter count",
+    "selected observed-state count",
+    "essential-feature retention"
+  ],
+  "sample_efficiency": {
+    "excess_nll_threshold": 0.01,
+    "rule": "First tested training size at which mean IID excess NLL is <=0.01 and remains so at every larger tested size; report not reached if none. This is a grid-based descriptive sample-efficiency measure, not an asymptotic convergence proof.",
+    "reference": "True binary entropy for flip probability 0.1; validation size stays fixed at 100"
+  },
+  "bootstrap": {
+    "resamples": 5000,
+    "seed": 20261007,
+    "interval": "Pointwise paired-seed percentile 95% intervals; no multiple-comparison adjustment"
+  },
+  "runtime": {
+    "scenario": "interaction",
+    "data_seed": 900,
+    "order_seed": 20261006,
+    "cases": [
+      [
+        100,
+        100,
+        5
+      ],
+      [
+        1000,
+        100,
+        2
+      ],
+      [
+        1000,
+        100,
+        3
+      ],
+      [
+        1000,
+        100,
+        4
+      ],
+      [
+        1000,
+        100,
+        5
+      ],
+      [
+        3000,
+        100,
+        5
+      ],
+      [
+        1000,
+        1000,
+        5
+      ]
+    ],
+    "case_fields": [
+      "n_train",
+      "n_validation",
+      "n_features"
+    ],
+    "warmup_rounds": 1,
+    "measured_rounds": 7,
+    "prediction_queries": 2000,
+    "method_order": "Seeded randomized order within each round; one process, no concurrent benchmark jobs",
+    "scope": "Data generation and file IO excluded. Record fitting/training-score, shortlist construction, validation-selection, total, and per-query prediction. Coarse/fine fit only their fixed model and do no validation selection. Direct validation skips unnecessary training-loss computation. Both shortlist methods still fit the full candidate bank, then score only their own shortlist on validation.",
+    "summary": "Median and interquartile range across seven local repeats; machine-specific observations, not portable speed guarantees"
+  },
+  "stop_rule": "Run the predetermined accuracy/shift study and timing matrix once; retain all adverse findings. Do not tune top_k, shift strength, threshold, or seeds after reading results."
+}

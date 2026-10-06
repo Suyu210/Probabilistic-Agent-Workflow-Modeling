@@ -1,0 +1,11 @@
+scenario,method,excess_nll_threshold,population_risk_floor,first_persistent_n_train,status,max_tested_n_train,interpretation
+interaction,coarse,0.01,0.3250829733914482,,not_reached,3000,descriptive finite-grid sample efficiency; not optimization time
+interaction,expanded_top2,0.01,0.3250829733914482,1000,reached,3000,descriptive finite-grid sample efficiency; not optimization time
+interaction,fine,0.01,0.3250829733914482,3000,reached,3000,descriptive finite-grid sample efficiency; not optimization time
+interaction,regularized,0.01,0.3250829733914482,1000,reached,3000,descriptive finite-grid sample efficiency; not optimization time
+interaction,validation_only,0.01,0.3250829733914482,1000,reached,3000,descriptive finite-grid sample efficiency; not optimization time
+single_signal,coarse,0.01,0.3250829733914482,100,reached,3000,descriptive finite-grid sample efficiency; not optimization time
+single_signal,expanded_top2,0.01,0.3250829733914482,300,reached,3000,descriptive finite-grid sample efficiency; not optimization time
+single_signal,fine,0.01,0.3250829733914482,3000,reached,3000,descriptive finite-grid sample efficiency; not optimization time
+single_signal,regularized,0.01,0.3250829733914482,300,reached,3000,descriptive finite-grid sample efficiency; not optimization time
+single_signal,validation_only,0.01,0.3250829733914482,300,reached,3000,descriptive finite-grid sample efficiency; not optimization time

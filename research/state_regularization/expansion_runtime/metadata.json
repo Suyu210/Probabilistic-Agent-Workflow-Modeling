@@ -1,0 +1,30 @@
+{
+  "case_count": 7,
+  "measured_run_count": 245,
+  "python_version": "3.14.3",
+  "python_implementation": "CPython",
+  "numpy_version": "2.5.3",
+  "numpy_used_for_timing": false,
+  "os": "Windows",
+  "os_release": "11",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+  "clock": "time.perf_counter_ns",
+  "source_sha256": {
+    "src/pawm/expansion_benchmark.py": "aed8bfee79c027159cf0c28f27bd56750b57cfff0b3e3613a70c16cefa122945",
+    "src/pawm/candidate_expansion.py": "003ee7f6fcb7b70547a08b6cbcc0c89f553563f9ffc4b93eb50005fe97f6b19c",
+    "src/pawm/state_regularization.py": "bc39356064edef1427c7416d4d47a407a0d82f285306b34c4930717236720660",
+    "src/pawm/regularization_experiment.py": "6b573097641d40f719a2d81dcb41c0a46b9e38b754298604068d6d53b1d3dbe6",
+    "src/pawm/models.py": "d235a5125af927a915f13b716f16580c66ca58104b2957c451b6e71b755839d1",
+    "experiments/benchmark_candidate_expansion.py": "e291d6cd46e8f1180753ab79efb9da0aef326ecf4a18bd5aff89f2c9689b99b2"
+  },
+  "data_streams": [
+    "runtime_train",
+    "runtime_validation",
+    "runtime_queries"
+  ],
+  "total_boundary": "Fitting dispatch through available winner; includes phase and dispatch overhead, excludes prediction, reporting, data generation, IO, and object teardown.",
+  "prediction_boundary": "2000-query batch under the frozen protocol; predict_proba plus scalar checksum accumulation, divided by query count. Tests may supply fewer queries.",
+  "scope": "One process, fresh independent method fits, warmed execution, seeded random order; machine-specific timings, no portable speed guarantee.",
+  "quartiles": "Linear interpolation on sorted observations, equivalent to inclusive sample quartiles."
+}

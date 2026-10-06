@@ -1,0 +1,28 @@
+{
+  "condition_count": 300,
+  "python_version": "3.14.3",
+  "numpy_version": "2.5.3",
+  "source_hash_normalization": "UTF-8 source text with CRLF and CR normalized to LF",
+  "source_sha256": {
+    "src/pawm/state_regularization.py": "bc39356064edef1427c7416d4d47a407a0d82f285306b34c4930717236720660",
+    "src/pawm/candidate_expansion.py": "003ee7f6fcb7b70547a08b6cbcc0c89f553563f9ffc4b93eb50005fe97f6b19c",
+    "src/pawm/regularization_experiment.py": "6b573097641d40f719a2d81dcb41c0a46b9e38b754298604068d6d53b1d3dbe6",
+    "src/pawm/selection_validation.py": "9482561e9529450d82c601e3c0be2c87e0a4e350139b6cb11c5b1be5aa138674",
+    "src/pawm/expansion_experiment.py": "7e0e4378be4e4ad1f8c3cbbeefedc90e2d880b27c9397d0193fc4faace59fcd4",
+    "experiments/run_candidate_expansion.py": "2687246cb13025e6267099ceb03625803c7471c8d08cfb8073d01727ec511722"
+  },
+  "feature_mapping": {
+    "previous_tool_type": "x1",
+    "evidence_flag": "x2",
+    "error_flag": "z1",
+    "budget_bucket": "z2",
+    "current_phase": "z3"
+  },
+  "covariate_shift_probability": 0.8,
+  "shifted_to_iid_density_ratio_upper_bound": 4.096000000000001,
+  "population_risk_floor": 0.3250829733914482,
+  "selection_boundary": "All five choices frozen before any population risk is evaluated",
+  "validation_cache": "Full-bank losses shared only in this statistical batch runner; not runtime evidence",
+  "interval_scope": "Pointwise paired-seed bootstrap intervals; no multiple-comparison adjustment",
+  "sample_efficiency_scope": "Finite-grid mean excess risk crossing, not asymptotic or optimizer convergence"
+}

@@ -68,6 +68,22 @@ python experiments/run_selection_validation.py --output-dir outputs/selection_va
 python experiments/plot_selection_validation.py --input-dir outputs/selection_validation
 ```
 
+## Candidate expansion, generalization, and computation
+
+The [next fixed protocol](expansion_protocol.json) retains the two best training candidates at each complexity visited by the original penalty path. Its 300 fresh paired conditions cover five training sizes, exact risk under the original distribution, a prespecified nuisance-frequency shift, and the worst nuisance group. A separate runtime matrix measures independent operational fits and validation selection.
+
+The [results report](expansion_results.md) and [mathematical analysis](expansion_theory.md) explain why a larger pool can reduce oracle restriction cost while increasing validation selection error. Top two did not improve the sample-efficiency threshold or establish a predictive advantage over the original shortlist. It remains an ablation, not a replacement default. State selection did improve sample efficiency relative to using every feature; full validation selection shared much of that benefit. Shortlists reduced validation work, while exhaustive training remained exponential in the feature count.
+
+Statistical data are under [`expansion_study/`](expansion_study/), with the independently measured timings under [`expansion_runtime/`](expansion_runtime/). Run timing only after other experiments and tests have finished:
+
+```sh
+python experiments/run_candidate_expansion.py --output-dir outputs/candidate_expansion
+python experiments/benchmark_candidate_expansion.py --output-dir outputs/candidate_expansion_runtime
+python experiments/plot_candidate_expansion.py --study-dir outputs/candidate_expansion --runtime-dir outputs/candidate_expansion_runtime
+```
+
+Both shortlist methods use training NLL computed directly from sufficient counts; direct validation skips that unnecessary score. The original pilot and follow-up implementations and results remain intact. The emerging mathematical question is why predictive risk can fall while recovery of the smallest sufficient feature set worsens.
+
 ## Two-week scope
 
 | Stage | Work | Deliverable |
