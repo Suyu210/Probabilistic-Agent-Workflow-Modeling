@@ -1,0 +1,42 @@
+{
+  "study": "Clean-robust confidence paths and validation-budget selection",
+  "version": "0.1",
+  "parent_research_commit": "1d2cdbc",
+  "scenarios": ["single_signal", "interaction"],
+  "sample_sizes": [100, 1000],
+  "validation_size": 100,
+  "seeds": [500,501,502,503,504,505,506,507,508,509,510,511,512,513,514,515,516,517,518,519,520,521,522,523,524,525,526,527,528,529],
+  "training_label_corruption": [0.0, 0.2],
+  "deployment_signal_corruption": [0.0, 0.1, 0.2, 0.3],
+  "alpha": 1.0,
+  "base_flip_probability": 0.1,
+  "coefficient_grid": [0.0,0.1,0.3,1.0,3.0,10.0,30.0,100.0],
+  "beta_grid": [0.0,0.1,0.25,0.5,0.75,1.0],
+  "confidence": {"reference_input_flip": 0.2, "lambda_tolerance": 0.000001, "max_bisections": 30},
+  "budget_rule": {
+    "clean_nll_budget": 0.01,
+    "selection": "Largest predeclared grid beta whose clean validation NLL is at most the beta=0 calibrated validation NLL plus 0.01. This is an empirical budget, not a population guarantee.",
+    "purpose": "One practical control chosen from validation only; retain all fixed-beta results and unshrunk base."
+  },
+  "environment_mix_grid": [0.0,0.25,0.5,0.75,1.0],
+  "evaluation": {
+    "fixed_base": "Original regularized representation selected once per scenario/seed/eta/n; no candidate or count refitting across beta.",
+    "cache": "Compute original and four-mask correct-label probabilities once; reweight the same cache for each beta.",
+    "risk": "Exact NLL at deployment rho 0,0.1,0.2,0.3. Rho 0.3 is a prespecified stress test beyond calibration reference 0.2.",
+    "mixture": "For each already-fixed predictor evaluate (1-gamma)*R0+gamma*R0.2 at all five gamma. Compare predictors at the SAME gamma; do not equate beta and actual gamma implicitly.",
+    "mixture_floor": "Entropy h(0.1+0.8*gamma*delta_ref), where delta_ref is 0.2 for single signal or 0.32 for XOR. Environment identity is unobserved.",
+    "comparisons": "Paired differences from fixed beta=0.5 and unshrunk state model, for each deployment rho and each common gamma; budget rule included.",
+    "path_diagnostics": "Empirical and population clean/nonclean monotonicity, lambda direction, endpoint counts, essential-feature retention; no post hoc grid selection.",
+    "scope": "Curve exploration plus one predeclared validation rule; no population risk is used to pick beta, lambda, or representation."
+  },
+  "pairing": "Fresh tradeoff_train and tradeoff_validation streams. Shared training prefixes and label-corruption masks. All path solutions and the budget selection are frozen before any deployment risk calculation. The same 100 validation records are reused sequentially for state and confidence selection.",
+  "bootstrap": {"resamples": 5000, "seed": 20261010, "interval": "Pointwise paired-seed percentile 95 percent intervals"},
+  "runtime": {
+    "scenario": "interaction", "data_seed": 2000, "order_seed": 20261010,
+    "sample_sizes": [100,1000], "validation_size": 100, "training_label_corruption": 0.0,
+    "methods": ["original_state","single_beta","beta_path","naive_beta_path"],
+    "warmup_rounds": 1, "measured_rounds": 7,
+    "scope": "Fresh independent state fits; separate base fit/selection, cache, solve and total times. One process, randomized order, no concurrent work. Compare one beta=0.5, shared six-beta cache, and six separately built caches. Exclude data generation, population evaluation, file IO and teardown."
+  },
+  "stop_rule": "Freeze this protocol before full execution. Run the statistical and timing matrices once after checks. Do not adapt beta grid, budget, reference noise, seeds or scoring weights after seeing results. Preserve all earlier sources and results."
+}
