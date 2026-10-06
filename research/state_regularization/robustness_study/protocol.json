@@ -1,0 +1,108 @@
+{
+  "study": "State regularization across training-label and deployment-signal corruption",
+  "version": "0.1",
+  "parent_research_commit": "3f22254",
+  "primary_method": "regularized",
+  "primary_comparators": [
+    "fine",
+    "validation_only"
+  ],
+  "scenarios": [
+    "single_signal",
+    "interaction"
+  ],
+  "sample_sizes": [
+    100,
+    1000
+  ],
+  "validation_size": 100,
+  "seeds": [
+    300,
+    301,
+    302,
+    303,
+    304,
+    305,
+    306,
+    307,
+    308,
+    309,
+    310,
+    311,
+    312,
+    313,
+    314,
+    315,
+    316,
+    317,
+    318,
+    319,
+    320,
+    321,
+    322,
+    323,
+    324,
+    325,
+    326,
+    327,
+    328,
+    329
+  ],
+  "methods": [
+    "coarse",
+    "fine",
+    "regularized",
+    "expanded_top2",
+    "validation_only"
+  ],
+  "alpha": 1.0,
+  "base_flip_probability": 0.1,
+  "top_k": 2,
+  "coefficient_grid": [
+    0.0,
+    0.1,
+    0.3,
+    1.0,
+    3.0,
+    10.0,
+    30.0,
+    100.0
+  ],
+  "training_label_corruption": [
+    0.0,
+    0.1,
+    0.2
+  ],
+  "deployment_signal_corruption": [
+    0.0,
+    0.1,
+    0.2
+  ],
+  "data": {
+    "training": "Generate the established five independent binary contexts and base 10 percent outcome noise. Independently flip the recorded training action with probability eta; keep context unchanged. Use a dedicated seeded stream and common uniform draws across eta, preserving prefixes across n.",
+    "validation": "Independent original-distribution examples, base 10 percent outcome noise only. A cleanly recorded validation subset of fixed size 100 is assumed; no extra corruption and no deployment corruption is exposed during selection.",
+    "deployment": "Freeze all five chosen models before evaluation. Independently flip each of the two potential signal input bits with probability rho; evaluate against the original latent action. Nuisance bits remain uniform. No refitting or adaptation at deployment.",
+    "pairing": "Same underlying data, validation set, and corruption uniforms across training sizes, eta and methods within each scenario and seed. All rho values evaluate exactly the same frozen model at a given eta,n,seed.",
+    "boundary": "Synthetic single decisions, known finite support; random symmetric corruption only. Not adversarial security, arbitrary concept drift, missing fields, or real-task generalization."
+  },
+  "evaluation": {
+    "risk": "Exact mean NLL over uniform observed contexts, with analytic conditional action probabilities after the binary signal channel. Independent brute-force latent/channel enumeration validates the formula.",
+    "effective_flip_single": "p_rho = 0.1 + 0.8*rho",
+    "effective_flip_interaction": "p_rho = 0.1 + 0.8*2*rho*(1-rho)",
+    "excess_risk": "Subtract binary entropy of p_rho, the Bayes risk given the corrupted observed features. Do not subtract the clean entropy for corrupted-input excess risk.",
+    "training_degradation": "Risk at eta minus risk at eta=0, at the same rho, n, scenario, method, and seed.",
+    "input_degradation": "Risk at rho minus risk at rho=0, at the same eta, n, scenario, method, and seed.",
+    "stability": "Across 30 seeds report risk standard deviation and 90th percentile, selected parameter count, essential-feature retention and exact minimal feature recovery. These are descriptive sample/selection stability, not formal uniform algorithmic stability."
+  },
+  "comparisons": [
+    "regularized_minus_fine",
+    "regularized_minus_validation_only"
+  ],
+  "bootstrap": {
+    "resamples": 5000,
+    "seed": 20261008,
+    "interval": "Pointwise paired-seed percentile 95 percent intervals; no multiple-comparison adjustment"
+  },
+  "runtime_and_convergence": "Reuse the separately measured frozen expansion study for runtime, sample-efficiency threshold, and asymptotic operation counts. This robustness runner is a shared-bank batch analysis, not operational timing. No new timing or sample-size tuning.",
+  "stop_rule": "Run this fixed matrix once after unit checks. Report absolute risk and degradation separately, retain reversals and failed retention, and do not tune the penalty, noise strengths, seeds or validation size after observing results. Top-two is an ablation, not the primary claimed improvement."
+}

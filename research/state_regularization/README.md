@@ -84,6 +84,19 @@ python experiments/plot_candidate_expansion.py --study-dir outputs/candidate_exp
 
 Both shortlist methods use training NLL computed directly from sufficient counts; direct validation skips that unnecessary score. The original pilot and follow-up implementations and results remain intact. The emerging mathematical question is why predictive risk can fall while recovery of the smallest sufficient feature set worsens.
 
+## Main algorithm: robustness and multidimensional advantages
+
+The [multidimensional report](multidimensional_results.md) brings the main regularized selector back into focus. At 100 training observations, it reduces excess log loss by 89.7% in the single-signal task and 84.2% in the interaction task relative to retaining all features. Across-seed risk standard deviations fall by 61.9% and 48.1%, respectively. In all eight nonzero training-label-corruption settings with uncorrupted deployment inputs, its risk increase is smaller than the all-feature model's.
+
+The [noise-channel analysis](robustness_theory.md) explains these benefits through pooling observations across irrelevant state distinctions. It also relates input-noise degradation to model confidence, motivating a focused study of probability shrinkage after state selection. All 36 noise settings, including changes in method ranking, appear in the report and [`robustness_study/`](robustness_study/).
+
+```sh
+python experiments/run_robustness.py --output-dir outputs/robustness
+python experiments/plot_robustness.py --input-dir outputs/robustness
+```
+
+The [robustness protocol](robustness_protocol.json) was committed before execution. Existing models, earlier protocols and result sets are preserved.
+
 ## Two-week scope
 
 | Stage | Work | Deliverable |
