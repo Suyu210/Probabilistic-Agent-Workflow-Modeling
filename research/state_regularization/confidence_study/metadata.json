@@ -1,0 +1,38 @@
+{
+  "fitted_condition_count": 360,
+  "evaluated_condition_count": 1080,
+  "metrics_row_count": 7560,
+  "mixture_metrics_row_count": 2520,
+  "python_version": "3.14.3",
+  "numpy_version": "2.5.3",
+  "source_hash_normalization": "UTF-8 source text with CRLF and CR normalized to LF",
+  "source_sha256": {
+    "src/pawm/models.py": "00813f47942f1d362abf8e8be56c3e0ef632f100035bd4d194ac6026eb08a063",
+    "src/pawm/schema.py": "d30f1cf4e5cfccd07536bf47599244d7bf0a20727df85d14b64bc4a2f8daa07b",
+    "src/pawm/state_regularization.py": "bc39356064edef1427c7416d4d47a407a0d82f285306b34c4930717236720660",
+    "src/pawm/candidate_expansion.py": "003ee7f6fcb7b70547a08b6cbcc0c89f553563f9ffc4b93eb50005fe97f6b19c",
+    "src/pawm/regularization_experiment.py": "6b573097641d40f719a2d81dcb41c0a46b9e38b754298604068d6d53b1d3dbe6",
+    "src/pawm/selection_validation.py": "9482561e9529450d82c601e3c0be2c87e0a4e350139b6cb11c5b1be5aa138674",
+    "src/pawm/expansion_experiment.py": "7e0e4378be4e4ad1f8c3cbbeefedc90e2d880b27c9397d0193fc4faace59fcd4",
+    "src/pawm/robustness_evaluation.py": "7f4a530b8da693e8534e77ffe90af86fad44c6858e3844eb318bad772a62a0f4",
+    "src/pawm/confidence_regularization.py": "074c8ea2e255a6c972bbaedadae3f90892918408307da67b912a5a6c0003b5ad",
+    "src/pawm/confidence_experiment.py": "86f25ce896d5a56b7d4416c061ac0bcd7ed8bd41f59154f31897be27c585cca5",
+    "experiments/run_confidence.py": "cbc90f86473b65c7ba7808f9b338d0938029cb077d0685c3d520d484434b78a7"
+  },
+  "data_streams": [
+    "confidence_train",
+    "confidence_validation"
+  ],
+  "selection_boundary": "All base representations and all confidence parameters frozen before deployment risks",
+  "validation_budget": "State and confidence selection reuse the same validation records sequentially",
+  "augmentation_boundary": "Weighted empirical masks, not additional independent validation observations",
+  "confidence_objective": "Method-specific mix; base and clean use beta=0, robust methods beta=0.5",
+  "complexity_boundary": "complexity counts base parameters; confidence_parameters separately records one fitted scalar",
+  "mixture_weights": {
+    "rho_0": 0.5,
+    "rho_0.2": 0.5
+  },
+  "mixture_excess_reference": "Entropy of mixed conditional error; channel identity is not observed",
+  "interval_scope": "Pointwise paired-seed percentile intervals, no multiple-comparison adjustment",
+  "runtime_boundary": "Shared fitted banks and validation scores; batch results are not timing evidence"
+}

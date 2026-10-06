@@ -1,0 +1,29 @@
+{
+  "case_count": 2,
+  "measured_run_count": 70,
+  "python_version": "3.14.3",
+  "os": "Windows",
+  "os_release": "11",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+  "clock": "time.perf_counter_ns",
+  "source_sha256": {
+    "src/pawm/confidence_benchmark.py": "3028dbc27f6bd68c6c0c43a6507a6fb6e678bf24d0f9506b085b5ebbd34a929e",
+    "src/pawm/confidence_regularization.py": "074c8ea2e255a6c972bbaedadae3f90892918408307da67b912a5a6c0003b5ad",
+    "src/pawm/candidate_expansion.py": "003ee7f6fcb7b70547a08b6cbcc0c89f553563f9ffc4b93eb50005fe97f6b19c",
+    "src/pawm/state_regularization.py": "bc39356064edef1427c7416d4d47a407a0d82f285306b34c4930717236720660",
+    "src/pawm/regularization_experiment.py": "6b573097641d40f719a2d81dcb41c0a46b9e38b754298604068d6d53b1d3dbe6",
+    "src/pawm/models.py": "00813f47942f1d362abf8e8be56c3e0ef632f100035bd4d194ac6026eb08a063",
+    "src/pawm/schema.py": "d30f1cf4e5cfccd07536bf47599244d7bf0a20727df85d14b64bc4a2f8daa07b",
+    "experiments/benchmark_confidence.py": "07e9851fce147fb05946c7ebb9325ff68b5791c6b89a39f1918e7e472d52ddf9"
+  },
+  "source_hash_rule": "UTF-8 text with normalized LF newlines",
+  "total_boundary": "Fresh base fitting/selection, confidence cache, scalar solve, wrapper construction and dispatch; excludes prediction, data generation, population risk, IO and teardown.",
+  "prediction_boundary": "Frozen query batch, predict_proba plus scalar checksum, reported per query.",
+  "data_streams": [
+    "confidence_train",
+    "confidence_validation",
+    "confidence_queries"
+  ],
+  "summary": "Median and inclusive quartiles over sequential warmed rounds with randomized method order."
+}

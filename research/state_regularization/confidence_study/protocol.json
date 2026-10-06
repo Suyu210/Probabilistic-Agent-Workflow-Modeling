@@ -1,0 +1,133 @@
+{
+  "study": "State selection followed by one-dimensional confidence regularization",
+  "version": "0.1",
+  "parent_research_commit": "6a8e1cf",
+  "scenarios": [
+    "single_signal",
+    "interaction"
+  ],
+  "sample_sizes": [
+    100,
+    1000
+  ],
+  "validation_size": 100,
+  "seeds": [
+    400,
+    401,
+    402,
+    403,
+    404,
+    405,
+    406,
+    407,
+    408,
+    409,
+    410,
+    411,
+    412,
+    413,
+    414,
+    415,
+    416,
+    417,
+    418,
+    419,
+    420,
+    421,
+    422,
+    423,
+    424,
+    425,
+    426,
+    427,
+    428,
+    429
+  ],
+  "training_label_corruption": [
+    0.0,
+    0.1,
+    0.2
+  ],
+  "deployment_signal_corruption": [
+    0.0,
+    0.1,
+    0.2
+  ],
+  "alpha": 1.0,
+  "base_flip_probability": 0.1,
+  "coefficient_grid": [
+    0.0,
+    0.1,
+    0.3,
+    1.0,
+    3.0,
+    10.0,
+    30.0,
+    100.0
+  ],
+  "methods": [
+    "fine",
+    "fine_robust",
+    "regularized",
+    "regularized_clean",
+    "regularized_robust",
+    "validation_only",
+    "validation_robust"
+  ],
+  "primary_method": "regularized_robust",
+  "primary_comparators": [
+    "regularized",
+    "regularized_clean",
+    "fine_robust",
+    "validation_robust"
+  ],
+  "confidence": {
+    "rule": "q_lambda=(1-lambda)*q+lambda/K, with a single shared lambda in [0,1] after the base representation is frozen",
+    "robust_mix_weight": 0.5,
+    "reference_input_flip": 0.2,
+    "objective": "Equal weight on empirical original validation NLL and the exact augmentation expectation obtained by independently flipping both potential signal fields with probability 0.2 while keeping recorded labels. No population conditional probabilities enter calibration.",
+    "clean_control": "Same scalar optimization with mix_weight=0, on original validation only",
+    "solver": "Convex one-dimensional NLL; use endpoint derivatives, otherwise bracket the zero derivative by bisection",
+    "lambda_tolerance": 1e-06,
+    "max_bisections": 30,
+    "flat_tie_rule": "Choose lambda=0 when the objective is flat",
+    "data_budget": "Reuse the same 100 independent validation records sequentially for base-state selection and confidence selection. No extra records and no refitting of counts. This is a sequential data-dependent selector, not an independent post-selection calibration sample.",
+    "augmentation": "Enumerate the four binary flip masks with their probabilities. Mix clean and augmented weights, combine duplicate clean masks, and cache correct-label probabilities before optimizing. Augmentation is a weighted empirical expectation, not four times as much independent data."
+  },
+  "pairing": "Established base-noisy generator; independent confidence_train and confidence_validation streams. Shared training prefixes and corruption uniforms across eta,n and methods. Freeze each fitted base and all lambdas before evaluating deployment rho.",
+  "evaluation": {
+    "risk": "Exact NLL using the existing verified latent-channel evaluator",
+    "excess_risk": "Subtract h(p_rho) under the observed deployment channel",
+    "mixture_risk": "Primary summary: 0.5*R_rho=0 + 0.5*R_rho=0.2 for the already-frozen predictor; weights fixed before evaluation",
+    "tradeoff": "Report clean risk difference, corrupted-input risk difference, and fixed mixture risk separately",
+    "additional": "Across-seed SD and p90, lambda values, solver steps, selected parameter count, essential-feature retention. Record lambda=1 cases because only lambda<1 preserves action ranking."
+  },
+  "bootstrap": {
+    "resamples": 5000,
+    "seed": 20261009,
+    "interval": "Pointwise paired-seed percentile 95 percent intervals"
+  },
+  "runtime": {
+    "scenario": "interaction",
+    "data_seed": 1900,
+    "order_seed": 20261009,
+    "sample_sizes": [
+      100,
+      1000
+    ],
+    "validation_size": 100,
+    "training_label_corruption": 0.0,
+    "methods": [
+      "regularized",
+      "regularized_clean",
+      "regularized_robust",
+      "fine_robust",
+      "validation_robust"
+    ],
+    "warmup_rounds": 1,
+    "measured_rounds": 7,
+    "prediction_queries": 2000,
+    "scope": "Fresh independent method fits; separate base fitting/selection, confidence cache construction, scalar optimization, total, and prediction timings. Random method order per round, one process, no concurrent jobs. Exclude data generation, population evaluation, file IO and teardown."
+  },
+  "stop_rule": "Run the frozen matrix and timing matrix once after tests. Do not tune beta, reference corruption, seeds or penalty after seeing results. Preserve original sources and all earlier results."
+}

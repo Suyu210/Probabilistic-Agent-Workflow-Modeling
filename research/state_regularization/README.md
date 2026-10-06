@@ -97,6 +97,20 @@ python experiments/plot_robustness.py --input-dir outputs/robustness
 
 The [robustness protocol](robustness_protocol.json) was committed before execution. Existing models, earlier protocols and result sets are preserved.
 
+## Two layers: state and confidence regularization
+
+The [confidence study](confidence_results.md) adds one scalar after state selection, balancing original validation loss with a fixed input-corruption expectation. Its objective is convex, with a derivative-bisection solver reaching coefficient-bracket width below one millionth in 20 steps. The [mathematical note](confidence_theory.md) connects the clean-risk cost and noisy-input benefit to the noise channel.
+
+Across 12 fixed-mixture settings, the combined method improves on state selection alone in ten, ties in one, and changes little adversely in one. It outperforms an all-feature model with the same confidence procedure in all twelve. Clean NLL generally increases while corrupted-input NLL improves; the report presents both sides. The original state model remains the clean-input comparator. All fitted shrinkage coefficients are below one, preserving the selected base model's action ranking.
+
+```sh
+python experiments/run_confidence.py --output-dir outputs/confidence
+python experiments/benchmark_confidence.py --output-dir outputs/confidence_runtime
+python experiments/plot_confidence.py --input-dir outputs/confidence
+```
+
+Run the independent timing matrix after other jobs finish. The [protocol](confidence_protocol.json) was committed before execution; [`confidence_study/`](confidence_study/) and [`confidence_runtime/`](confidence_runtime/) retain the complete paired results and timing records.
+
 ## Two-week scope
 
 | Stage | Work | Deliverable |
