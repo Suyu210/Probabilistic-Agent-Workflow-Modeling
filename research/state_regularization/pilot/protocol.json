@@ -1,0 +1,76 @@
+{
+  "protocol_version": "0.1",
+  "purpose": "Controlled next-action prediction; not execution or reuse reliability",
+  "independent_unit": "One constructed pre-action context per unique trace_id",
+  "scenarios": {
+    "single_signal": "action_bit = x1 XOR Bernoulli(0.1)",
+    "interaction": "action_bit = x1 XOR x2 XOR Bernoulli(0.1)"
+  },
+  "feature_mapping": {
+    "previous_tool_type": "x1",
+    "evidence_flag": "x2",
+    "error_flag": "z1",
+    "budget_bucket": "z2",
+    "current_phase": "z3"
+  },
+  "feature_distribution": "All five bits are independent Bernoulli(0.5), drawn before label",
+  "noise_counts": [
+    0,
+    3
+  ],
+  "noise_definition": "Number of extra nuisance bits z1,z2,z3 available to candidates; x2 is also irrelevant in single_signal",
+  "sample_sizes": [
+    100,
+    300,
+    1000
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "validation_size": 500,
+  "test_size": 2000,
+  "labels": [
+    "action_0",
+    "action_1"
+  ],
+  "alpha": 1.0,
+  "flip_probability": 0.1,
+  "candidate_bank": "Every subset of x1,x2 and available nuisance bits, including the empty subset",
+  "candidate_counts": {
+    "0": 4,
+    "3": 32
+  },
+  "complexity": "Full Cartesian state count * (number of labels - 1)",
+  "coefficient_grid": [
+    0.0,
+    0.1,
+    0.3,
+    1.0,
+    3.0,
+    10.0,
+    30.0,
+    100.0
+  ],
+  "objective": "mean training NLL + coefficient * complexity / n_train",
+  "selection": "Each coefficient selects a training-objective minimizer; validation NLL selects the coefficient. Ties prefer lower complexity.",
+  "methods": {
+    "coarse": "Fixed x1 only",
+    "fine": "All available features",
+    "regularized": "Penalized training selection, coefficient selected using validation",
+    "validation_only": "Direct validation-NLL selection from the same candidate bank"
+  },
+  "pairing": "Data independent of noise_count; shared training prefixes across sample sizes; independent split and replicate streams via SHA256 seed derivation",
+  "test_use": "Evaluated only after all method and penalty-path selections are frozen. Candidate and path test scores are descriptive diagnostics only.",
+  "scope": "Five paired seeds are a pilot, not a confirmatory statistical claim",
+  "condition_count": 60,
+  "python_version": "3.14.3",
+  "source_sha256": {
+    "src/pawm/state_regularization.py": "bc39356064edef1427c7416d4d47a407a0d82f285306b34c4930717236720660",
+    "src/pawm/regularization_experiment.py": "6b573097641d40f719a2d81dcb41c0a46b9e38b754298604068d6d53b1d3dbe6",
+    "experiments/run_state_regularization.py": "1db89df45095edd10e5b7a3871931b110b595ec90c78f0d7a39d442a3aae6590"
+  }
+}

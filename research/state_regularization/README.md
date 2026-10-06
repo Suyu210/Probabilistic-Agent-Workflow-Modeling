@@ -1,0 +1,69 @@
+# PAWM: choosing how much history to retain
+
+This study asks when a finer workflow state improves next-action prediction, and when it merely fits noise. It is a small mathematical algorithm study built on the frozen PAWM 1.0 snapshot. All additions live on the local `codex/state-regularization` branch; the original implementation and reference results remain unchanged.
+
+## Question and method
+
+For a pre-action history representation $S=\phi(H)$, estimate action probabilities with add-one smoothing. Select among a small, fixed family of state projections using
+
+```math
+\widehat L_{\mathrm{train}}(\phi)
++ c\frac{C(\phi)}{n},
+\qquad
+C(\phi)=|\mathcal S_\phi|\,(|\mathcal A|-1).
+```
+
+The action alphabet and feature domains are fixed before observing data. Complexity counts all possible states, including those absent from the training sample. Choose the coefficient $c$ by validation negative log-likelihood (NLL); use the test set only after selection. No refitting on validation data is performed in this pilot.
+
+[The mathematical note](theory.md) separates information lost by state abstraction from finite-sample estimation error. Its bound applies to each fixed representation, not automatically to a representation selected from data. The penalty is a motivated algorithmic choice, not a claimed new theorem.
+
+## Controlled experiments
+
+Each independent episode contains one decision. Draw five independent fair bits before drawing the action: two potential signal bits and three irrelevant bits. These bits are carried in the existing PAWM state fields solely to exercise the same prediction interface. They are controlled contexts, not sampled real workflows, and their labels do not describe measured tool outcomes.
+
+| Setting | Rule before 10% label noise | Purpose |
+|---|---|---|
+| Single signal | Action follows the first bit | Check whether irrelevant information is discarded |
+| Interaction | Action follows the XOR of the first two bits | Check whether a necessary joint condition is retained |
+
+For each setting, expose either the two initial features or all five features. Enumerate all subsets of the available features, including the empty state. This gives 4 or 32 candidates, so interactions do not depend on a greedy feature search.
+
+The protocol is fixed before the pilot:
+
+- Training sizes: 100, 300, and 1,000 independent decisions.
+- Five seeds: 0 through 4; 500 validation decisions and 2,000 test decisions per setting and seed.
+- Independent random streams for training, validation, and test; nested training prefixes across sample sizes and shared samples across noise-feature conditions.
+- Coefficients: 0, 0.1, 0.3, 1, 3, 10, 30, and 100, applied as $cC/n$.
+- Laplace smoothing is fixed at 1 for every method. State-complexity selection is an additional form of regularization.
+
+Compare four methods on identical samples:
+
+1. **Coarse:** keep only the first signal feature.
+2. **Fine:** keep every available feature.
+3. **Regularized:** minimize penalized training NLL, then select the coefficient on validation NLL.
+4. **Validation only:** select directly by validation NLL from the same candidate bank.
+
+The fourth method tests whether an advantage requires the penalty or can be explained by ordinary validation selection. Primary measurements are test NLL and selected parameter count; accuracy is secondary. Seed-level paired differences are exploratory evidence, not a claim of universal superiority. These data do not measure macro execution reliability or token savings.
+
+## Run and inspect
+
+From the repository root, using an environment with the dependencies in `pyproject.toml`:
+
+```sh
+python experiments/run_state_regularization.py --output-dir outputs/state_regularization
+python experiments/plot_state_regularization.py --input-dir outputs/state_regularization
+python -m pytest -q
+```
+
+The checked-in pilot is stored separately under [`pilot/`](pilot/). Its protocol, per-seed metrics, candidate scores, penalty paths, paired differences, and source hashes make the result inspectable. [Pilot findings](pilot_results.md) distinguish measured outcomes from remaining questions. Diagnostic test curves are not a second opportunity to tune the frozen protocol.
+
+## Two-week scope
+
+| Stage | Work | Deliverable |
+|---|---|---|
+| Days 1–3 | Define the objective, candidate family, and a finite-state error bound | Short mathematical note |
+| Days 4–7 | Implement projected count models and controlled examples | Runnable method and focused tests |
+| Days 8–11 | Run the fixed comparisons and examine failure cases | Three figures and paired results |
+| Days 12–14 | Explain what the penalty adds and where it fails | A short research report |
+
+External benchmark integration, neural models, execution-risk certification, and deployment are outside this first study. The next mathematical question is whether the observed selection behavior can be characterized more sharply without losing important interactions.
