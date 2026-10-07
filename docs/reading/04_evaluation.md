@@ -63,7 +63,7 @@ It is a sensitivity-model value, not measured tokens saved by an agent. A positi
 | Retrospective stable windows | Actual future states and actions | One by construction for accepted windows |
 | Dictionary compression | Full logged action sequence | Exact pattern matching; no prospective precision estimate |
 
-DAG reuse precision is correct whole-macro matches / proposals. Correct step recall is steps covered by correct matches / **all test steps**, not recall against independently annotated reusable opportunities. Net saved steps is $(N-U)-\#\text{wrong proposals}$, a one-unit failure penalty. Proposed-step rate can exceed one because wrong proposals can overlap and run past the recorded suffix.
+DAG reuse precision is correct whole-macro matches / proposals. Correct step recall is steps covered by correct matches / **all test steps**, not recall against independently annotated reusable opportunities. Net saved steps is $`(N-U)-\#\text{wrong proposals}`$, a one-unit failure penalty. Proposed-step rate can exceed one because wrong proposals can overlap and run past the recorded suffix.
 
 Dictionary compression reports $1-U/N$, coverage, macro count, and mean matched length. Stable-window compression uses the same unit accounting but different candidate selection. In `fusion_vs_cascade_value.csv`, `delta_compression_gain` is the **dictionary** difference; `delta_utility` is the difference between best retrospective-window net-step proxies. They are not interchangeable.
 

@@ -5,7 +5,8 @@
     "raw_math_angles": "Replace raw mathematical angle comparisons with lt and gt commands.",
     "inline_double_bar": "Use Vert for inline double-bar separators.",
     "display_fence_conversions": "Convert standalone double-dollar display delimiters to math fences.",
-    "adjusted_local_links": "Resolve each local link from the reading directory, preferring a compatible edition when one exists."
+    "adjusted_local_links": "Resolve each local link from the reading directory, preferring a compatible edition when one exists.",
+    "protected_inline_delimiters": "Use dollar-backtick delimiters to preserve escaped math punctuation through Markdown parsing."
   },
   "files": [
     {
@@ -38,13 +39,14 @@
       "source": "docs/04_evaluation.md",
       "reading_edition": "docs/reading/04_evaluation.md",
       "source_sha256_utf8_lf": "1725364068714438061971052ddfebbb3207d1edd27aa8e25f9f630a132d866c",
-      "reading_sha256_utf8_lf": "4b335b047026e52ea02e10850fccf012a4331ae6d4bf0f72ec71f2bb9991312a",
+      "reading_sha256_utf8_lf": "2729c45e4e3cf62925d423153ee06f94b90c1c20b4c5ee1e8a237eb82aceebab",
       "transformations": {
         "operatorname_to_mathrm": 8,
         "raw_math_angles": 0,
         "inline_double_bar": 0,
         "display_fence_conversions": 5,
-        "adjusted_local_links": 1
+        "adjusted_local_links": 1,
+        "protected_inline_delimiters": 1
       }
     },
     {
