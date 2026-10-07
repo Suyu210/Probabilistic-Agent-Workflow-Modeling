@@ -1,57 +1,57 @@
-# PAWM：状态与置信度的两层正则化
+# PAWM: regularizing state and confidence
 
-**新的组合方案取得了明确进展：在保留紧凑状态表示的同时，通过一个收缩系数明显改善关键输入出错时的概率预测。** 两个部分发挥互补作用：状态正则化决定保留什么信息，置信度正则化决定对这些信息相信到什么程度。
+**The combined method makes a clear advance: a single shrinkage coefficient improves probability prediction when important inputs are corrupted, while preserving a compact state representation.** The two components have complementary roles. State regularization determines which information to retain; confidence regularization determines how strongly to trust it.
 
-在事先固定的正常／扰动各半的混合环境下，相对原状态正则化，12 个设置中有 10 个平均风险下降、1 个相同、1 个仅增加 0.000018；其中 8 个改善的配对区间排除零。给全特征模型加入完全相同的收缩后，组合方案仍在 **12/12 个设置中更好**，12 个差值区间均支持这一方向。
+Under the prespecified equal mixture of normal and corrupted environments, mean risk decreases in 10 of 12 settings relative to the original state selector, is unchanged in 1, and increases by only 0.000018 in 1. Paired intervals exclude zero for 8 improvements. Against a full-feature model given exactly the same shrinkage procedure, the combined method is better in **12/12 settings**, with all 12 intervals supporting that direction.
 
-## 1. 算法只增加一个变量
+## 1. One additional variable
 
-先按原算法选择状态表示并拟合概率 $q$，再使用
+The original algorithm first selects a state representation and fits probabilities $q$. The confidence layer then uses
 
 ```math
 q_\lambda(a\mid s)=(1-\lambda)q(a\mid s)+\lambda/K,
 \qquad 0\leq\lambda\leq1.
 ```
 
-每个模型只增加一个共享系数 $\lambda$。状态表示和原始计数保持固定。
+Each model gains one shared coefficient $\lambda$. Its state representation and original counts remain fixed.
 
-这个系数由验证集上的混合目标选择：一半权重给正常输入，一半给预设的输入扰动。扰动对两个潜在信号位分别以 20% 概率翻转，保留记录中的动作标签，枚举四种翻转组合即可精确求出经验期望。状态选模和置信度选模顺序复用相同的 100 条验证记录；没有增加验证数据量。对照包括原方法、仅按正常验证数据收缩、全特征加收缩，以及全候选直接验证选模后加收缩。
+Validation selects the coefficient using an equally weighted mixture of normal inputs and prespecified corrupted inputs. The corruption independently flips each of the two potential signal bits with probability 20%, retaining the recorded action label. Enumerating the four flip combinations gives the exact empirical expectation. State selection and confidence selection sequentially reuse the same 100 validation records; no extra validation data are added. Controls include the original method, shrinkage fitted only to normal validation data, full features with shrinkage, and full-bank direct validation followed by shrinkage.
 
-协议在执行前提交于 `12f29cf`。两个任务机制、训练量 100／1,000、额外训练标签错误率 0／10%／20%、部署输入错误率 0／10%／20%，每个设置使用 30 个新种子（400–429）。共 360 次拟合条件、7,560 条部署评价、2,520 条混合评价。所有表示和系数选定后才计算总体风险；以下区间均为逐设置的配对 bootstrap 95% 区间。
+The protocol was committed as `12f29cf` before execution. The design contains two mechanisms, training sizes 100 and 1,000, additional training-label error rates 0%, 10%, and 20%, and deployment-input error rates 0%, 10%, and 20%. Each setting uses 30 fresh seeds (400–429): 360 fitted conditions, 7,560 deployment evaluations, and 2,520 mixture evaluations. Every representation and coefficient is frozen before population-risk evaluation. Intervals below are pointwise paired-bootstrap 95% intervals.
 
-## 2. 鲁棒性提升与正常精度代价
+## 2. Robustness gains and the cost under normal inputs
 
-先看没有额外训练标签错误的四个设置。风险为自然对数 NLL，越低越好。
+First consider the four settings without additional training-label errors. Risk is NLL with natural logarithms; lower is better.
 
-| 场景 | 训练量 | 原方法混合风险 | 组合方法混合风险 | 混合超额风险降幅 | 正常输入风险增加 | 20% 输入扰动风险减少 |
+| Scenario | Training size | Original mixture risk | Combined mixture risk | Mixture excess-risk reduction | Normal-input risk increase | Risk reduction at 20% input corruption |
 |---|---:|---:|---:|---:|---:|---:|
-| 单信号 | 100 | 0.511245 | **0.476307** | **87.67%** | 0.016468 | **0.086343** |
-| 单信号 | 1,000 | 0.502854 | **0.474402** | **90.44%** | 0.022662 | **0.079565** |
+| Single signal | 100 | 0.511245 | **0.476307** | **87.67%** | 0.016468 | **0.086343** |
+| Single signal | 1,000 | 0.502854 | **0.474402** | **90.44%** | 0.022662 | **0.079565** |
 | XOR | 100 | 0.593979 | **0.542128** | **90.76%** | 0.043283 | **0.146985** |
 | XOR | 1,000 | 0.605474 | **0.538828** | **97.12%** | 0.049670 | **0.182964** |
 
-混合超额风险扣除的是同一个预测器面对未知环境时的最优值：单信号为 $h(0.18)$，XOR 为 $h(0.228)$。例如 XOR、训练量 1,000 时，超额风险从 0.068626 降到 0.001979；20% 输入扰动下的风险从 0.881495 降到 0.698531，降低 **20.76%**。
+Mixture excess risk subtracts the optimum available to one predictor when environment identity is unobserved: $h(0.18)$ for single signal and $h(0.228)$ for XOR. For XOR with 1,000 training samples, excess risk falls from 0.068626 to 0.001979. At 20% input corruption, risk falls from 0.881495 to 0.698531, a **20.76%** reduction.
 
-这四个设置中，扰动环境的绝对收益为正常环境代价的约 **3.4–5.2 倍**，因此等权混合目标明显改善。新方法的收益主要来自控制过度自信；正常输入下，相对原方法的 NLL 在全部 12 个设置中有 11 个升高、1 个相同。
+Across these four settings, the absolute gain in the corrupted environment is approximately **3.4–5.2 times** the cost in the normal environment, substantially improving the equal-weight mixture. The gain comes primarily from controlling overconfidence. Under normal inputs, NLL increases relative to the original method in 11 of the 12 settings and is unchanged in 1.
 
-![正常精度与输入鲁棒性的配对变化](confidence_study/figures/confidence_tradeoff.png)
+![Paired changes in normal-input risk and input robustness](confidence_study/figures/confidence_tradeoff.png)
 
-整个矩阵的比较如下，均值比较以 12 个混合设置计数：
+Across all 12 mixture settings:
 
-| 组合方法相对的对照 | 更好／相同／更差 | 优势区间排除零 | 劣势区间排除零 |
+| Combined method compared with | Better / equal / worse | Favorable intervals excluding zero | Adverse intervals excluding zero |
 |---|---:|---:|---:|
-| 原状态正则化 | **10／1／1** | 8 | 0 |
-| 状态正则化＋仅正常数据校准 | **10／1／1** | 8 | 0 |
-| 全特征＋相同鲁棒校准 | **12／0／0** | 12 | 0 |
-| 直接验证选模＋相同鲁棒校准 | **10／0／2** | 5 | 1 |
+| Original state regularization | **10/1/1** | 8 | 0 |
+| State regularization + normal-data calibration | **10/1/1** | 8 | 0 |
+| Full features + identical robust calibration | **12/0/0** | 12 | 0 |
+| Direct validation selection + identical robust calibration | **10/0/2** | 5 | 1 |
 
-两层结构的价值因此更清楚：单独收缩全特征模型没有消除不必要的状态细分；单独筛选状态没有充分控制输入扰动后的置信度。两者结合，在数据利用和概率校准之间形成了更好的配合。
+The comparisons clarify why both layers matter. Shrinking a full-feature model does not remove unnecessary state distinctions; selecting states alone does not sufficiently control confidence after input corruption. The combination addresses both data use and probability calibration.
 
-相对直接验证后校准，较明显的反向设置是 XOR、训练量 100、额外标签错误 20%，混合风险差为 +0.006457，区间约 [0.000030, 0.014659]。其中种子 402 的状态筛选选中了空投影，遗漏必要交互；概率收缩无法补回缺失的信息。本轮组合算法在 360 次拟合中有 359 次保留全部必要特征。
+The clearest adverse setting against direct validation followed by calibration is XOR with 100 training samples and 20% additional label error. The mixture-risk difference is +0.006457, with an interval of approximately [0.000030, 0.014659]. At seed 402, the state selector chooses the empty projection and loses the necessary interaction. Probability shrinkage cannot restore that information. The combined method retains every necessary feature in 359 of its 360 fits.
 
-## 3. 数学机制：二阶正常代价，一阶扰动收益
+## 3. Mathematical mechanism: second-order clean cost, first-order corrupted-input benefit
 
-对缓存中的正确动作概率 $p_j$ 和权重 $w_j$，记 $u=1/K$。标量目标满足
+Let $p_j$ be the cached probability assigned to the correct action, $w_j$ its weight, and $u=1/K$. The scalar objective satisfies
 
 ```math
 L(\lambda)=-\sum_jw_j\log\bigl(p_j+\lambda(u-p_j)\bigr),
@@ -59,64 +59,64 @@ L(\lambda)=-\sum_jw_j\log\bigl(p_j+\lambda(u-p_j)\bigr),
 L''(\lambda)=\sum_jw_j\frac{(u-p_j)^2}{\bigl(p_j+\lambda(u-p_j)\bigr)^2}\geq0.
 ```
 
-因此这是一个凸优化问题。先检查端点导数，再对唯一内点的导数零点二分，无需反复拟合原模型。
+The problem is convex. Endpoint derivatives are checked first; when the optimum is interior, bisection finds its unique derivative root without refitting the base model.
 
-理想二元模型给出了更直观的解释。若正常条件下正确动作概率为 0.9，小幅收缩的正常风险代价是
+An ideal binary model makes the tradeoff explicit. If the correct action has probability 0.9 under normal inputs, a small amount of shrinkage incurs clean risk
 
 ```math
 R_0(q_\lambda)-R_0(q)=\frac89\lambda^2+O(\lambda^3).
 ```
 
-如果输入噪声以概率 $\delta$ 翻转决策规律，则扰动风险在零点的斜率为
+If input noise flips the decision rule with probability $\delta$, the corrupted-input risk has slope
 
 ```math
 \left.\frac{\mathrm d}{\mathrm d\lambda}R_\rho(q_\lambda)\right|_{\lambda=0}
 =-\frac{32}{9}\delta.
 ```
 
-**正常损失以二阶起步，扰动收益以一阶出现。** 这解释了为什么适度收缩可以用较小的正常精度代价，换取较大的抗扰动收益。
+**The clean cost begins at second order; the corrupted-input benefit begins at first order.** Moderate shrinkage can therefore exchange a relatively small clean-risk cost for a larger robustness gain.
 
-在混合权重 $\beta$ 下，理想最优系数为 $\lambda^*=2\beta\delta$。本轮固定 $\beta=0.5$、参考输入错误率 20%，对应单信号 $\lambda^*=0.2$、XOR $\lambda^*=0.32$。训练量从 100 增到 1,000 时，实测平均系数分别从 0.1752 到 0.1872、从 0.2633 到 0.2978，与这一数学机制吻合。
+For mixture weight $\beta$, the ideal optimum is $\lambda^*=2\beta\delta$. Here $\beta=0.5$ and the reference input-error rate is 20%, giving $\lambda^*=0.2$ for single signal and $\lambda^*=0.32$ for XOR. When training size increases from 100 to 1,000, mean observed coefficients rise from 0.1752 to 0.1872 and from 0.2633 to 0.2978, respectively, consistent with this mechanism.
 
-训练记录已经含有较多噪声时，原概率估计较平缓，额外收缩需求会降低。主算法 360 次拟合中，有 217 次选择内点系数，143 次选择零，不会机械地给所有模型施加相同强度。全部系数均小于 1，因此相对同一基础模型，动作概率的排序保持不变。本轮改善的是概率质量和 NLL，下一动作的最优排序不变。
+When training records already contain substantial noise, estimated probabilities are less extreme and need less additional shrinkage. Across the main method's 360 fits, 217 select an interior coefficient and 143 select zero. The method does not impose the same shrinkage on every model. All coefficients are less than 1, preserving the action-probability ranking of the same base model. The improvements concern probability quality and NLL; the ordering of next-action predictions is unchanged.
 
-## 4. 多维结果与计算代价
+## 4. Generalization, stability, and computation
 
-**泛化与鲁棒性。** 相对原状态正则化，在 24 个非零部署扰动设置中，组合算法有 21 个平均风险更低、2 个相同、1 个略高。参考 20% 输入扰动下为 11 个降低、1 个相同。相对全特征加相同收缩，正常输入下 12 个设置全部更好；扰动设置中为 19 个更好、5 个更差。
+**Generalization and robustness.** Relative to the original state selector, the combined method has lower mean risk in 21 of 24 nonzero-deployment-corruption settings, ties in 2, and is slightly worse in 1. At the reference 20% corruption level, there are 11 improvements and 1 tie. Against full features with identical shrinkage, all 12 normal-input settings improve; corrupted-input settings contain 19 improvements and 5 adverse differences.
 
-**小样本利用。** 没有额外训练标签错误时，100 个训练样本已使两个任务的混合超额风险降到 0.004914 和 0.005280。这是在新混合目标下的表现，目标同时包含正常和扰动输入。
+**Small-sample performance.** With no extra training-label errors, 100 training samples bring mixture excess risk to 0.004914 and 0.005280 for the two tasks. These values concern the new mixture objective, which includes both normal and corrupted inputs.
 
-**稳定性。** 无额外训练标签错误的四个设置中，混合风险的跨种子标准差降低约 **69.8%–91.9%**。例如 XOR、训练量 1,000 时，标准差从 0.016557 降到 0.001345。
+**Stability.** In the four settings without extra training-label errors, across-seed standard deviation of mixture risk falls by approximately **69.8%–91.9%**. For XOR with 1,000 training samples, it falls from 0.016557 to 0.001345.
 
-![混合环境下的四种方案](confidence_study/figures/confidence_mixture.png)
+![Four approaches in the mixture environment](confidence_study/figures/confidence_mixture.png)
 
-**收敛。** 二分每次将求解区间减半，20 次后区间宽度为 $2^{-20}\lt10^{-6}$，系数误差至多半个区间宽度。本轮所有内点解均用了 20 次二分；端点解由导数直接确定。由此，新增加的优化步骤有明确的全局解结构和收敛精度。
+**Convergence.** Bisection halves the search interval at each step. After 20 steps its width is $2^{-20}\lt10^{-6}$, with coefficient error at most half that width. Every interior solution in this study takes 20 bisections; endpoint solutions follow directly from derivative signs. The added optimization stage therefore has a clear global solution structure and precision guarantee.
 
-**运行时间。** 在本机单独测量七次，取总耗时中位数。以下验证量均为 100，特征数为 5：
+**Runtime.** The following are median total times from seven separate local measurements, with validation size 100 and 5 features.
 
-| 方法 | 训练量 100 | 训练量 1,000 |
+| Method | Training size 100 | Training size 1,000 |
 |---|---:|---:|
-| 原状态正则化 | 5.36 ms | 46.89 ms |
-| 状态正则化＋正常数据校准 | 6.57 ms | 48.72 ms |
-| **状态正则化＋鲁棒校准** | **10.67 ms** | **51.33 ms** |
-| 直接验证选模＋鲁棒校准 | 19.49 ms | 59.85 ms |
-| 全特征单模型＋鲁棒校准 | 3.80 ms | 5.79 ms |
+| Original state regularization | 5.36 ms | 46.89 ms |
+| State regularization + normal-data calibration | 6.57 ms | 48.72 ms |
+| **State regularization + robust calibration** | **10.67 ms** | **51.33 ms** |
+| Direct validation selection + robust calibration | 19.49 ms | 59.85 ms |
+| Single full-feature model + robust calibration | 3.80 ms | 5.79 ms |
 
-训练量 1,000 时，新校准阶段的缓存构建与标量求解，合计中位耗时为 **4.49 ms**；仅标量优化的中位耗时约 1.51 ms。组合总耗时相对原方法增加 **9.46%**，相对直接验证选模后校准减少 **14.24%**。小训练集时，固定校准开销占比更大。组合模型单次预测约 2.66 微秒，原模型约 2.08 微秒。
+At training size 1,000, the added cache construction and scalar optimization together have a median time of **4.49 ms**; scalar optimization alone has a median of approximately 1.51 ms. Total time increases by **9.46%** relative to the original method and is **14.24%** lower than direct validation followed by calibration. The fixed calibration overhead occupies a larger share at smaller training sizes. A combined-model prediction takes approximately 2.66 microseconds, compared with 2.08 for the original model.
 
-**复杂度与存储。** 设验证量为 $m$，系数容差为 $\varepsilon$，最终表示使用 $s$ 个特征，动作数为 $K$。四个扰动掩码的缓存构建为 $O(m(s+K))$，标量求解为 $O(m\log(1/\varepsilon))$；缓存占用 $O(m)$ 空间，部署只多保存一个系数。单次预测仍为 $O(s+K)$。原候选库训练的 $O(n(d+1)2^d)$ 成本保持不变。
+**Complexity and storage.** Let $m$ be validation size, $\varepsilon$ coefficient tolerance, $s$ the final feature count, and $K$ the action count. Building the four-mask cache costs $O(m(s+K))$; scalar optimization costs $O(m\log(1/\varepsilon))$. The cache uses $O(m)$ space, and deployment stores only one additional coefficient. Prediction remains $O(s+K)$. The original candidate-training cost, $O(n(d+1)2^d)$, is unchanged.
 
-## 5. 当前研究结论
+## 5. Research conclusion
 
-这轮形成了一个简洁的算法研究结果：**用状态正则化约束表示自由度，用置信度正则化约束概率的极端程度。** 一项针对信息保留，一项针对噪声下的信任强度；通过同一个验证预算完成选择，新增计算成本较小。
+The study yields a compact two-layer method: **state regularization constrains representation freedom; confidence regularization constrains probability extremity.** One addresses information retention, the other how strongly to trust information under noise. Both choices use the same validation budget, with a small added computational stage.
 
-当前保留两层方案作为应对输入不确定性的主研究方案，并保留原状态正则化作为正常输入优先的对照。接下来的数学问题可以集中到混合权重 $\beta$：怎样随应用对正常精度和抗扰动的偏好，选择合适的折中？同时保留本轮的单个状态遗漏案例，作为分析状态筛选误差的具体例子。
+The two-layer method was retained as the main approach for input uncertainty, with the original state selector retained as the control when normal-input performance takes priority. The next mathematical question concerned the mixture weight $\beta$: how should a working point reflect the application's preference between clean accuracy and input robustness? The single case of a missed state feature was retained as a concrete example for analyzing state-selection error.
 
-交付材料：
+Research records:
 
-- [冻结协议](confidence_protocol.json)与[完整数学推导](confidence_theory.md)。
-- [逐条件概率风险](confidence_study/metrics.csv)、[混合目标汇总](confidence_study/mixture_summary.csv)、[混合目标配对比较](confidence_study/mixture_comparison.csv)、[逐扰动强度配对比较](confidence_study/comparison.csv)。
-- [原始计时](confidence_runtime/runtime_raw.csv)、[计时汇总](confidence_runtime/runtime_summary.csv)，以及各目录中的协议和源码指纹。
-- 194 项测试通过；7,560 条风险记录、2,520 条混合记录和 70 次计时已核对。图表提供 PNG 和 PDF。
+- [Frozen protocol](confidence_protocol.json) and [full mathematical derivation](confidence_theory.md).
+- [Condition-level probability risks](confidence_study/metrics.csv), [mixture summaries](confidence_study/mixture_summary.csv), [paired mixture comparisons](confidence_study/mixture_comparison.csv), and [paired comparisons by corruption level](confidence_study/comparison.csv).
+- [Raw timings](confidence_runtime/runtime_raw.csv), [timing summaries](confidence_runtime/runtime_summary.csv), and the protocol copies and source fingerprints in each directory.
+- All 194 tests passed. The 7,560 risk records, 2,520 mixture records, and 70 timing runs were checked. Figures are available in PNG and PDF.
 
-所有改动仅保存在本地研究分支，原始基线和各轮既有结果不变。
+At this stage, all changes were saved locally on the research branch. The original baseline and earlier experimental results were unchanged.

@@ -17,6 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 BASELINE_COMMIT = "38560bdbfdc5c635421f4c607dc09e77ecc1d4be"
 RESEARCH_SNAPSHOT = "a439c80bd393fbc0e15aa7804f48df4ed1724b93"
 NAVIGATION_EXCEPTION = "research/state_regularization/README.md"
+TRANSLATED_REPORTS = tuple(f"research/state_regularization/{name}_results.md" for name in (
+    "pilot", "validation", "expansion", "multidimensional", "confidence", "tradeoff"))
 VERIFICATION = ROOT / "research/state_regularization/synthesis/verification"
 STUDIES = {
     "pilot": None,
@@ -89,6 +91,51 @@ def make_manifest(root):
         baseline_files=tree_entries(root, BASELINE_COMMIT),
         research_snapshot_files=[entry for entry in tree_entries(root, RESEARCH_SNAPSHOT)
                                  if entry["path"] != NAVIGATION_EXCEPTION])
+
+
+def verify_research_snapshot(root, manifest, translations, head_entries, allow_pending=False):
+    """Preserve original provenance and accept only six sealed English versions."""
+    records = translations["files"]
+    paths = [record["path"] for record in records]
+    baseline_paths = {entry["path"] for entry in manifest["baseline_files"]}
+    if baseline_paths.intersection(paths):
+        raise ValueError("A release baseline file cannot be a translation exception")
+    if len(paths) != len(TRANSLATED_REPORTS) or set(paths) != set(TRANSLATED_REPORTS):
+        raise ValueError("Translation scope must contain exactly the six authorized reports")
+    if (translations["schema_version"] != 1
+            or translations["research_snapshot"] != RESEARCH_SNAPSHOT
+            or translations["language"] != "English"):
+        raise ValueError("Translation manifest has an unsupported version, source, or language")
+    original = {entry["path"]: entry for entry in manifest["research_snapshot_files"]}
+    head = {entry["path"]: entry for entry in head_entries}
+    for record in records:
+        source = original[record["path"]]
+        if record["original_blob"] != source["blob"] or record["mode"] != source["mode"]:
+            raise ValueError(f"Translation original provenance differs: {record['path']}")
+        target = record["english_blob"]
+        if (len(target) != 40 or any(char not in "0123456789abcdef" for char in target)
+                or target == record["original_blob"]):
+            raise ValueError(f"Invalid or untranslated English blob: {record['path']}")
+    unchanged = [entry for entry in original.values() if entry["path"] not in paths]
+    unchanged_count = verify_entries(root, unchanged, head_entries)
+    actual = working_hashes(root, paths)
+    results = []
+    for record in records:
+        path = record["path"]
+        if actual[path] != record["english_blob"]:
+            raise ValueError(f"Sealed English working content changed: {path}")
+        target_entry = dict(path=path, mode=record["mode"], blob=record["english_blob"])
+        if head.get(path) == target_entry:
+            state = "committed"
+        elif head.get(path) == original[path] and allow_pending:
+            state = "pending"
+        elif head.get(path) == original[path]:
+            raise ValueError(f"Translation is not committed; use the explicit review option: {path}")
+        else:
+            raise ValueError(f"Translation committed file is neither original nor sealed English: {path}")
+        results.append(dict(path=path, original_blob=record["original_blob"],
+                            english_blob=record["english_blob"], commit_state=state))
+    return unchanged_count, results
 
 
 def source_digest_match(path, expected, normalized):
@@ -192,6 +239,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, default=VERIFICATION / "baseline_manifest.json")
     parser.add_argument("--receipt", type=Path, default=VERIFICATION / "check_receipt.json")
+    parser.add_argument("--translations", type=Path, default=VERIFICATION / "translation_manifest.json")
+    parser.add_argument("--allow-pending-translations", action="store_true",
+                        help="Review sealed working translations before their local commit")
     parser.add_argument("--initialize-manifest", action="store_true")
     parser.add_argument("--baseline-output", type=Path)
     parser.add_argument("--test-xml", type=Path)
@@ -204,11 +254,13 @@ def main():
         raise ValueError("Manifest missing; initialize it once from the pinned snapshots")
     head = tree_entries(ROOT, "HEAD")
     baseline_count = verify_entries(ROOT, expected_manifest["baseline_files"], head)
-    snapshot_count = verify_entries(ROOT, expected_manifest["research_snapshot_files"], head)
+    snapshot_count, translations = verify_research_snapshot(
+        ROOT, expected_manifest, read_json(args.translations), head, args.allow_pending_translations)
     studies = audit_studies(ROOT, expected_manifest)
     receipt = dict(schema_version=1, status="passed", baseline_commit=BASELINE_COMMIT,
         research_snapshot=RESEARCH_SNAPSHOT, inspected_head=git(ROOT, "rev-parse", "HEAD").decode().strip(),
         baseline_files_unchanged=baseline_count, research_snapshot_files_unchanged=snapshot_count,
+        research_snapshot_files_translated=len(translations), translations=translations,
         navigation_exception=NAVIGATION_EXCEPTION, stages=studies,
         reproduction=reproduction_receipt(ROOT, args.baseline_output) if args.baseline_output else None,
         tests=test_receipt(args.test_xml) if args.test_xml else None)
@@ -217,7 +269,8 @@ def main():
         args.manifest.write_text(json.dumps(expected_manifest, indent=2) + "\n", encoding="utf-8")
     args.receipt.parent.mkdir(parents=True, exist_ok=True)
     args.receipt.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
-    print(f"PASS: {baseline_count} baseline files, {snapshot_count} protected research-snapshot files, {len(studies)} archived studies/runtimes")
+    print(f"PASS: {baseline_count} baseline files, {snapshot_count} unchanged research-snapshot files, "
+          f"{len(translations)} sealed English translations, {len(studies)} archived studies/runtimes")
     if receipt["reproduction"]:
         print("PASS: baseline reproduction and artifact contract")
     if receipt["tests"]:

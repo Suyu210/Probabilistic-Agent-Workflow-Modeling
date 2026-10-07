@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "research_snapshot": "a439c80bd393fbc0e15aa7804f48df4ed1724b93",
+  "language": "English",
+  "scope": "Exact English presentation translations of six research reports; no release-baseline exemption",
+  "files": [
+    {
+      "path": "research/state_regularization/pilot_results.md",
+      "mode": "100644",
+      "original_blob": "b84524c366a54656236f574cb5fbbd553cf3803e",
+      "english_blob": "4b4acfefb81ad0c480017d77ee534a9a993efc37"
+    },
+    {
+      "path": "research/state_regularization/validation_results.md",
+      "mode": "100644",
+      "original_blob": "886962916808bdc241a337469cf2a72160186903",
+      "english_blob": "702758ef18a710ebcbcd2054908eb8ba00ed1ff6"
+    },
+    {
+      "path": "research/state_regularization/expansion_results.md",
+      "mode": "100644",
+      "original_blob": "61b2e288b4f58ff7ecd4ab91a4a783e1a135f794",
+      "english_blob": "04edb24dd04c4b5bcb32f520d35d64db716823bb"
+    },
+    {
+      "path": "research/state_regularization/multidimensional_results.md",
+      "mode": "100644",
+      "original_blob": "b80fd02f1b56ce694e14b1ba7627068e980f1ec5",
+      "english_blob": "5517c73352591617ef4699280d06334385379a67"
+    },
+    {
+      "path": "research/state_regularization/confidence_results.md",
+      "mode": "100644",
+      "original_blob": "d1e49bd69313a14f82ac087d5b90b13770996337",
+      "english_blob": "b796710922af7bf8736339bce5b6aad018a6b3af"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_results.md",
+      "mode": "100644",
+      "original_blob": "22389a981b1ab71f3be6e3f23c6d46022bb4376c",
+      "english_blob": "df59c0f69b27a7ed9dbaba7ed3b8d36027fadb48"
+    }
+  ]
+}

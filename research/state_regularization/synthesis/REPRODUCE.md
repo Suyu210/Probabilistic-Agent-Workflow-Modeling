@@ -67,11 +67,11 @@ Runtime protocols use warmup rounds and randomized method order. The saved timin
 
 ## 5. Rebuild the review PDF
 
-The PDF is generated from [STORY.zh-CN.md](STORY.zh-CN.md). Formula rendering uses Matplotlib; document layout uses ReportLab. Install ReportLab in the document-building environment if needed, then run:
+The English PDF is generated from [STORY.md](STORY.md). Formula rendering uses Matplotlib; document layout uses ReportLab. Install ReportLab in the document-building environment if needed, then run:
 
 ```sh
 python experiments/build_research_story.py --stage formulas
 python experiments/build_research_story.py --stage pdf
 ```
 
-A CJK TrueType font is required for the Chinese text; pass `--font` to choose one when it is not found automatically. Formula caches and page previews are written under `outputs`, outside the research evidence. The delivered PDF includes embedded text fonts and rasterized mathematical expressions; the editable expressions and proofs remain in Markdown.
+A TrueType font is required; the builder looks for Arial on Windows or DejaVu Sans on Linux. Pass `--font` to select another installed font. Formula caches and page previews are written under `outputs`, outside the research evidence. The delivered PDF includes embedded text fonts and rasterized mathematical expressions; the editable expressions and proofs remain in Markdown.

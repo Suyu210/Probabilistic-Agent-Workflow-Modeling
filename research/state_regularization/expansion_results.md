@@ -1,163 +1,163 @@
-# PAWM：扩大候选以后，真正改善了什么？
+# PAWM: what changed when the candidate set grew?
 
-本轮结论是：**保留原惩罚筛选法作为当前研究主线；同复杂度保留两个候选的 Top-2 方法暂不替代它。** 状态筛选相对保留全部特征，表现出较好的样本效率，并能减少验证计算。但扩大候选未带来稳定的预测、泛化或样本效率提升，训练搜索的指数复杂度也没有消失。
+**The original penalty-based selector remains the main method; Top-2, which retains two candidates at each visited complexity, does not yet justify replacing it.** State selection has better sample efficiency than retaining all features and can reduce validation computation. Expanding the shortlist, however, did not yield consistent gains in prediction, generalization, or sample efficiency. Exhaustive training remains exponential in feature count.
 
-这是冻结 PAWM 1.0 之后的独立本地实验。原始项目、1.0 快照和前两轮实验未改动。本轮协议先提交于 `7527e17`，随后执行实验；没有根据新结果调整候选数、种子、阈值或分布变化强度。
+This was an independent local experiment after PAWM 1.0 was frozen. The original project, the 1.0 snapshot, and the two preceding studies were unchanged. The protocol was committed as `7527e17` before execution. Candidate counts, seeds, thresholds, and shift strength were not adjusted after observing the new results.
 
-## 1. 改动与检验范围
+## 1. Algorithm change and evaluation scope
 
-原方法在训练集上沿复杂度惩罚路径形成候选集合，再用独立验证集选模。Top-2 仅改变一个步骤：在路径访问过的每个复杂度下，保留训练损失最小的两个模型。验证集仍作最终选择。
+The original method forms a shortlist along the training complexity-penalty path, then selects a model using independent validation data. Top-2 changes one step: at each complexity visited by that path, it retains the two models with the lowest training loss. Validation still makes the final choice.
 
 ```math
 P_1\subseteq P_2\subseteq F,\qquad
 \widehat f_r=\arg\min_{f\in P_r}\widehat L_V(f).
 ```
 
-五个二元特征共有 32 个投影模型。对照包括固定粗模型、全部特征模型、原惩罚筛选法、Top-2，以及直接在全部 32 个模型中验证选模。相同条件下共享训练与验证数据以及拟合模型。
+Five binary features give 32 projection models. Comparators are a fixed coarse model, the full-feature model, the original penalty-based selector, Top-2, and direct validation selection across all 32 models. Methods share training data, validation data, and fitted models within each condition.
 
-| 项目 | 事先固定的设置 |
+| Item | Prespecified setting |
 |---|---|
-| 任务机制 | 单信号；两个信号的 XOR 交互；均含 10% 标签噪声 |
-| 训练样本量 | 50、100、300、1,000、3,000 |
-| 验证样本量 | 固定 100 |
-| 重复 | 新种子 200–229；每个设置 30 次，共 300 个配对条件 |
-| 原分布风险 | 精确枚举 32 个上下文及两个动作结果，无测试抽样误差 |
-| 分布变化 | 三个无关特征取 1 的概率由 0.5 改为 0.8；动作条件规律保持不变 |
-| 最差组风险 | 八个无关特征组合中最大的条件期望损失 |
-| 区间 | 按种子配对 bootstrap，5,000 次，逐设置 95% 区间，未校正多重比较 |
+| Mechanisms | Single signal; two-signal XOR interaction; both with 10% label noise |
+| Training sizes | 50, 100, 300, 1,000, 3,000 |
+| Validation size | Fixed at 100 |
+| Repetitions | Fresh seeds 200–229; 30 per setting, 300 paired conditions |
+| Original-distribution risk | Exact enumeration of 32 contexts and two action outcomes; no test-sampling error |
+| Distribution shift | Probability of 1 changes from 0.5 to 0.8 for each of three nuisance features; the conditional action rule is unchanged |
+| Worst-group risk | Largest conditional expected loss over the eight nuisance-feature combinations |
+| Intervals | Paired-seed bootstrap, 5,000 resamples, pointwise 95% intervals without multiple-comparison correction |
 
-数据仍是受控的独立决策，不是真实工作流轨迹。这里的泛化检验涵盖同一机制、同一有限支撑内的分布变化，没有检验新工具、新任务或多步执行。
+These are controlled independent decisions, not real workflow trajectories. The generalization check covers a distribution shift within the same mechanism and finite support. It does not test new tools, new tasks, or multistep execution.
 
-## 2. 候选更多，没有自动带来更好的选模
+## 2. More candidates did not reliably improve selection
 
-下表的“更低／相同／更高”比较十个设置的平均风险，数值越低越好。
+“Lower / equal / higher” compares mean risk across ten settings; lower is better.
 
-| Top-2 相对谁 | 指标 | 更低／相同／更高 | 95% 区间严格排除零：更好／更差 |
+| Top-2 compared with | Metric | Lower / equal / higher | 95% interval strictly excludes zero: better / worse |
 |---|---|---:|---:|
-| 原惩罚筛选法 | 原分布 | 3／1／6 | 0／3 |
-| 原惩罚筛选法 | 分布变化后 | 3／1／6 | 0／2 |
-| 原惩罚筛选法 | 最差组 | 4／1／5 | 0／2 |
-| 全候选直接验证 | 原分布 | 8／0／2 | 2／0 |
-| 全候选直接验证 | 分布变化后 | 8／0／2 | 1／0 |
-| 全候选直接验证 | 最差组 | 8／0／2 | 3／0 |
+| Original penalty selector | Original distribution | 3/1/6 | 0/3 |
+| Original penalty selector | Shifted distribution | 3/1/6 | 0/2 |
+| Original penalty selector | Worst group | 4/1/5 | 0/2 |
+| Direct full-bank validation | Original distribution | 8/0/2 | 2/0 |
+| Direct full-bank validation | Shifted distribution | 8/0/2 | 1/0 |
+| Direct full-bank validation | Worst group | 8/0/2 | 3/0 |
 
-这些是探索性的逐设置区间，不能合并成“普遍优于”的结论。不同训练量复用了种子和训练前缀，300 个条件也不是 300 次互相独立的重复。
+These exploratory pointwise intervals do not combine into a claim of general superiority. Training sizes reuse seeds and prefixes, so the 300 conditions are not 300 independent repetitions.
 
-原分布下的全部平均差值如下，单位为 NLL 的 nat；负值有利于 Top-2。
+All mean differences under the original distribution are below, in NLL nats. Negative values favor Top-2.
 
-| 场景 | 训练量 | Top-2 − 原方法 [95% 区间] | Top-2 − 直接验证 [95% 区间] |
+| Scenario | Training size | Top-2 − original [95% interval] | Top-2 − direct validation [95% interval] |
 |---|---:|---:|---:|
-| 单信号 | 50 | +0.000727 [−0.000834, +0.002596] | −0.001985 [−0.004462, +0.000156] |
-| 单信号 | 100 | +0.001553 [+0.000396, +0.002930] | −0.003231 [−0.006336, −0.000920] |
-| 单信号 | 300 | +0.000163 [−0.000590, +0.001147] | −0.002226 [−0.003690, −0.000857] |
-| 单信号 | 1,000 | −0.000140 [−0.001234, +0.000547] | −0.000206 [−0.001245, +0.000943] |
-| 单信号 | 3,000 | −0.000237 [−0.000618, +0.000072] | +0.000231 [−0.000316, +0.000800] |
+| Single signal | 50 | +0.000727 [−0.000834, +0.002596] | −0.001985 [−0.004462, +0.000156] |
+| Single signal | 100 | +0.001553 [+0.000396, +0.002930] | −0.003231 [−0.006336, −0.000920] |
+| Single signal | 300 | +0.000163 [−0.000590, +0.001147] | −0.002226 [−0.003690, −0.000857] |
+| Single signal | 1,000 | −0.000140 [−0.001234, +0.000547] | −0.000206 [−0.001245, +0.000943] |
+| Single signal | 3,000 | −0.000237 [−0.000618, +0.000072] | +0.000231 [−0.000316, +0.000800] |
 | XOR | 50 | 0 [0, 0] | −0.002550 [−0.007193, 0] |
 | XOR | 100 | +0.000908 [0, +0.002335] | −0.000673 [−0.002690, +0.000535] |
 | XOR | 300 | +0.002099 [+0.000184, +0.004353] | −0.000529 [−0.002525, +0.001332] |
 | XOR | 1,000 | +0.000355 [+0.000033, +0.000823] | −0.000237 [−0.001056, +0.000665] |
 | XOR | 3,000 | −0.000064 [−0.000292, +0.000162] | +0.000072 [−0.000384, +0.000571] |
 
-![配对风险差值](expansion_study/figures/paired_risk_differences.png)
+![Paired risk differences](expansion_study/figures/paired_risk_differences.png)
 
-结果可以用一个简单分解解释。令 $A_r$ 表示筛选掉全候选最佳模型的代价，$E_r$ 表示验证集未选中保留集合中最佳模型的代价，则
+A simple decomposition explains the result. Let $A_r$ be the cost of excluding the full bank's best candidate, and $E_r$ the cost of validation failing to select the best retained candidate. Then
 
 ```math
 R(\widehat f_2)-R(\widehat f_1)
 =(A_2-A_1)+(E_2-E_1),\qquad A_2\leq A_1.
 ```
 
-包含关系保证第一项非正，却不限制第二项的符号。实际 300 个条件中，Top-2 只有 **2 次**降低筛选代价，而且这两次最终模型都未改变：新增的好模型没有被验证集选中。其余条件中没有新增更优的总体风险候选。
+Set inclusion makes the first term nonpositive but does not determine the sign of the second. Across 300 conditions, Top-2 reduced restriction cost only **2 times**, and neither case changed the final model: validation did not select the newly available good candidate. In the other conditions, no newly retained candidate improved the shortlist's best population risk.
 
-两个可定位的例子是 XOR、训练量 300、种子 220，筛选代价减少 0.003514；单信号、训练量 50、种子 215，减少 0.005984。两次最终风险改善均为 0。总体 Top-2 改变最终特征选择 50 次，其中原分布风险改善 14 次、恶化 36 次，其余 250 次相同。这个观察支持当前判断：**本轮的主要限制来自有限验证数据的选择误差，继续增加候选没有解决它。**
+The two cases are XOR with training size 300 and seed 220, where restriction cost falls by 0.003514, and single signal with training size 50 and seed 215, where it falls by 0.005984. Final-risk improvement is 0 in both. Top-2 changes the selected features 50 times: original-distribution risk improves 14 times and worsens 36 times, with the other 250 unchanged. **Limited-validation selection error is the main constraint exposed here; adding candidates did not resolve it.**
 
-## 3. 泛化与样本效率：优势来自保留有效信息
+## 3. Generalization and sample efficiency: retaining useful information
 
-以训练量 100 为例，三种风险均为 30 次重复的均值：
+At training size 100, the three risks below are means over 30 repetitions.
 
-| 场景 | 方法 | 原分布 | 分布变化后 | 最差组 |
+| Scenario | Method | Original distribution | Shifted distribution | Worst group |
 |---|---|---:|---:|---:|
-| 单信号 | 全部特征 | 0.44385 | 0.45103 | 0.56308 |
-| 单信号 | 原惩罚筛选 | 0.33750 | 0.33927 | 0.34319 |
-| 单信号 | Top-2 | 0.33906 | 0.34042 | 0.34541 |
-| 单信号 | 全候选直接验证 | 0.34229 | 0.34333 | 0.35505 |
-| XOR | 全部特征 | 0.44377 | 0.43823 | 0.56197 |
-| XOR | 原惩罚筛选 | 0.34305 | 0.34340 | 0.34374 |
+| Single signal | Full features | 0.44385 | 0.45103 | 0.56308 |
+| Single signal | Original penalty selector | 0.33750 | 0.33927 | 0.34319 |
+| Single signal | Top-2 | 0.33906 | 0.34042 | 0.34541 |
+| Single signal | Direct full-bank validation | 0.34229 | 0.34333 | 0.35505 |
+| XOR | Full features | 0.44377 | 0.43823 | 0.56197 |
+| XOR | Original penalty selector | 0.34305 | 0.34340 | 0.34374 |
 | XOR | Top-2 | 0.34395 | 0.34389 | 0.34553 |
-| XOR | 全候选直接验证 | 0.34463 | 0.34401 | 0.34952 |
+| XOR | Direct full-bank validation | 0.34463 | 0.34401 | 0.34952 |
 
-这些结果显示，相对保留所有特征，筛选后的模型在本轮受控分布变化下仍有较低风险；普通直接验证也有类似优势，不能把全部收益归因于复杂度惩罚。Top-2 没有建立相对原方法的稳健优势。分布变化也不一定使风险增加，因为重加权可能提高恰好估计较准的上下文的权重。
+Selected models retain lower risk than the full-feature model under this controlled shift. Direct validation has a similar advantage, so the entire gain cannot be attributed to the complexity penalty. Top-2 establishes no consistent advantage over the original method. A shift need not increase risk: reweighting can emphasize contexts whose probabilities happened to be estimated more accurately.
 
-本实验还可直接证明一个分布变化界。原分布为 $P$、变化后的分布为 $Q$，最优风险为 $R^*=h(0.1)=0.3250829734$，则对任一拟合模型：
+A distribution-shift bound is available directly for this experiment. Let $P$ be the original distribution, $Q$ the shifted distribution, and $R^*=h(0.1)=0.3250829734$ the optimal risk. Every fitted model satisfies:
 
 ```math
 R_Q(f)-R^*\leq4.096\,[R_P(f)-R^*].
 ```
 
-原因是密度比不超过 $(0.8/0.5)^3$，且逐上下文的超额对数损失是非负 KL 散度。不使用三个无关特征的模型，在这种特定变化下风险完全不变。完整推导见[理论说明](expansion_theory.md)。
+The density ratio is at most $(0.8/0.5)^3$, and the excess log loss in each context is a nonnegative KL divergence. A model that ignores the three nuisance features has exactly unchanged risk under this particular shift. See the [theory](expansion_theory.md).
 
-计数模型一次遍历即可拟合，没有迭代优化的“收敛轮数”。这里把统计收敛具体化为预先固定的样本效率指标：平均原分布超额 NLL 不超过 0.01，且在所有更大的已测样本量上仍满足，首次需要多少训练样本？
+Count models fit in one pass; they have no iterative optimization convergence count. Statistical convergence is therefore described by a prespecified sample-efficiency measure: the first tested training size at which mean original-distribution excess NLL is at most 0.01 and remains so at every larger tested size.
 
-| 方法 | 单信号 | XOR 交互 |
+| Method | Single signal | XOR interaction |
 |---|---:|---:|
-| 固定粗模型，只保留第一个信号 | 100 | 到 3,000 仍未达到 |
-| 全部特征 | 3,000 | 3,000 |
-| 原惩罚筛选 | 300 | 1,000 |
+| Fixed coarse model: first signal only | 100 | Not reached by 3,000 |
+| Full features | 3,000 | 3,000 |
+| Original penalty selector | 300 | 1,000 |
 | Top-2 | 300 | 1,000 |
-| 全候选直接验证 | 300 | 1,000 |
+| Direct full-bank validation | 300 | 1,000 |
 
-筛选法相对全部特征，在已测网格上的达标样本量分别为其 1/10 和 1/3；三种选模法之间没有这个指标上的差别。固定粗模型在单信号场景最省样本，是因为它恰好事先知道了充分特征；同一个固定选择在 XOR 场景损失必要交互，无法达到目标。这个对照说明研究目标应是“保留足够的信息并抑制无关细分”，不能单纯追求状态更少。
+On the tested grid, the selectors reach the threshold with 1/10 and 1/3 of the full-feature model's training data. The three selectors do not differ on this measure. The fixed coarse model is most sample-efficient for the single-signal mechanism because it happens to know the sufficient feature in advance. The same fixed choice loses the necessary interaction under XOR and misses the target. The goal is to retain sufficient information while suppressing unnecessary refinement.
 
-这是有限网格上的描述性结果，不是精确样本复杂度或渐近收敛率。验证量始终为 100，增加训练数据不能单独保证选模误差消失。
+This is a descriptive finite-grid result, not an exact sample-complexity bound or asymptotic convergence rate. Validation size stays at 100; more training data alone cannot guarantee that selection error vanishes.
 
-![学习曲线与分布变化](expansion_study/figures/learning_and_shift.png)
+![Learning curves and distribution shift](expansion_study/figures/learning_and_shift.png)
 
-还发现了预测与结构恢复的区别：三种选模法在全部 300 个条件中都保留了必要特征，但大样本时经常又保留无关特征。原方法在训练量 3,000 时平均参数数为单信号 12.67、XOR 13.20，明显超过最小充分模型的 2 和 4。Top-2 对应 11.53 和 13.60；它在这两个设置中的平均风险和复杂度都高于直接验证。**预测误差下降，不等于恢复了最简结构。**
+Prediction and structural recovery also differ. All three selectors retain the necessary features in all 300 conditions, but often include nuisance features at larger training sizes. At training size 3,000, the original method's mean parameter counts are 12.67 for single signal and 13.20 for XOR, well above the minimal sufficient counts of 2 and 4. Top-2 gives 11.53 and 13.60; in both settings its mean risk and complexity exceed direct validation. **Lower prediction error does not imply recovery of the simplest structure.**
 
-## 4. 计算时间与复杂度：验证节省明确，训练瓶颈仍在
+## 4. Runtime and complexity: less validation work, the same training bottleneck
 
-计时另行运行，避免精确风险计算和实验记录开销混入。七种规模设置，每种方法预热一次、测量七次，轮内随机顺序，共 245 条正式计时。每个方法独立重新拟合；粗／细固定模型只拟合一个模型；直接验证法不计算不需要的训练损失；两种筛选法只在保留候选上计算验证损失。
+Timing was run separately to exclude exact-risk evaluation and experiment-recording overhead. Seven size settings were measured, with one warm-up and seven measured repetitions per method, in randomized order within each round: 245 formal timing records. Every method fits independently. Fixed coarse and fine methods fit one model; direct validation skips unnecessary training-loss calculation; shortlist methods compute validation loss only for retained candidates.
 
-训练量 1,000、五个特征时，从开始拟合到最终选出模型的毫秒数如下。方括号为本机七次重复的四分位区间，不是置信区间。
+With training size 1,000 and five features, the following times cover fitting through final model selection, in milliseconds. Brackets show interquartile intervals across seven local repetitions, not confidence intervals.
 
-| 方法 | 验证量 100 | 验证量 1,000 |
+| Method | Validation size 100 | Validation size 1,000 |
 |---|---:|---:|
-| 固定粗模型 | 1.15 [1.11, 1.33] | 1.21 [1.20, 1.49] |
-| 全部特征单模型 | 1.65 [1.52, 1.70] | 2.20 [1.80, 2.31] |
-| 原惩罚筛选 | 50.27 [48.05, 50.73] | 56.17 [52.92, 66.85] |
+| Fixed coarse model | 1.15 [1.11, 1.33] | 1.21 [1.20, 1.49] |
+| Single full-feature model | 1.65 [1.52, 1.70] | 2.20 [1.80, 2.31] |
+| Original penalty selector | 50.27 [48.05, 50.73] | 56.17 [52.92, 66.85] |
 | Top-2 | 47.84 [45.32, 48.88] | 58.97 [58.26, 65.41] |
-| 全候选直接验证 | 55.14 [53.57, 55.97] | 135.99 [120.87, 143.21] |
+| Direct full-bank validation | 55.14 [53.57, 55.97] | 135.99 [120.87, 143.21] |
 
-验证量 1,000 时，原方法相对直接验证的中位总耗时减少约 **58.7%**；Top-2 减少约 **56.6%**。这两个筛选集合分别只评价 3 和 5 个模型，直接验证需评价 32 个。验证量 100 时节省明显较小，因为三种方法仍需训练完整候选库。Top-2 在这一行总时间略低于原方法，是本次计时观察，不能据此推断其算法更快：它的验证阶段实际上做了更多工作，拟合时间也有系统运行波动。
+At validation size 1,000, median total time is approximately **58.7%** lower for the original method and **56.6%** lower for Top-2 than for direct validation. Their shortlists require validation of 3 and 5 models, respectively, versus 32. Savings are smaller at validation size 100 because all three methods still train the full bank. Top-2's slightly lower total time in that row is a local timing observation, not evidence of a faster algorithm: its validation stage does more work, while fitting times vary with system conditions.
 
-固定模型训练最快，但没有承担自动选择表示的任务；XOR 中固定粗模型还缺少必要信息。单次预测都处于微秒量级，没有一致的 Top-2 延迟优势。例如训练量 1,000、验证量 100、五特征时，原方法、Top-2、直接验证分别约 1.81、1.98、2.18 微秒；验证量 1,000 时顺序发生变化。应以算法结构解释成本，避免放大微小本机差异。
+Fixed models train fastest but do not perform automatic representation selection; the coarse model also lacks necessary XOR information. Prediction takes microseconds across all methods, with no consistent Top-2 latency advantage. For training size 1,000, validation size 100, and five features, the original method, Top-2, and direct validation take approximately 1.81, 1.98, and 2.18 microseconds per prediction. Their ordering changes at validation size 1,000. Algorithm structure is a more reliable guide to cost than small local timing differences.
 
-![运行时间比较](expansion_study/figures/runtime_tradeoffs.png)
+![Runtime comparison](expansion_study/figures/runtime_tradeoffs.png)
 
-记训练量为 $n$，验证量为 $m$，二元特征数为 $d$，动作数为 $K$，保留候选数为 $L$，最终模型用 $s$ 个特征：
+Let $n$ be training size, $m$ validation size, $d$ the number of binary features, $K$ the action count, $L$ the shortlist size, and $s$ the selected feature count.
 
-| 环节 | 复杂度及本轮结论 |
+| Stage | Complexity and finding |
 |---|---|
-| 所有投影的训练 | 固定 $K$ 时为 $O(n(d+1)2^d)$；三种自动选模法都承担 |
-| 全候选验证 | $O(m(d+K)2^d)$ |
-| 筛选后的验证 | 不超过 $O(mL(d+K))$；本轮原方法 $L=2$–6，Top-2 为 3–10 |
-| 训练损失 | 从充分计数直接求和，代价不超过 $O(K\min(n2^d,3^d))$；直接验证跳过此项 |
-| 单次预测 | $O(s+K)$；最终状态更小可能降低常数成本 |
-| 候选库状态存储 | 至多 $\min(n2^d,3^d)$ 个状态条目，另有计数、键和容器开销 |
+| Training all projections | $O(n(d+1)2^d)$ for fixed $K$; paid by all three automatic selectors |
+| Full-bank validation | $O(m(d+K)2^d)$ |
+| Shortlist validation | At most $O(mL(d+K))$; observed $L=2$–6 for the original method and 3–10 for Top-2 |
+| Training loss | Summed directly from sufficient counts, at most $O(K\min(n2^d,3^d))$; skipped by direct validation |
+| One prediction | $O(s+K)$; a smaller final state can reduce constant costs |
+| Bank state storage | At most $\min(n2^d,3^d)$ state entries, plus counts, keys, and container overhead |
 
-五个特征的实验不能证明大规模扩展能力。训练与候选库存储仍对特征数呈指数增长；本轮没有降低峰值内存阶数，也未测量实际内存字节。参数数与已观察状态数只是结构指标。选模结束后可以只部署最终模型，这是所有选模方法都可采用的做法。
+Five-feature experiments do not establish large-scale scalability. Training and bank storage remain exponential in feature count. This study neither reduces peak-memory order nor measures actual memory bytes; parameter counts and observed-state counts are structural measures. After selection, any method can deploy only its final model.
 
-## 5. 研究取舍与可复核材料
+## 5. Research decision and supporting records
 
-这轮结果使问题更集中：如何用有限验证数据，稳定地选择“信息充分而不过细”的表示？当前成果已经足以形成一个小型数学研究故事：固定表示的信息损失与估计误差分解；选模时的筛选代价与验证选择误差分解；通过受控反例、学习曲线和计算成本检验两者的取舍。
+The result sharpens the question: how can limited validation data reliably select a representation that retains sufficient information without excessive refinement? The work now connects fixed-representation information loss and estimation error with the restriction cost and validation-selection error of model selection. Controlled counterexamples, learning curves, and computational costs expose the tradeoffs.
 
-保留 Top-2 的代码和负面结果作为消融实验，不把它升级为默认算法。下一步优先研究**预测风险与最小充分结构恢复为什么分离**，尤其是惩罚尺度随训练量变化、验证量固定的作用；先做一个简化模型的分析，再决定是否需要一次小实验。本轮不继续调候选数或扩大实验规模来寻找有利结果。
+Top-2 was retained as an ablation with its negative results, rather than adopted as the default algorithm. The next priority was to understand **why predictive risk and minimal sufficient structure recovery separate**, especially when penalty scaling changes with training size while validation size remains fixed. The plan was to analyze a simplified model before deciding whether another small experiment was needed. This stage did not continue tuning candidate counts or expanding experiments to seek favorable results.
 
-可复核材料：
+Supporting records:
 
-- [冻结协议](expansion_protocol.json)与[理论推导](expansion_theory.md)。
-- [全部均值与标准差](expansion_study/summary.csv)、[逐设置差值与区间](expansion_study/comparison.csv)、[逐次风险分解](expansion_study/diagnostics.csv)、[样本效率](expansion_study/sample_efficiency.csv)。
-- [原始计时](expansion_runtime/runtime_raw.csv)与[计时汇总](expansion_runtime/runtime_summary.csv)。
-- [统计实验元数据](expansion_study/metadata.json)保存 UTF-8/LF 规范化源码哈希；[计时元数据](expansion_runtime/metadata.json)保存原始字节哈希及本机环境。两套哈希已按各自规则核对一致。
+- [Frozen protocol](expansion_protocol.json) and [theory](expansion_theory.md).
+- [All means and standard deviations](expansion_study/summary.csv), [setting-level differences and intervals](expansion_study/comparison.csv), [run-level risk decompositions](expansion_study/diagnostics.csv), and [sample efficiency](expansion_study/sample_efficiency.csv).
+- [Raw timings](expansion_runtime/runtime_raw.csv) and [timing summaries](expansion_runtime/runtime_summary.csv).
+- [Statistical metadata](expansion_study/metadata.json) record UTF-8/LF-normalized source hashes; [timing metadata](expansion_runtime/metadata.json) record raw-byte hashes and the local environment. Both hash sets were checked under their respective conventions.
 
-120 项测试通过；数据审计核对了记录数量、唯一键、均值和配对差值、风险分解、分布变化界以及协议和源码一致性。三张图分别提供 PNG 和 PDF。结果、代码与文档均保留在本地研究分支，未提交 GitHub。
+All 120 tests passed. The data audit checked record counts, unique keys, means, paired differences, risk decompositions, the shift bound, and protocol/source consistency. Three figures are available in PNG and PDF. At this stage, results, code, and documents remained on the local research branch and had not been submitted to GitHub.

@@ -1,74 +1,74 @@
-# PAWM 状态正则化：优势、机制与下一步
+# PAWM state regularization: strengths, mechanism, and next step
 
-**这条算法方向已经体现出清晰价值：把有限数据集中到真正有用的状态上，提高样本利用率，减轻训练噪声的影响，并减少验证选模的计算。** 相比保留全部特征，小样本预测更准确、结果更稳定、模型更紧凑；相比直接验证全部候选，惩罚筛选进一步压缩了选择范围和计算量。
+**This algorithmic direction has a clear use: concentrate limited data on informative states, improve sample efficiency, reduce the effect of training noise, and reduce validation-selection work.** Compared with retaining every feature, small-sample predictions are more accurate, less variable, and more compact. Compared with validating every candidate directly, penalty-based filtering further narrows the selection problem and its computation.
 
-本报告评价的是正则化状态筛选这一主算法。Top-2 是此前的一项局部扩展，它没有超过原筛选法，不影响对主算法优势的判断。
+This report evaluates the original regularized state selector. Top-2 was a local extension that did not outperform it; that result is separate from the strengths of the underlying state-selection method.
 
-实验口径统一如下：使用五个二元特征的单信号和 XOR 交互任务，基础动作噪声 10%；本轮训练量为 100、1,000，独立验证量为 100；额外训练标签错误率和预测时信号输入错误率分别取 0%、10%、20%。每个设置使用 30 个新种子，共 360 个拟合条件、1,080 个评价条件、5,400 条模型结果。模型选定后才评价总体风险；验证记录不加入额外错误。全部结果基于当前受控数学实验，比较区间为逐设置配对 bootstrap 95% 区间。样本效率和计时沿用前一轮已完成的实验。
+The study uses five binary features, single-signal and XOR mechanisms, and 10% intrinsic action noise. Training sizes are 100 and 1,000, with 100 independent validation records. Additional training-label error and prediction-time signal-input error each take values 0%, 10%, and 20%. Each setting uses 30 fresh seeds: 360 fitted conditions, 1,080 evaluation conditions, and 5,400 model-result rows. Population risk is evaluated only after model selection; validation records receive no additional corruption. Results concern the controlled mathematical experiment, and intervals are pointwise paired-bootstrap 95% intervals. Sample-efficiency and timing findings come from the completed preceding study.
 
-## 1. 优势总览
+## 1. Main findings
 
-| 维度 | 已得到的结果 | 算法价值 |
+| Dimension | Result | Algorithmic value |
 |---|---|---|
-| 泛化预测 | 100 个训练样本、无附加扰动时，相比全特征模型，两个场景的超额 NLL 分别降低 **89.7% 和 84.2%** | 减少无关细分引起的估计误差 |
-| 样本效率 | 达到预定超额 NLL 目标，两个场景分别需要 300 和 1,000 个样本；全特征模型均需 3,000 个 | 已测网格上的样本需求降为 **1/10 和 1/3** |
-| 训练噪声鲁棒性 | 输入正常时，12 个设置均优于全特征模型；8 个加入额外标签错误的设置，风险增幅也全部更小 | 学习数据出现错误时，仍能保留有效规律 |
-| 小样本稳定性 | 无附加扰动、100 个样本时，风险标准差分别降低 **61.9% 和 48.1%** | 不同抽样下的结果更集中 |
-| 表示紧凑性 | 同一条件下，平均参数数从 32 降为 **2.27 和 4.27**；360 次选择均保留必要特征 | 压缩无关状态，同时保留交互信息 |
-| 选模时间 | 五特征、训练和验证各 1,000 条时，总耗时中位数从直接验证的约 136 ms 降为 **56 ms** | 本机耗时减少约 **58.7%** |
-| 计算复杂度 | 验证从评价全部 $2^d$ 个模型，缩小为评价 $L$ 个候选；当前训练仍遍历全部投影 | 计算收益集中在验证阶段，训练计数是下一步优化空间 |
+| Predictive generalization | With 100 training samples and no added corruption, excess NLL falls by **89.7% and 84.2%** relative to the full-feature model | Less estimation error from nuisance refinement |
+| Sample efficiency | The fixed excess-NLL target needs 300 and 1,000 samples, versus 3,000 for the full-feature model in both scenarios | Sample requirements on the tested grid fall to **1/10 and 1/3** |
+| Training-noise robustness | With normal inputs, all 12 settings outperform the full-feature model; all 8 settings with added label errors also have smaller risk increments | Retains useful relationships despite errors in training records |
+| Small-sample stability | With no added corruption and 100 samples, risk standard deviation falls by **61.9% and 48.1%** | Results are more concentrated across samples |
+| Compact representation | In the same conditions, mean parameter count falls from 32 to **2.27 and 4.27**; all 360 selections retain the necessary features | Removes nuisance states while preserving interaction information |
+| Selection time | With five features and 1,000 training and validation records each, median total time falls from approximately 136 ms for direct validation to **56 ms** | Approximately **58.7%** lower local runtime |
+| Computational complexity | Validation evaluates $L$ candidates instead of all $2^d$ models; training still traverses every projection | Savings occur in validation; training counts remain an optimization opportunity |
 
-这里的“收敛”指随着样本增加，预测误差达到目标的速度。计数模型没有迭代优化步骤；样本效率和程序耗时分别评价。
+“Convergence” here concerns how much data is needed to reach a prediction-error target. Count models have no iterative optimization stage. Sample efficiency and program runtime are evaluated separately.
 
-## 2. 为什么这些优势会同时出现？
+## 2. Why the advantages occur together
 
-全特征模型把样本分散到 32 个状态。实际上，单信号任务只需要 2 个状态，XOR 任务只需要 4 个状态。保留充分特征、合并无关细分后，每个相关状态平均可用的观测分别增加 **16 倍和 8 倍**。这提供了一个统一解释：更充分的状态内样本既有助于准确估计，也能减轻随机错误的影响。
+The full-feature model spreads observations over 32 states. The single-signal task needs only 2 states, and XOR needs only 4. Retaining sufficient features while merging nuisance distinctions increases the average number of observations per relevant state by factors of **16 and 8**, respectively. This explains why the same representation change can improve probability estimation and reduce the influence of random errors.
 
-对固定状态，若有 $N$ 个观测、动作概率为 $p$，加一平滑给出
+For a fixed state with $N$ observations and action probability $p$, add-one smoothing gives
 
 ```math
 \widehat p=\frac{N_1+1}{N+2},\qquad
 \mathbb E[\widehat p]-p=\frac{1-2p}{N+2},\qquad
-\operatorname{Var}(\widehat p)=\frac{Np(1-p)}{(N+2)^2}.
+\mathrm{Var}(\widehat p)=\frac{Np(1-p)}{(N+2)^2}.
 ```
 
-研究的关键是选择合适的合并方式：减少无关细分，同时保留必要交互。新一轮 360 次拟合选择中，正则化方法全部保留必要特征。
+The research problem is to choose which distinctions to merge: remove nuisance refinement while preserving necessary interactions. Regularized selection retained every necessary feature in all 360 fits of this study.
 
-100 个训练样本、无附加扰动时，具体结果如下。NLL 越低越好，超额风险扣除了理论最优值 $h(0.1)=0.325083$。
+At 100 training samples with no additional corruption, the detailed results are below. Lower NLL is better; excess risk subtracts the optimum $h(0.1)=0.325083$.
 
-| 场景 | 方法 | 平均 NLL | 超额 NLL | 跨种子标准差 | 平均参数数 |
+| Scenario | Method | Mean NLL | Excess NLL | Across-seed standard deviation | Mean parameter count |
 |---|---|---:|---:|---:|---:|
-| 单信号 | 全特征 | 0.44463 | 0.11955 | 0.02477 | 32.00 |
-| 单信号 | 正则化筛选 | **0.33739** | **0.01231** | **0.00943** | **2.27** |
-| XOR | 全特征 | 0.44244 | 0.11736 | 0.02039 | 32.00 |
-| XOR | 正则化筛选 | **0.34366** | **0.01857** | **0.01058** | **4.27** |
+| Single signal | Full features | 0.44463 | 0.11955 | 0.02477 | 32.00 |
+| Single signal | Regularized selection | **0.33739** | **0.01231** | **0.00943** | **2.27** |
+| XOR | Full features | 0.44244 | 0.11736 | 0.02039 | 32.00 |
+| XOR | Regularized selection | **0.34366** | **0.01857** | **0.01058** | **4.27** |
 
-标准差的优势集中在小样本阶段；训练量 1,000 时，正则化平均误差更低，但标准差未同步更低。因此后续要把平均精度和结果波动作为两个独立目标。
+The standard-deviation advantage is concentrated in the small-sample setting. With 1,000 training samples, regularization has lower mean error but not lower standard deviation. Mean accuracy and variability therefore remain separate objectives.
 
-## 3. 鲁棒性：训练标签错误下的优势已经很明确
+## 3. Robustness to training-label errors
 
-在额外训练标签错误为 20%、预测输入正常时：
+With 20% additional training-label errors and uncorrupted prediction inputs:
 
-| 场景 | 训练量 | 全特征 NLL | 正则化 NLL | 全特征的风险增幅 | 正则化的风险增幅 |
+| Scenario | Training size | Full-feature NLL | Regularized NLL | Full-feature risk increment | Regularized risk increment |
 |---|---:|---:|---:|---:|---:|
-| 单信号 | 100 | 0.54318 | **0.41608** | 0.09855 | **0.07869** |
+| Single signal | 100 | 0.54318 | **0.41608** | 0.09855 | **0.07869** |
 | XOR | 100 | 0.54915 | **0.42845** | 0.10671 | **0.08480** |
-| 单信号 | 1,000 | 0.42554 | **0.40884** | 0.08747 | **0.07918** |
+| Single signal | 1,000 | 0.42554 | **0.40884** | 0.08747 | **0.07918** |
 | XOR | 1,000 | 0.43243 | **0.41508** | 0.09269 | **0.08471** |
 
-这里的增幅与同一批基础数据、同一方法、未加入额外标签错误时配对计算。把 10% 和 20% 两种错误强度合起来，8 个设置全部呈现更小增幅，配对差值区间均支持这一方向。新算法同时做到了更低的最终风险和更小的噪声退化。
+Each increment is paired with the same method on the same underlying data without the additional label errors. Combining the 10% and 20% error levels, all 8 settings have smaller increments, with paired-difference intervals supporting that direction. The selector achieves both lower final risk and less degradation from training noise.
 
-再把预测时的关键输入错误也纳入，完整 36 个设置中，正则化平均风险在 **28 个设置优于全特征模型**，在 **25 个设置优于直接验证选模**。下图保留全部设置；蓝色表示正则化更好。
+Including errors in important prediction inputs, regularized mean risk is lower in **28 of the 36 settings against full features** and **25 against direct validation selection**. The figure includes every setting; blue favors regularization.
 
-![相对全特征模型的全部噪声条件](robustness_study/figures/regularized_minus_fine.png)
+![All noise conditions relative to the full-feature model](robustness_study/figures/regularized_minus_fine.png)
 
-相对直接验证，正常输入下为 11/12 个设置平均风险更低。完整矩阵的逐设置区间支持正则化优于全特征的 28 个设置、劣于它的 7 个设置；相对直接验证则分别为 7 和 6 个。这说明表示筛选的收益最鲜明，惩罚筛选的额外收益则更依赖条件。
+With normal inputs, regularization has lower mean risk than direct validation in 11/12 settings. Across the full matrix, pointwise intervals support 28 improvements and 7 adverse differences against full features; against direct validation, the counts are 7 and 6. The benefit of selecting a representation is clearest; the extra benefit of penalty-based filtering depends more on the condition.
 
-![相对直接验证选模的全部噪声条件](robustness_study/figures/regularized_minus_validation_only.png)
+![All noise conditions relative to direct validation selection](robustness_study/figures/regularized_minus_validation_only.png)
 
-关键输入误读暴露出一个具体的改进点。训练记录正常、100 个样本、XOR 输入错误率为 20% 时，正则化风险为 0.86059，全特征模型为 0.70896。正则化更充分地学到了干净任务，预测也更有信心；输入规律突然变弱后，这种信心需要相应调整。所有非零输入扰动设置中，其输入扰动风险增幅都大于全特征模型。
+Misread signal inputs expose a specific weakness. With uncorrupted training records, 100 samples, and 20% input error under XOR, regularized risk is 0.86059, compared with 0.70896 for full features. Regularization learns the clean task more accurately and predicts more confidently. When the input signal weakens, that confidence also needs adjustment. Its risk increment from input corruption exceeds the full-feature model's in every nonzero-input-corruption setting.
 
-这个现象可以精确解释。若 $a_f$ 是模型对观测规则所指动作分配的概率，输入扰动后的有效错误率为 $p_\rho$，则固定模型满足
+The phenomenon has an exact explanation. If $a_f$ is the probability assigned to the action indicated by the observed rule, and $p_\rho$ is the effective error rate after input corruption, a fixed model satisfies
 
 ```math
 R_\rho(f)-R_0(f)
@@ -76,45 +76,45 @@ R_\rho(f)-R_0(f)
 \mathbb E\!\left[\log\frac{a_f}{1-a_f}\right].
 ```
 
-所以，状态选择与置信度控制是两个相互衔接的研究问题。单信号的 $p_\rho=0.1+0.8\rho$，XOR 的 $p_\rho=0.1+1.6\rho(1-\rho)$；风险下界随之变为 $h(p_\rho)$。本轮超额风险已按这个下界计算。
+State selection and confidence control are therefore connected research questions. For a single signal, $p_\rho=0.1+0.8\rho$; for XOR, $p_\rho=0.1+1.6\rho(1-\rho)$. The risk floor becomes $h(p_\rho)$, which is the floor used for excess risk in this study.
 
-## 4. 泛化、收敛时间与计算复杂度放在一起看
+## 4. Generalization, convergence, and computation
 
-**泛化性。** 前一轮改变无关条件的出现频率，正则化模型仍保持较低风险；这轮进一步表明，它可以承受训练标签中的随机错误。两轮结果共同支持“通过去除无效状态细分，提高有效信息的利用率”这一主张。
+**Generalization.** In the preceding study, regularized models retained low risk when nuisance-feature frequencies changed. This study adds evidence of resilience to random errors in training labels. Together they support more efficient use of informative data by removing unnecessary state distinctions.
 
-**统计收敛。** 前一轮以平均超额 NLL 不超过 0.01 且在后续样本点继续满足为目标，正则化在单信号、XOR 中分别于 300、1,000 个训练样本达标，全特征模型均于 3,000 达标。固定表示的估计误差界由状态数控制；因此减少无效状态主要改善样本需求的系数。直接验证选模也达到相同的样本量阈值，体现了正确表示选择的共同收益。
+**Statistical convergence.** The preceding target was mean excess NLL at most 0.01, sustained at every larger tested sample size. Regularization reached it at 300 samples for single signal and 1,000 for XOR, compared with 3,000 in both cases for full features. The fixed-representation estimation bound depends on state count, so removing unnecessary states primarily improves the coefficient governing sample demand. Direct validation reaches the same thresholds, showing a shared benefit of appropriate representation selection.
 
-**运行时间。** 三种选模方法的训练都包含完整候选库；筛选法节省验证工作。五特征、训练和验证各 1,000 条时，原方法只验证 3 个候选，直接验证需要 32 个；七次计时的总耗时中位数为 56.17 ms 和 135.99 ms。固定训练一个全特征模型约为 2.20 ms，但其统计表现见上表。因而优势应表述为更省样本、更省候选验证计算，而不把这两个结论混成“所有训练都更快”。
+**Runtime.** All three selectors train the complete bank; filtering saves validation work. With five features and 1,000 training and validation records each, the original method validates only 3 candidates, compared with 32 for direct validation. Across seven repetitions, median total times are 56.17 ms and 135.99 ms. Training one fixed full-feature model takes approximately 2.20 ms, with the statistical performance reported above. The established benefits are lower sample demand and less candidate-validation work, not universally faster training.
 
-**复杂度与部署。** 记训练量为 $n$、验证量为 $m$、二元特征数为 $d$、动作数为 $K$、候选数为 $L$、最终使用特征数为 $s$：
+**Complexity and deployment.** Let $n$ be training size, $m$ validation size, $d$ the number of binary features, $K$ the action count, $L$ the candidate count, and $s$ the final feature count.
 
-| 环节 | 当前复杂度 | 研究着力点 |
+| Stage | Current complexity | Research focus |
 |---|---|---|
-| 全候选训练 | 固定 $K$ 时 $O(n(d+1)2^d)$ | 复用充分计数，减少重复扫描 |
-| 全候选验证 | $O(m(d+K)2^d)$ | 通过训练侧筛选缩小候选集合 |
-| 筛选后验证 | 不超过 $O(mL(d+K))$ | 已测候选数从 32 缩至 2–6 |
-| 最终模型预测 | $O(s+K)$ | 用较少状态特征完成预测 |
-| 候选库状态条目 | 至多 $\min(n2^d,3^d)$ | 训练存储仍随维度增长；部署只保留最终模型 |
+| Full-bank training | $O(n(d+1)2^d)$ for fixed $K$ | Reuse sufficient counts to reduce repeated scans |
+| Full-bank validation | $O(m(d+K)2^d)$ | Narrow the bank using training-side filtering |
+| Shortlist validation | At most $O(mL(d+K))$ | Observed candidate count falls from 32 to 2–6 |
+| Final-model prediction | $O(s+K)$ | Predict with fewer state features |
+| Bank state entries | At most $\min(n2^d,3^d)$ | Training storage still grows with dimension; deployment retains only the final model |
 
-当前没有内存字节测量，参数数和状态条目作为结构指标。具体计时、学习曲线和前一轮全部结果见[候选扩展与效率报告](expansion_results.md)。
+Memory bytes have not been measured; parameter counts and state entries are structural measures. Detailed timings, learning curves, and all preceding results are in the [candidate-expansion and efficiency report](expansion_results.md).
 
-## 5. 下一步：把优势继续做强
+## 5. Next step: confidence after state selection
 
-主算法的研究定位可以明确为：**面向小样本、含噪决策数据的状态正则化，通过学习充分而紧凑的状态表示，同时改善预测、样本效率和选模成本。**
+The main algorithm can be characterized as **state regularization for small, noisy decision datasets: learn a sufficient, compact representation to improve prediction, sample efficiency, and selection cost.**
 
-下一项小规模算法探索聚焦“状态筛选之后的置信度正则化”。先研究一个简单概率收缩式：
+The next small algorithm study was to examine confidence regularization after state selection, beginning with a simple probability shrinkage rule:
 
 ```math
 q_\lambda(a\mid s)=(1-\lambda)\widehat q(a\mid s)+\frac{\lambda}{K},
 \qquad 0\leq\lambda\leq1.
 ```
 
-状态正则化决定保留哪些信息；置信度正则化决定对这些信息相信到什么程度。先推导二元模型中精度与输入噪声之间的取舍，再用新固定实验检验，避免同时增加多个算法部件。本轮结果用于提出这个问题，尚未把概率收缩作为已验证的新优势。结构恢复的分析继续服务于同一目标：保留充分信息，约束不必要的自由度。
+State regularization determines which information to retain; confidence regularization determines how strongly to trust it. The proposed sequence was to derive the binary-model tradeoff between accuracy and input noise, then test it in a fresh fixed experiment, adding one component at a time. At this stage, probability shrinkage was a research question rather than an established benefit. Analysis of structural recovery continued to serve the same goal: preserve sufficient information and constrain unnecessary freedom.
 
-研究材料：
+Research records:
 
-- [冻结协议](robustness_protocol.json)，实验前本地提交 `ce32482`；[数学推导](robustness_theory.md)。
-- [逐次结果](robustness_study/metrics.csv)、[均值、标准差和分位数](robustness_study/summary.csv)、[配对差值与区间](robustness_study/comparison.csv)、[源码指纹](robustness_study/metadata.json)。
-- 157 项测试通过；协议、源码指纹、配对基线、模型选择固定性、风险下界及全部汇总已复核。两张图同时保存为 PNG 和 PDF。
+- [Frozen protocol](robustness_protocol.json), committed locally as `ce32482` before execution, and [mathematical derivation](robustness_theory.md).
+- [Individual results](robustness_study/metrics.csv), [means, standard deviations, and quantiles](robustness_study/summary.csv), [paired differences and intervals](robustness_study/comparison.csv), and [source fingerprints](robustness_study/metadata.json).
+- All 157 tests passed. Checks covered the protocol, source fingerprints, paired baselines, frozen model choices, risk floors, and all summaries. Both figures are available as PNG and PDF.
 
-所有工作保留在本地研究分支；原始基线与前几轮实验保持不变。
+At this stage, all work remained on the local research branch. The original baseline and preceding experiments were unchanged.

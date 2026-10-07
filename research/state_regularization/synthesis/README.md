@@ -4,7 +4,7 @@
 
 PAWM 1.0 already exposed a useful tension: adding action-prefix information to the state model improved next-action accuracy from 95.91% to 96.30%, while NLL worsened from 0.4167 to 0.4805. This research asks why greater information can produce poorer probabilities, then develops an additive two-stage method.
 
-[Full story 中文](STORY.zh-CN.md) · [PDF](PAWM-research-story.pdf) · [Mathematics and proofs](MATHEMATICS.md) · [Research development](RESEARCH_PATH.md) · [Evidence index](EVIDENCE.csv) · [Reproduce](REPRODUCE.md)
+[Full research story](STORY.md) · [PDF](PAWM-research-story.pdf) · [Mathematics and proofs](MATHEMATICS.md) · [Research development](RESEARCH_PATH.md) · [Evidence index](EVIDENCE.csv) · [Reproduce](REPRODUCE.md)
 
 ## The mathematical thread
 
@@ -60,6 +60,6 @@ The [research path](RESEARCH_PATH.md) traces these decisions to their protocols,
 
 ## An additive research extension
 
-PAWM 1.0 retains its seven original predictors, state/prefix/joint models, workflow dictionary, CLI and reference artifacts. New experiments have separate entry points. All 76 baseline files and the previous research snapshot are checked against their recorded Git content, and the original experiment is reproduced independently. See [baseline compatibility](BASELINE_COMPATIBILITY.md).
+PAWM 1.0 retains its seven original predictors, state/prefix/joint models, workflow dictionary, CLI and reference artifacts. New experiments have separate entry points. All 76 baseline files retain their recorded Git content. Earlier study results, protocols and implementations are preserved; the English translations of six stage reports are recorded separately from the unchanged research files. The original experiment is reproduced independently. See [baseline compatibility](BASELINE_COMPATIBILITY.md).
 
 Begin with the [reproduction guide](REPRODUCE.md). It distinguishes fast integrity checks, original functionality, and full research reruns. Timing runs should be performed separately. The original project remains accessible through the [PAWM 1.0 README](../../../README.md).

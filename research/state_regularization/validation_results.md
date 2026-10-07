@@ -1,52 +1,52 @@
-# PAWM：正则化究竟改善了什么？
+# PAWM: what does regularization improve?
 
-**结论：本轮最一致的现象是平均模型更小；预测收益较小、依赖具体条件，尚不能称为普遍优于验证集选模的新算法。** 这轮把差异进一步分解为可测量的数学量，并找到了下一步可以聚焦的失败机制。
+**The most consistent result is a smaller average model. Predictive gains are small and depend on the setting; this study does not establish general superiority over direct validation selection.** It decomposes the differences into measurable quantities and identifies a specific failure mechanism for further study.
 
-## 本轮怎样验证
+## Study design
 
-2026-10-06，先以本地提交 `9a51024` 固定[补充方案](validation_protocol.json)，再运行实验。保留原有算法、候选、平滑和惩罚系数，不根据结果修改参数。
+On 2026-10-06, the [supplementary protocol](validation_protocol.json) was fixed in local commit `9a51024` before the experiment ran. The algorithm, candidates, smoothing, and penalty coefficients remained unchanged; parameters were not adjusted in response to results.
 
-- 两种已知机制：单条件和双条件 XOR；全部五个输入先于动作标签生成。
-- 训练量 100／1,000，验证量 20／100／500，每个设置使用 30 个新种子（100–129）。
-- 共 12 个设置、360 组配对条件。训练和验证前缀跨设置共享，因此不是 360 次独立重复。
-- 先固定模型选择，再遍历全部 32 种输入、按真实动作概率加权，计算**精确总体 NLL**。没有测试集抽样误差，训练和验证的随机误差仍然存在。
-- 不用总体风险选模型或调参数；总体最优拟合候选仅用于事后分解。
+- Two known mechanisms: a single signal and a two-signal XOR. All five inputs are generated before the action label.
+- Training sizes of 100 and 1,000; validation sizes of 20, 100, and 500; 30 fresh seeds (100–129) per setting.
+- A total of 12 settings and 360 paired conditions. Training and validation prefixes are shared across settings, so these are not 360 independent repetitions.
+- Model choices are frozen before enumerating all 32 inputs and weighting by the true action probabilities to calculate **exact population NLL**. This removes test-sampling error; training and validation randomness remain.
+- Population risk never selects models or tunes parameters. The best fitted candidate under population risk is used only for retrospective decomposition.
 
-这一改动有实际必要：复核旧 pilot 时，单条件、训练量 1,000、seed 2 的有限测试集认为正则化略差（差值 +0.000298），精确总体风险却显示其略好（−0.000235）。微小差异不能只凭一个有限测试集判断。
+This change was necessary in practice. In the earlier pilot, the finite test set ranked regularization slightly worse for the single-signal mechanism with 1,000 training samples and seed 2: a difference of +0.000298. Exact population risk ranked it slightly better: −0.000235. A small difference cannot be judged reliably from one finite test set.
 
-## 主要结果
+## Main results
 
-下表是“正则化 − 直接验证集选模”的平均总体 NLL 差，单位为 nat；负值有利于正则化。
+The table reports mean population-NLL differences, **regularized minus direct validation selection**, in nats. Negative values favor regularization.
 
-| 机制 | 训练量 | 验证量 20 | 验证量 100 | 验证量 500 |
+| Mechanism | Training size | Validation size 20 | Validation size 100 | Validation size 500 |
 |---|---:|---:|---:|---:|
-| 单条件 | 100 | −0.006561 | −0.004585 | −0.000313 |
-| 单条件 | 1,000 | −0.000476 | −0.000628 | −0.001010 |
+| Single signal | 100 | −0.006561 | −0.004585 | −0.000313 |
+| Single signal | 1,000 | −0.000476 | −0.000628 | −0.001010 |
 | XOR | 100 | −0.002286 | −0.003426 | −0.000018 |
 | XOR | 1,000 | −0.000472 | +0.000017 | −0.000274 |
 
-11 个设置的均值有利于正则化，但仅 4 个逐项 95% bootstrap 区间完全低于零，其余 8 个跨零。这些区间基于每个设置的 30 个配对种子、5,000 次重采样，**未校正多重比较**；不能把“11/12”解释为一个独立显著性检验。完整区间见 [comparison.csv](validation_study/comparison.csv)。
+The mean favors regularization in 11 settings, but only 4 pointwise 95% bootstrap intervals lie entirely below zero; the remaining 8 cross zero. Each interval uses 30 paired seeds and 5,000 resamples within its setting. **There is no multiple-comparison correction.** The count “11/12” is not an independent significance test. Full intervals are in [comparison.csv](validation_study/comparison.csv).
 
-模型平均参数数在全部 12 个设置中都更小；这不表示每一次重复都更小。两种选择方法在本轮所有条件中均保留了必要条件，区别主要在多留多少无关信息。
+The mean parameter count is smaller in all 12 settings, although not necessarily in every repetition. Both selectors retain the necessary signals in every condition of this study; they differ mainly in how much nuisance information they keep.
 
-以单条件、训练量 100、验证量 20 为例：
+For the single-signal mechanism with 100 training and 20 validation samples:
 
-| 方法 | 平均总体 NLL | 平均参数数 |
+| Method | Mean population NLL | Mean parameter count |
 |---|---:|---:|
-| 正则化 | 0.343623 | 3.33 |
-| 直接验证集选模 | 0.350184 | 6.07 |
+| Regularized selection | 0.343623 | 3.33 |
+| Direct validation selection | 0.350184 | 6.07 |
 
-该设置的风险差区间为 [−0.011169, −0.002593]。这支持在这个受控条件下减少候选有帮助，但改善约为 0.00656 NLL，不能换算成相同幅度的准确率提升。
+The risk-difference interval is [−0.011169, −0.002593]. Candidate restriction helps under this controlled condition, with a gain of approximately 0.00656 NLL. This is not an equivalent numerical increase in accuracy.
 
-![总体风险差与逐项区间](validation_study/figures/validation_risk_difference.png)
+![Population-risk differences and pointwise intervals](validation_study/figures/validation_risk_difference.png)
 
-**“验证集越小，正则化优势越大”也没有被确立为规律。** 例如，训练量 100 的 XOR 在验证量 100 时平均改善最大；训练量 1,000 的单条件机制在验证量 500 时改善最大。结果需要同时考虑训练估计误差与验证选择误差。
+**The study also does not establish that smaller validation sets always make regularization more useful.** For XOR with 100 training samples, the largest mean gain occurs with 100 validation samples. For the single-signal mechanism with 1,000 training samples, it occurs with 500. Both training-estimation error and validation-selection error matter.
 
-## 数学上看清了什么
+## Mathematical interpretation
 
-当前正则化方法先用训练数据，把 32 个候选压缩为少量候选，再交给验证集选。理论上最多保留 6 个，本轮实际为 2–5 个，平均约 2.8–3.7 个。
+The regularized method first uses training data to reduce 32 candidates to a small shortlist, then lets validation select within that shortlist. The theoretical maximum is 6 candidates. This study produces 2–5, with setting-level means of approximately 2.8–3.7.
 
-令 $F$ 为全部拟合候选，$P$ 为惩罚路径上的候选，$R$ 为总体风险。则风险差有精确分解：
+Let $F$ be the full fitted bank, $P$ the candidates on the penalty path, and $R$ population risk. The selected-risk difference has the exact decomposition:
 
 ```math
 \begin{aligned}
@@ -57,38 +57,38 @@ R(\widehat f_P)-R(\widehat f_F)
 \end{aligned}
 ```
 
-只有当减少的选择误差 $E_F-E_P$ 大于删掉候选的代价 $A$，正则化才更好。完整推导和有限候选的验证误差界见 [selection_theory.md](selection_theory.md)。这是标准有限类分析，不是新的普遍优势定理。
+Regularization improves risk only when the reduction in selection error, $E_F-E_P$, exceeds the restriction cost $A$. The derivation and a finite-candidate validation-error bound appear in [selection_theory.md](selection_theory.md). This is standard finite-class analysis, not a new universal-superiority theorem.
 
-在上述单条件、100 个训练样本、20 个验证样本的设置中：
+For the single-signal setting with 100 training and 20 validation samples:
 
 ```math
 D=0.000455+0.008433-0.015449=-0.006561.
 ```
 
-限制候选带来小额代价，但减少的选择误差更大，因而总体风险下降。360 个条件的分解都通过数值核验。[逐次诊断](validation_study/diagnostics.csv)保留了每一项。
+Restricting candidates incurs a small cost but reduces selection error by more, lowering population risk. The decomposition was numerically checked in all 360 conditions. [Individual diagnostics](validation_study/diagnostics.csv) retain every term.
 
-![风险差的三部分](validation_study/figures/selection_gap_decomposition.png)
+![Three components of the risk difference](validation_study/figures/selection_gap_decomposition.png)
 
-## 两个不能忽略的反例
+## Two informative counterexamples
 
-**删掉好候选确实会造成损失。** 单条件、训练量 100、验证量 500、seed 100 中，正则化选择 2 参数模型，总体风险为 0.335931；直接选择的 4 参数模型为 0.332820。两种方法都已选中各自候选集中的总体最优拟合模型，差值 0.003111 完全来自候选限制。这里比较的是有限训练样本拟合出的概率，不是已经知道真实概率时的理想模型。
+**Excluding a good candidate can incur a real cost.** For the single-signal mechanism with 100 training samples, 500 validation samples, and seed 100, regularization selects a 2-parameter model with population risk 0.335931; direct validation selects a 4-parameter model with risk 0.332820. Both methods select the population-best fitted model within their respective candidate sets. The difference, 0.003111, is entirely restriction cost. These are probabilities estimated from finite training data, not ideal models already given the true probabilities.
 
-**同样复杂度的模型，也不能随意只保留一个。** 单条件、训练量 100、验证量 100、seed 126 中，两种方法都选择 8 参数模型，却选择了不同字段：
+**Equal complexity does not make candidates interchangeable.** For the single-signal mechanism with 100 training samples, 100 validation samples, and seed 126, both methods select 8-parameter models but retain different features:
 
-| 方法 | 选用条件 | 总体 NLL |
+| Method | Selected conditions | Population NLL |
 |---|---|---:|
-| 正则化 | $x_1,x_2,z_2$ | 0.374889 |
-| 直接验证集选模 | $x_1,z_1,z_2$ | 0.353937 |
+| Regularized selection | $x_1,x_2,z_2$ | 0.374889 |
+| Direct validation selection | $x_1,z_1,z_2$ | 0.353937 |
 
-当前惩罚项只依赖参数数，所以在同一个复杂度下，只有训练损失最小的表示能进入惩罚路径。本例中，全候选的总体最优模型仍在路径中，限制代价为零，但路径内的验证选择误差反而更大。**更少候选并不保证每次都选得更好。**
+The penalty depends only on parameter count. At a given complexity, only the representation with the lowest training loss can enter the penalty path. In this example, the full bank's population-best candidate remains on the path, so restriction cost is zero. Yet validation-selection error within the path is larger. **Fewer candidates do not guarantee a better choice on every repetition.**
 
-## 对学生研究项目的判断
+## Research direction
 
-本轮已经形成一条完整且可解释的研究链：状态自由度过高的问题 → 一个简单选择算法 → 固定表示误差界 → 选模风险差分解 → 支持结果与失败反例。
+The study now connects a concrete problem to an algorithm and its analysis: excessive state freedom → a simple selector → a fixed-representation error bound → a selected-risk decomposition → supporting results and counterexamples.
 
-接下来值得研究的问题可以进一步收窄为：**在固定模型复杂度下，如何避免仅凭训练误差就过早删除候选状态表示？** 比起继续堆更多数据平台或模型，这个问题更直接触及算法本身。本轮不据此临时添加新方法或扩大种子范围，先保留当前可复查的结果。
+The next question was narrowed to: **at a fixed complexity, how can a useful state representation avoid being discarded too early on training loss alone?** This addresses the algorithm directly. The study retained the current results for inspection before adding another method or extending the seed range.
 
-## 复现与验证
+## Reproduction and verification
 
 ```sh
 python experiments/run_selection_validation.py --output-dir outputs/selection_validation
@@ -96,4 +96,4 @@ python experiments/plot_selection_validation.py --input-dir outputs/selection_va
 python -m pytest -q
 ```
 
-81 项测试通过，包括精确风险的手算校验、惩罚路径复杂度单调性、分解恒等式，以及改变总体风险评分器不会改变选模结果。新实验记录了源码指纹与运行版本。PAWM 1.0 和首轮 pilot 保留原样；全部工作仍在本地研究分支，没有提交 GitHub。
+All 81 tests passed, including hand-calculated exact-risk checks, monotonicity of penalty-path complexity, the decomposition identity, and invariance of model selection when the population-risk scorer changes. Source fingerprints and runtime versions were recorded. PAWM 1.0 and the pilot were preserved. At this stage, all work remained on the local research branch and had not been submitted to GitHub.

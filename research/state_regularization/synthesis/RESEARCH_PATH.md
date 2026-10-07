@@ -1,176 +1,176 @@
-# PAWM 的研究路径：从状态自由度到概率信号的衰减
+# PAWM research path: from state complexity to attenuation of the probability signal
 
-这项研究的起点是一个已经能够预测工具动作、表示工作流片段的概率模型。后续的问题逐步收窄：历史应该保留多少？有限验证数据能否选出合适的状态？输入出现错误后，已经学到的概率还应该保持原来的置信度吗？
+The starting point was a probabilistic model that could already predict tool actions and represent workflow fragments. The questions that followed became progressively more focused: how much history should be retained? Can finite validation data choose an appropriate state representation? When inputs become unreliable, should the learned probabilities retain their original confidence?
 
-贯穿这些问题的正则化思想是：每保留一种自由度，都要问它是否有足够的信息支持。研究依次考察状态划分的粒度、有限验证集面对的候选范围，以及预测概率偏离均匀分布的幅度。前两项是同一个状态选择算法的两个视角；最终实现由状态选择和置信度收缩两层组成。
+The regularization principle connecting these questions is that every retained degree of freedom needs information to support it. The study examines the granularity of state partitions, the candidate pool presented to finite validation data, and the distance of predicted probabilities from a uniform distribution. The first two are views of the same state-selection algorithm. The final implementation consists of two stages: state selection and confidence shrinkage.
 
-研究没有沿着一条预先确定的成功路线展开。扩大候选的尝试没有改善原方法；输入扰动也暴露了状态筛选的弱点。保留这些结果，才解释了为什么后来增加置信度层，以及为什么最终需要用噪声通道的作用机制解释它。
+The research did not follow a predetermined sequence of successful changes. Expanding the candidate pool failed to improve the original method, and input perturbations exposed a weakness in state screening. These results explain both the later addition of confidence control and the need to interpret it through the action of a noise channel.
 
-下文按问题发生的顺序说明每一步。数值可通过 [EVIDENCE.csv](EVIDENCE.csv) 中的稳定证据编号定位；数学推导与测量结果分别标记。不同阶段使用不同的新种子，不能把它们拼成一次统一设计的实验。
+The account below follows the order in which the questions arose. Stable identifiers in [EVIDENCE.csv](EVIDENCE.csv) locate the numerical evidence; mathematical derivations and measured results are identified separately. Different stages use different fresh seeds and should not be combined into a single prospectively designed experiment.
 
-## 0. 已有起点：工作流概率建模成立，表示方式仍需解释
+## 0. The starting point: workflow probability models work, but their representations need explanation
 
-PAWM 1.0 固定于 `38560bdbfdc5c635421f4c607dc09e77ecc1d4be`。参考数据来自四类人工编写的合成工作流模板：240 条轨迹、1,713 个事件、19 类动作；训练和测试按轨迹分开，分别为 168／72 条。原有七种模型、工作流图、片段挖掘和复用指标作为完整基线保留。
+PAWM 1.0 is fixed at `38560bdbfdc5c635421f4c607dc09e77ecc1d4be`. Its reference data come from four manually specified synthetic workflow templates: 240 traces, 1,713 events, and 19 action classes. Training and test data are separated by trace, with 168 and 72 traces, respectively. The seven original models, workflow graphs, fragment mining, and reuse metrics remain as a complete baseline.
 
-状态模型的测试准确率为 95.91%，状态条件工作流图为 96.30%；但相应 NLL 为 0.4167 和 0.4805。准确率较高的模型，概率质量并没有同步改善。字典压缩把 514 个动作单位表示为 182 个单位，这是一项表示压缩结果，尚未测量真实工具执行的时间或 token 节省。
+The state model achieves test accuracy of 95.91%, compared with 96.30% for the joint state–prefix model; their NLL values are 0.4167 and 0.4805. Better accuracy did not bring better probability quality. Dictionary compression represents 514 action units with 182 units. This measures representation size; actual execution-time or token savings have not been measured.
 
-这些结果证明了原型可运行，也留下了一个更基础的问题：**预测依赖哪些历史区别，这些区别是否值得用有限数据分别估计？** 后续研究因此转向可控制真值的独立决策数据，保留原项目接口，把状态表示本身作为研究对象。
+These results establish a working prototype and leave a more fundamental question: **which distinctions in history support prediction, and are they worth estimating separately from finite data?** The next study therefore turns to independent decisions with controlled ground truth, preserves the original interfaces, and studies state representation itself.
 
-证据 PAWM-B01–B03：[参考实验](../../../reports/reference_run.json)、[七模型结果](../../../reports/tables/metrics.csv)、[压缩记录](../../../reports/tables/fusion_compression_summary.csv)。
+Evidence PAWM-B01–B03: [reference experiment](../../../reports/reference_run.json), [seven-model results](../../../reports/tables/metrics.csv), [compression records](../../../reports/tables/fusion_compression_summary.csv).
 
-## 1. 第一个增量：检验“更多历史”是否真的提供更多信息
+## 1. First increment: test whether more history actually supplies more information
 
-最初检验的判断是：如果新增历史字段与动作无关，细分状态会分散样本；但如果动作依赖两个条件的交互，过度简化也会丢失必要信息。
+The initial hypothesis has two sides. If added history fields are irrelevant to the action, finer states disperse the observations. If the action depends on an interaction between two conditions, excessive simplification loses necessary information.
 
-为同时检验两种情况，构造单信号与 XOR 两种机制。输入是先于动作生成的独立二元变量，动作含 10% 固有噪声；比较只保留第一个条件、保留全部字段、复杂度惩罚选模、直接验证选模四种方法。候选为全部字段子集，最多 32 个，避免贪心搜索遗漏 XOR。
+Single-signal and XOR mechanisms test both sides. Inputs are independent binary variables generated before the action, which has 10% intrinsic noise. Four methods are compared: retain only the first condition, retain every field, select by a complexity penalty and validation, or select directly by validation. Candidates include every feature subset, at most 32, so greedy search cannot hide the XOR representation.
 
-首轮使用种子 0–4，训练量 100／300／1,000，验证量 500，测试量 2,000；分别提供两个或五个字段，共 60 组条件。状态概率统一采用加一平滑，惩罚项为参数数除以训练量，系数再由验证集选择。
+The pilot uses seeds 0–4, training sizes of 100, 300, and 1,000, 500 validation observations, and 2,000 test observations. It supplies either two or five fields, giving 60 conditions. All state probabilities use add-one smoothing. The penalty is parameter count divided by training size, and validation chooses the coefficient.
 
-在五字段、100 个训练样本时：
+With five fields and 100 training observations:
 
-| 机制 | 固定粗状态 NLL | 全部字段 NLL | 正则化 NLL | 直接验证 NLL |
+| Mechanism | Fixed coarse-state NLL | All-field NLL | Regularized NLL | Direct-validation NLL |
 |---|---:|---:|---:|---:|
-| 单信号 | .3407 | .4443 | .3413 | .3420 |
+| Single signal | .3407 | .4443 | .3413 | .3420 |
 | XOR | .7017 | .4346 | .3417 | .3403 |
 
-正则化在单信号中平均只需 2.4 个参数，在 XOR 中为 4 个；两者的完整模型均有 32 个参数。减少无关细分有效，同时必须保留交互。然而，XOR 中直接验证略好于正则化。首轮支持了表示选择的价值，尚未把收益归因于惩罚本身。
+Regularization uses an average of 2.4 parameters for the single signal and 4 for XOR, compared with 32 for either full model. Removing irrelevant subdivisions helps, provided interactions survive. Direct validation nevertheless performs slightly better on XOR. The pilot supports representation selection without attributing its benefit specifically to the penalty.
 
-固定表示的风险分解解释了这一取舍：简化造成的信息损失为条件互信息，概率估计误差随状态数增长。由此，下一步的问题从“是否应该选状态”转为“惩罚筛选究竟比直接验证多做了什么”。
+The fixed-representation risk decomposition explains the trade-off: information lost by simplification is conditional mutual information, while the probability-estimation bound grows with state count. The next question therefore changes from whether to select states to what penalty screening adds to direct validation.
 
-证据 PAWM-S01–S04：[首轮报告](../pilot_results.md)、[逐条件汇总](../pilot/summary.csv)、[固定表示分析](../theory.md)。结果固定于 `2eb5e5a`。
+Evidence PAWM-S01–S04: [pilot report](../pilot_results.md), [summary by condition](../pilot/summary.csv), [fixed-representation analysis](../theory.md). Results are fixed at `2eb5e5a`.
 
-## 2. 第二个增量：先消除评价噪声，再讨论微小选模收益
+## 2. Second increment: remove evaluation noise before interpreting small selection gains
 
-五个种子的有限测试集不足以区分接近的方法。一个具体例子是单信号、训练量 1,000、seed 2：有限测试集给出的正则化减直接验证差值为 +0.000298，精确总体风险却为 −0.000235。比较方向受测试抽样影响。
+Five seeds and a finite test set cannot reliably distinguish close methods. For the single signal with 1,000 training observations and seed 2, for example, the regularized-minus-direct-validation difference is +0.000298 on the finite test set but −0.000235 in exact population risk. Test sampling changes the direction of the comparison.
 
-补充实验保持算法、平滑和系数网格不变，使用新种子 100–129，训练量 100／1,000、验证量 20／100／500，共 360 组配对条件。先选定模型，再枚举全部 32 种上下文和两个动作结果，计算精确总体 NLL。这样去掉的是测试抽样误差，训练与验证误差仍然存在。
+The supplementary experiment keeps the algorithm, smoothing, and coefficient grid unchanged. It uses fresh seeds 100–129, training sizes of 100 and 1,000, and validation sizes of 20, 100, and 500, giving 360 paired conditions. Models are selected first; all 32 contexts and two action outcomes are then enumerated to compute exact population NLL. This removes test-sampling error while retaining training and validation error.
 
-12 个设置中，正则化平均参数数全部更小，平均风险在 11 个设置更低，但只有 4 个逐设置配对区间完全低于零。“验证越少，惩罚越有用”也没有形成统一规律。因此不能仅凭平均胜出次数宣布一般优势。
+Across the 12 settings, regularization selects fewer parameters on average in every setting and has lower mean risk in 11. Only four setting-specific paired intervals lie entirely below zero. Nor is there a uniform pattern that less validation makes the penalty more useful. The count of favorable means alone does not establish a general advantage.
 
-例如单信号、训练量 100、验证量 20，正则化平均 NLL 为 .343623，直接验证为 .350184；平均参数数分别为 3.33、6.07。这个具体优势需要进一步解释，而不是继续扩大相似实验。
+For the single signal with 100 training and 20 validation observations, mean NLL is .343623 for regularization and .350184 for direct validation; mean parameter counts are 3.33 and 6.07. This specific advantage calls for an explanation rather than more experiments of the same kind.
 
-证据 PAWM-V01–V03：[实验协议](../validation_protocol.json)、[精确风险比较](../validation_study/comparison.csv)、[结果说明](../validation_results.md)。协议提交 `9a51024`，结果提交 `92a351d`。
+Evidence PAWM-V01–V03: [protocol](../validation_protocol.json), [exact-risk comparison](../validation_study/comparison.csv), [results](../validation_results.md). Protocol commit `9a51024`; results commit `92a351d`.
 
-## 3. 第三个增量：把“选得更好”拆成两个相反的作用
+## 3. Third increment: separate two opposing effects behind better selection
 
-这一步使用上一轮同一批实验，增加数学诊断，没有另算一轮样本。记全部拟合模型为 $F$，惩罚路径保留的模型为 $P$。风险差可以精确写成
+This step adds a mathematical diagnostic to the preceding experiments; it does not draw another sample. Let $F$ be the full fitted bank and $P$ the models retained by the penalty path. Their selected-model risk difference is exactly
 
 ```math
-R(\widehat f_P)-R(\widehat f_F)=A+E_P-E_F,
+R(\widehat{f}_{P})-R(\widehat{f}_{F})=A+E_{P}-E_{F},
 ```
 
-其中 $A\geq0$ 是删掉好候选的代价，$E_P,E_F\geq0$ 分别是有限验证集在两个候选集合内的选择误差。筛选有用的条件是：选择误差减少得足够多，能抵消删除候选的代价。
+where $A\geq0$ is the cost of excluding useful candidates, and $E_{P},E_{F}\geq0$ are the selection errors caused by finite validation within the two pools. Screening helps when it reduces selection error enough to offset the exclusion cost.
 
-前述单信号设置给出
+The preceding single-signal setting gives
 
 ```math
 0.000455+0.008433-0.015449=-0.006561.
 ```
 
-同时发现了两个不同的失败原因。seed 100、训练量 100、验证量 500 中，差值 .003111 完全来自候选限制；seed 126、训练量 100、验证量 100 中，两种方法都选择 8 参数模型，却分别得到 .374889 和 .353937 的总体 NLL。后一例的限制代价为零，失败来自保留集合内的验证选择。
+The diagnostics also distinguish two failure modes. With seed 100, 100 training observations, and 500 validation observations, the .003111 difference comes entirely from candidate restriction. With seed 126, 100 training observations, and 100 validation observations, both methods choose eight-parameter models, yet their population NLL values are .374889 and .353937. In the latter case, restriction cost is zero: the failure is validation selection within the retained pool.
 
-**同样复杂度下仅保留训练损失最小的表示，可能过早删除有价值的选择。** 这个具体诊断引出了下一项算法尝试；它并不预先保证扩大候选一定改善最终结果。
+**Keeping only the lowest-training-loss representation at each complexity can discard a useful alternative too early.** This concrete diagnosis motivates the next algorithmic experiment, without establishing in advance that a larger pool will improve the final choice.
 
-证据 PAWM-D01–D04：[选择误差分析](../selection_theory.md)、[逐次风险分解](../validation_study/diagnostics.csv)、[反例原始指标](../validation_study/metrics.csv)。
+Evidence PAWM-D01–D04: [selection-error analysis](../selection_theory.md), [risk decompositions by run](../validation_study/diagnostics.csv), [raw counterexample metrics](../validation_study/metrics.csv).
 
-## 4. 第四个增量：扩大同复杂度候选，结果没有支持替换原方法
+## 4. Fourth increment: retaining more candidates does not justify replacing the original method
 
-Top-2 在原惩罚路径访问到的每个复杂度下保留两个训练损失最小的模型。待检验的判断是：少量增加候选能否减少删除代价，同时不过度放大验证选择误差。
+Top-2 retains the two lowest-training-loss models at each complexity visited by the original penalty path. It tests whether a small expansion can reduce exclusion cost without increasing validation selection error too much.
 
-新实验使用种子 200–229，训练量 50／100／300／1,000／3,000，验证量固定 100，共 300 个配对条件。除原分布外，还把三个无关字段的出现概率从 .5 改为 .8，并评价八个无关字段组中最大的风险。
+The experiment uses fresh seeds 200–229, training sizes of 50, 100, 300, 1,000, and 3,000, and a fixed validation size of 100, giving 300 paired conditions. In addition to the original distribution, it changes the occurrence probability of each of the three irrelevant fields from .5 to .8 and evaluates the largest risk among the eight irrelevant-feature groups.
 
-Top-2 相对原方法，10 个设置的原分布平均风险为 **3 个更低、1 个相同、6 个更高**。扩大候选仅在 2/300 个条件降低了删除代价，而且这两次最终模型都没有改变：新增的好模型没有被验证集选中。总体有 50 次改变选择，其中 14 次风险下降、36 次上升。
+Relative to the original method, Top-2 has lower mean risk on the original distribution in **three of ten settings, the same risk in one, and higher risk in six**. Expansion reduces exclusion cost in only 2/300 conditions, and neither changes the final model: validation does not select the newly available better model. Overall, it changes 50 choices, with risk falling in 14 and rising in 36.
 
-包含关系保证 $P_1\subseteq P_2$，因此删除代价不会增加；但
-
-```math
-R(\widehat f_2)-R(\widehat f_1)=(A_2-A_1)+(E_2-E_1)
-```
-
-中的第二项不受这一包含关系控制。实验否定了“少量多留候选就能改进原方法”的判断。Top-2 保留为消融，原惩罚筛选继续作为主方法。
-
-同一轮也明确了已有优势的归属：达到预设超额 NLL .01 的样本量，状态选择在单信号／XOR 中为 300／1,000，全特征为 3,000／3,000；直接验证也达到相同阈值。因此这是表示选择的共同收益。验证量 1,000 时，原筛选法只评价 3 个候选，直接验证为 32 个，本机总耗时中位数减少 58.7%；全部候选的训练仍然保留指数复杂度。
-
-预测风险下降也不等于恢复最小结构。训练量达到 3,000 时，原方法的平均参数数仍为 12.67／13.20，高于两种机制实际需要的 2／4。固定大小的验证集仍可能保留额外区别。
-
-证据 PAWM-X01–X06：[完整负面结果](../expansion_results.md)、[配对比较](../expansion_study/comparison.csv)、[样本效率](../expansion_study/sample_efficiency.csv)、[独立计时](../expansion_runtime/runtime_summary.csv)。协议提交 `7527e17`，结果提交 `3f22254`。
-
-## 5. 第五个增量：回到主方法，区分两种噪声
-
-扩大候选没有解决问题后，研究转向原方法的作用条件：减少无关状态是否同时改善小样本精度、估计波动和抗噪能力？
-
-种子 300–329，训练量 100／1,000，验证量 100；额外训练标签错误率与部署输入错误率分别取 0／.1／.2。每个模型先按正常记录的验证集选定，再评价输入扰动，共 360 个拟合条件、36 个设置、5,400 条结果。
-
-100 个训练样本、无附加错误时，相对全特征模型，正则化的超额 NLL 分别降低 **89.7%／84.2%**，跨种子标准差降低 **61.9%／48.1%**，平均参数数从 32 降为 2.27／4.27。输入正常时，八个加入训练标签错误的设置都表现出更小的风险增幅。
-
-但部署输入错误带来了相反现象：全部 24 个非零输入扰动设置，相对全特征模型的风险增幅反而更大。XOR、100 样本、20% 输入错误时，正则化 NLL 为 .86059，全特征为 .70896。更充分地学到正常规律，也意味着在规律受到破坏时可能更自信地出错。
-
-这不是状态表示应当重新变复杂的证据。它指出了另一个自由度：**表示决定哪些信息进入模型，概率的极端程度决定模型相信这些信息多少。** 因此下一步保持状态和计数不变，只研究概率收缩。
-
-证据 PAWM-R01–R05：[多维结果](../multidimensional_results.md)、[逐设置比较](../robustness_study/comparison.csv)、[噪声作用分析](../robustness_theory.md)。协议提交 `ce32482`，结果提交 `6a8e1cf`。
-
-## 6. 第六个增量：只增加一个置信度系数
-
-在已选状态模型上增加
+The inclusion $P_{1}\subseteq P_{2}$ guarantees that restriction cost cannot increase. However, it does not control the second term in
 
 ```math
-q_\lambda=(1-\lambda)q+\lambda/K.
+R(\widehat{f}_{2})-R(\widehat{f}_{1})=(A_{2}-A_{1})+(E_{2}-E_{1}).
 ```
 
-检验的判断是：适量收缩能否用较小的正常精度代价换取较大的输入抗扰动收益？目标取正常验证损失和预设扰动验证损失各半；枚举输入翻转计算经验期望，仍使用原来的 100 条验证记录。另设正常数据校准、全特征加相同校准、直接验证加相同校准作为对照。
+The experiment does not support the hypothesis that retaining a few more candidates improves the original method. Top-2 remains an ablation, and the original penalty screening remains the main method.
 
-种子 400–429，训练量与标签错误网格延续上一轮，固定参考输入错误率 .2，共 360 个拟合、7,560 条部署评价、2,520 条混合评价。
+This stage also clarifies which benefits are shared. Reaching the prespecified excess-NLL target of .01 requires 300/1,000 observations for state selection in the single-signal/XOR tasks, compared with 3,000/3,000 for the all-feature model. Direct validation reaches the same thresholds, making this a common benefit of representation selection. With 1,000 validation observations, the original screened method evaluates three candidates rather than 32, reducing median total runtime on the measured machine by 58.7%. Training the full bank retains exponential complexity.
 
-相对原状态模型，12 个固定混合设置为 **10 个改善、1 个相同、1 个轻微变差**；相对全特征加相同校准，12 个均改善。无额外标签错误的四个设置，混合超额风险降低 87.67%–97.12%。对应的代价是正常输入风险在 11 个设置升高、1 个相同。相对直接验证后校准，也保留了两个均值不利的设置。
+Lower prediction risk does not imply recovery of the minimal structure. Even with 3,000 training observations, the original method has mean parameter counts of 12.67/13.20, above the 2/4 needed by the two mechanisms. A fixed-size validation set can still retain unnecessary distinctions.
 
-其中一次 XOR、100 样本、20% 额外标签错误的拟合选中了空状态。置信度层只能调整已有概率，不能找回第一层已经丢弃的必要信息。这一案例保留了两层方法各自负责什么的清楚边界。
+Evidence PAWM-X01–X06: [complete negative results](../expansion_results.md), [paired comparison](../expansion_study/comparison.csv), [sample efficiency](../expansion_study/sample_efficiency.csv), [separate timing study](../expansion_runtime/runtime_summary.csv). Protocol commit `7527e17`; results commit `3f22254`.
 
-凸标量目标解释了求解的简洁性；理想模型中，正常风险的增加从二阶开始，扰动风险的下降从一阶开始。所有内点解用 20 次二分达到系数区间宽度低于 $10^{-6}$。全部系数小于 1，因此不改变同一基础模型的动作排序，改善的是概率质量与 NLL。
+## 5. Fifth increment: return to the main method and distinguish two kinds of noise
 
-这一轮形成“状态选择＋置信度收缩”的两层方法。它同时留下新问题：各半的目标为什么合适？怎样表达正常精度和抗扰动的不同需求？
+After candidate expansion fails to resolve the problem, the study examines the conditions under which the original method helps. Does removing irrelevant states improve small-sample accuracy, estimation variability, and noise tolerance together?
 
-证据 PAWM-C01–C07：[置信度结果](../confidence_results.md)、[混合比较](../confidence_study/mixture_comparison.csv)、[凸优化推导](../confidence_theory.md)、[计算成本](../confidence_runtime/runtime_summary.csv)。协议提交 `12f29cf`，结果提交 `1d2cdbc`。
+This stage uses seeds 300–329, training sizes of 100 and 1,000, and 100 validation observations. Additional training-label error and deployment-input error independently take rates of 0, .1, and .2. Each model is first selected using clean validation records and then evaluated under input perturbation. There are 360 fitting conditions, 36 settings, and 5,400 result rows.
 
-## 7. 第七个增量：把取舍偏好与真实环境分开
+With 100 training observations and no additional error, regularization reduces excess NLL by **89.7%/84.2%** relative to the all-feature model in the single-signal/XOR tasks. Standard deviation across seeds falls by **61.9%/48.1%**, and mean parameter counts drop from 32 to 2.27/4.27. With clean inputs, all eight settings containing additional training-label error have a smaller risk increase.
 
-用 $\beta$ 表示校准目标对扰动的权重，用 $\gamma$ 表示评价环境的实际扰动占比。比较必须固定同一个 $\gamma$，不能把每种方法放到它各自最合适的环境里。
+Deployment-input error produces the opposite pattern: risk increases more than for the all-feature model in all 24 nonzero input-perturbation settings. For XOR with 100 observations and 20% input error, regularized NLL is .86059, compared with .70896 for the all-feature model. Learning the clean rule more accurately can also mean being more confidently wrong when that rule is disturbed.
 
-主实验在 `ae25731` 固定六档 $\beta=0,.1,.25,.5,.75,1$。种子 500–529，训练量 100／1,000，标签错误率 0／.2，验证量 100；另评价超出校准参考的 .3 输入扰动。共 240 个基础拟合、1,920 个预测器及 9,600 条混合评价。
+This does not show that the state representation should become more complex again. It identifies another degree of freedom: **the representation determines which information enters the model; the extremity of its probabilities determines how much the model trusts that information.** The next step therefore holds states and counts fixed and studies probability shrinkage alone.
 
-理论上，两项固定经验 NLL 的加权最优解构成有序取舍：增加 $\beta$，正常经验损失不减，扰动经验损失不增。240 条路径均满足这一关系。但总体风险中仍有 17 条路径出现局部正常风险下降，28 条出现局部扰动风险上升；经验目标的有序性没有消除有限验证误差。
+Evidence PAWM-R01–R05: [multidimensional results](../multidimensional_results.md), [comparisons by setting](../robustness_study/comparison.csv), [noise-mechanism analysis](../robustness_theory.md). Protocol commit `ce32482`; results commit `6a8e1cf`.
 
-在无额外标签错误的 20 个实际混合环境设置中，$\beta=\gamma$ 均取得六档候选中的最低平均风险；包含标签错误时为 34/40。这是固定候选的事后描述，不是用总体风险选择部署参数。作为使用例子，正常验证 NLL 预算 .01 的规则在 240 次选择中全部满足经验约束，但只有 211 次同时满足总体约束。
+## 6. Sixth increment: add only one confidence coefficient
 
-实现上，六档路径共享一次概率缓存，预测调用从 2,100 次减到 400 次；得到的六个系数与逐档重建完全相同。训练量 1,000 时，总耗时从 62.45 ms 降到 52.84 ms。效率增量来自复用计算，没有改变统计目标。
-
-路径已经能显示取舍，但仅展示参数曲线还不足以解释算法。研究于是进一步问：**是否存在不随任务名称或参考扰动强度改变的共同概率尺度？**
-
-证据 PAWM-T01–T06：[取舍报告](../tradeoff_results.md)、[路径诊断](../tradeoff_study/path_diagnostics.csv)、[相同环境比较](../tradeoff_study/mixture_comparison.csv)、[共享缓存计时](../tradeoff_runtime/runtime_summary.csv)。
-
-## 8. 第八个增量：用决策规律的翻转率解释同一条路径
-
-设参考噪声使决策规律翻转的概率为 $\delta$，定义有效翻转率 $u=\beta\delta$。单信号中 $\delta=\rho$，XOR 中 $\delta=2\rho(1-\rho)$。这些映射由通道和规律事先确定，不从结果拟合斜率或缩放横轴。
-
-对称二分类通道把概率差乘以 $1-2u$，均匀收缩把概率差乘以 $1-\lambda$。匹配正常条件概率的基础模型因此给出
+The selected state model receives the correction
 
 ```math
-\lambda^*=2u.
+q_{\lambda}=(1-\lambda)q+\lambda/K.
 ```
 
-这把置信度层解释为匹配决策信号的衰减。对称多分类通道同样可以用一个系数表示；具有不同衰减方向或偏置的通道，则需要保留更丰富的算子结构。
+The hypothesis is that moderate shrinkage can exchange a small cost in clean probability quality for a larger benefit under input perturbation. The objective gives equal weight to clean validation loss and prespecified perturbed validation loss. Enumerating input flips computes the empirical expectation using the same 100 validation records. Controls include clean-data calibration, the all-feature model with the same calibration, and direct validation with the same calibration.
 
-机制协议 `ef95474` 在主实验数值分析前单独固定。新种子 600–629，训练量 100／1,000，参考输入错误率 .1／.2／.3；固定五个 $u$ 值，并按 $\beta=u/\delta$ 计算权重。每个基础模型的全部 15 个点先固定再评价，共 120 个拟合、1,800 条结果、600 组跨通道比较。
+This stage uses seeds 400–429, continues the preceding training-size and label-error grids, and fixes reference input error at .2. It produces 360 fits, 7,560 deployment evaluations, and 2,520 mixture evaluations.
 
-在四个正 $u$ 值下，同一模型、同一 $u$ 的收缩系数跨通道极差，四种任务／样本量条件的平均值仅为 .000111–.000351；对应混合 NLL 极差平均值为 .00000373–.00001760。稳定性很强，但实测系数并非精确等于理想直线：$u=.1$ 时，1,000 样本的单信号／XOR 均值为 .1878／.1838，而理想值为 .2。
+Relative to the original state model, the 12 fixed mixture settings contain **ten improvements, one tie, and one small deterioration**. All 12 improve on the all-feature model with the same calibration. In the four settings without additional label error, mixture excess risk falls by 87.67%–97.12%. The corresponding cost is higher clean-input risk in 11 settings and a tie in one. Two settings also retain unfavorable mean comparisons against calibration after direct validation.
 
-另对四种固有错误率做 120 个理想条件检查，系数最大误差为 $4.77\times10^{-7}$。理想检查验证推导和求解器，独立样本实验验证学习结果在共同概率尺度上的稳定性，两类证据分别保留。
+One fit for XOR with 100 observations and 20% additional label error selects the empty state. The confidence layer can adjust existing probabilities but cannot recover necessary information already discarded by the first stage. This case makes the responsibilities of the two stages explicit.
 
-研究由此得到一个带明确条件的解释：**状态选择控制表示自由度；置信度收缩匹配噪声对决策信号的衰减。** 已知规律与对称通道提供了这个解释；未知真实工作流中如何识别通道，尚未在本轮实现。
+The convex scalar objective explains the simple solver. In the ideal model, the clean-risk increase starts at second order and the perturbed-risk decrease at first order. Every interior solution reaches coefficient bracket width below $10^{-6}$ after 20 bisections. All fitted coefficients are below 1, preserving the action ranking of each base model; the improvements concern probability quality and NLL.
 
-证据 PAWM-U01–U06：[机制协议](../mechanism_protocol.json)、[算子推导](../tradeoff_mechanism.md)、[同有效翻转率的稳定性](../mechanism_study/invariance.csv)、[实测偏差](../mechanism_study/summary.csv)、[理想检查](../mechanism_study/ideal_checks.csv)。主取舍与独立机制结果固定于 `a439c80`。
+This stage establishes the two-stage method of state selection plus confidence shrinkage. It also raises a new question: why use equal weights, and how should different requirements for clean probability quality and perturbation tolerance be expressed?
 
-## 当前形成的研究成果
+Evidence PAWM-C01–C07: [confidence results](../confidence_results.md), [mixture comparison](../confidence_study/mixture_comparison.csv), [convex-optimization derivation](../confidence_theory.md), [computation](../confidence_runtime/runtime_summary.csv). Protocol commit `12f29cf`; results commit `1d2cdbc`.
 
-这条路径形成了三个相互关联的认识：把工作流状态的复杂度问题化为信息损失与估计误差的取舍；用精确风险分解识别同一状态算法中候选筛选的收益和失败；把新增的概率收缩层连接到凸取舍结构和噪声通道的信号衰减。
+## 7. Seventh increment: separate trade-off preference from the actual environment
 
-原状态算法、未成功的 Top-2、两层置信度方案、各轮协议和全部结果共同构成研究记录。当前方法的优势有明确比较对象：相对全特征表示更省样本，相对全候选验证减少验证计算，在指定输入噪声下改善概率质量。正常精度代价、有限验证误差、状态遗漏案例和通道结构条件，解释了这些优势何时成立，也界定了下一步应研究的问题。
+Let $\beta$ be the perturbation weight in the calibration objective and $\gamma$ the actual perturbed-environment fraction in evaluation. Comparisons must hold $\gamma$ fixed, rather than give every method its own most favorable environment.
+
+The main experiment fixes six weights, $\beta=0,.1,.25,.5,.75,1$, at `ae25731`. It uses seeds 500–529, training sizes of 100 and 1,000, label-error rates of 0 and .2, and 100 validation observations. It also evaluates input error .3, beyond the calibration reference. There are 240 base fits, 1,920 predictors, and 9,600 mixture evaluations.
+
+Theoretically, weighted optima of two fixed empirical NLL functions form an ordered trade-off: increasing $\beta$ cannot reduce clean empirical loss or increase perturbed empirical loss. All 240 paths satisfy this relation. Population risk nevertheless has local clean-risk decreases on 17 paths and local perturbed-risk increases on 28. Ordering of the empirical objective does not remove finite-validation error.
+
+In all 20 actual mixture settings without additional label error, $\beta=\gamma$ attains the lowest mean risk among the six candidates; including label error gives 34/40. This describes the fixed candidates after evaluation, rather than selecting deployment parameters using population risk. As an operating example, a clean-validation NLL budget of .01 satisfies the empirical constraint in all 240 selections, but the population constraint in only 211.
+
+In the implementation, six weights share one probability cache, reducing prediction calls from 2,100 to 400. All six coefficients are identical to those obtained by rebuilding each cache. With 1,000 training observations, total runtime falls from 62.45 ms to 52.84 ms. Reusing computation supplies the efficiency gain without changing the statistical objective.
+
+The path now displays a trade-off, but a parameter curve alone does not explain the algorithm. The next question is therefore: **is there a common probability scale that remains meaningful across tasks and reference perturbation strengths?**
+
+Evidence PAWM-T01–T06: [trade-off report](../tradeoff_results.md), [path diagnostics](../tradeoff_study/path_diagnostics.csv), [comparisons in the same environment](../tradeoff_study/mixture_comparison.csv), [shared-cache timing](../tradeoff_runtime/runtime_summary.csv).
+
+## 8. Eighth increment: explain the path through the probability of rule reversal
+
+Let $\delta$ be the probability that reference noise reverses the decision rule, and define effective reversal probability $u=\beta\delta$. For the single signal, $\delta=\rho$; for XOR, $\delta=2\rho(1-\rho)$. The channel and rule determine these mappings in advance, without fitting a slope or rescaling the horizontal axis from observed results.
+
+A symmetric binary channel multiplies the probability contrast by $1-2u$; uniform shrinkage multiplies it by $1-\lambda$. A base model matched to the clean conditional probabilities therefore gives
+
+```math
+\lambda^{*}=2u.
+```
+
+This interprets confidence control as matching attenuation of the decision signal. A symmetric multiclass channel also admits a one-coefficient representation. Channels with distinct attenuation directions or bias require a richer operator structure.
+
+The mechanism protocol, `ef95474`, is frozen separately before numerical analysis of the main experiment. It uses fresh seeds 600–629, training sizes of 100 and 1,000, and reference input-error rates of .1, .2, and .3. Five $u$ values are fixed, and weights are calculated as $\beta=u/\delta$. All 15 points for each base model are fixed before evaluation. The experiment produces 120 fits, 1,800 result rows, and 600 cross-channel comparisons.
+
+At the four positive $u$ values, the mean within-model range of shrinkage coefficients across channels is only .000111–.000351 across the four task/sample-size settings. The corresponding mean range of mixture NLL is .00000373–.00001760. This is strong stability, but the fitted coefficients do not lie exactly on the ideal line: at $u=.1$, means with 1,000 observations are .1878/.1838 for the single-signal/XOR tasks, compared with the ideal .2.
+
+A separate set of 120 ideal-condition checks covers four intrinsic error rates and gives maximum coefficient error $4.77\times10^{-7}$. The ideal checks validate the derivation and solver. The independent-sample experiment tests stability of the learned result on the common probability scale. These remain distinct forms of evidence.
+
+The resulting explanation has explicit conditions: **state selection controls representation freedom; confidence shrinkage matches the attenuation of the decision signal by noise.** Known rules and symmetric channels make this interpretation possible. Identifying the channel in an unknown real workflow is not implemented in this study.
+
+Evidence PAWM-U01–U06: [mechanism protocol](../mechanism_protocol.json), [operator derivation](../tradeoff_mechanism.md), [stability at equal effective reversal probabilities](../mechanism_study/invariance.csv), [measured departures](../mechanism_study/summary.csv), [ideal checks](../mechanism_study/ideal_checks.csv). The main trade-off and independent mechanism results are fixed at `a439c80`.
+
+## The research outcome so far
+
+The sequence connects three ideas: state complexity becomes a trade-off between information loss and estimation error; an exact risk decomposition identifies benefits and failures of candidate screening within the same state algorithm; and the new probability-shrinkage layer connects convex trade-offs to attenuation by a noise channel.
+
+The original state algorithm, the unsuccessful Top-2 extension, the two-stage confidence method, and every stage's protocol and results together constitute the research record. Each current advantage has a defined comparison: lower sample requirements than an all-feature representation, less validation computation than full-bank validation, and better probability quality under specified input noise. The cost in clean probability quality, finite-validation error, state-omission example, and channel assumptions explain when those advantages hold and identify the next questions.

@@ -3,9 +3,48 @@
   "status": "passed",
   "baseline_commit": "38560bdbfdc5c635421f4c607dc09e77ecc1d4be",
   "research_snapshot": "a439c80bd393fbc0e15aa7804f48df4ed1724b93",
-  "inspected_head": "a439c80bd393fbc0e15aa7804f48df4ed1724b93",
+  "inspected_head": "a5166c36210cfeab00c932fb6c15e260961f2f08",
   "baseline_files_unchanged": 76,
-  "research_snapshot_files_unchanged": 240,
+  "research_snapshot_files_unchanged": 234,
+  "research_snapshot_files_translated": 6,
+  "translations": [
+    {
+      "path": "research/state_regularization/pilot_results.md",
+      "original_blob": "b84524c366a54656236f574cb5fbbd553cf3803e",
+      "english_blob": "4b4acfefb81ad0c480017d77ee534a9a993efc37",
+      "commit_state": "pending"
+    },
+    {
+      "path": "research/state_regularization/validation_results.md",
+      "original_blob": "886962916808bdc241a337469cf2a72160186903",
+      "english_blob": "702758ef18a710ebcbcd2054908eb8ba00ed1ff6",
+      "commit_state": "pending"
+    },
+    {
+      "path": "research/state_regularization/expansion_results.md",
+      "original_blob": "61b2e288b4f58ff7ecd4ab91a4a783e1a135f794",
+      "english_blob": "04edb24dd04c4b5bcb32f520d35d64db716823bb",
+      "commit_state": "pending"
+    },
+    {
+      "path": "research/state_regularization/multidimensional_results.md",
+      "original_blob": "b80fd02f1b56ce694e14b1ba7627068e980f1ec5",
+      "english_blob": "5517c73352591617ef4699280d06334385379a67",
+      "commit_state": "pending"
+    },
+    {
+      "path": "research/state_regularization/confidence_results.md",
+      "original_blob": "d1e49bd69313a14f82ac087d5b90b13770996337",
+      "english_blob": "b796710922af7bf8736339bce5b6aad018a6b3af",
+      "commit_state": "pending"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_results.md",
+      "original_blob": "22389a981b1ab71f3be6e3f23c6d46022bb4376c",
+      "english_blob": "df59c0f69b27a7ed9dbaba7ed3b8d36027fadb48",
+      "commit_state": "pending"
+    }
+  ],
   "navigation_exception": "research/state_regularization/README.md",
   "stages": [
     {
@@ -268,10 +307,10 @@
   },
   "tests": {
     "status": "passed",
-    "tests": 252,
+    "tests": 262,
     "failures": 0,
     "errors": 0,
     "skipped": 0,
-    "seconds": 11.209
+    "seconds": 23.236
   }
 }

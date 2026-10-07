@@ -1,72 +1,72 @@
-# PAWM：取舍曲线的概率机制与稳定性
+# PAWM: probability mechanisms and stability of the tradeoff path
 
-本轮得到的核心结果是：**置信度正则化可以解释为匹配噪声通道对决策信号的衰减。** 对称二分类通道给出事先确定的关系 $\lambda^*=2u$；独立实验中，在相同有效规律翻转率 $u$ 下改变参考噪声强度，得到的收缩路径近乎重合。这个共同概率尺度，比单独比较某个权重的优劣更能解释算法。
+**Confidence regularization can be understood as matching the attenuation of a decision signal by a noise channel.** A symmetric binary channel gives the predetermined relation $\lambda^*=2u$. In an independent experiment, shrinkage paths nearly coincide when reference noise strength changes while the effective rule-flip probability $u$ stays fixed. This common probability scale explains the algorithm more directly than ranking individual weights.
 
-## 1. 两个控制量各自表示什么
+## 1. Two distinct control quantities
 
-固定状态表示和已拟合概率后，置信度层为
+With the state representation and fitted probabilities fixed, the confidence layer is
 
 ```math
 q_\lambda(a\mid s)=(1-\lambda)q(a\mid s)+\lambda/K.
 ```
 
-$\lambda$ 决定预测向均匀分布收缩多少。另一个系数 $\beta$ 决定正常和扰动验证损失的权重：
+The coefficient $\lambda$ controls shrinkage toward the uniform distribution. A second coefficient, $\beta$, weights normal and corrupted validation losses:
 
 ```math
 \lambda_\beta\in\arg\min_{0\leq\lambda\leq1}
 \{(1-\beta)C(\lambda)+\beta P(\lambda)\}.
 ```
 
-$\beta$ 是目标偏好。若目标对应正常与扰动环境的混合，它也可以解释为设计时假定的扰动环境占比；实际占比另记为 $\gamma$，评价时两者独立变化。
+The weight $\beta$ expresses the objective's preference. When the objective represents a mixture of normal and corrupted environments, it can also represent the assumed fraction of the corrupted environment at design time. The actual fraction is denoted separately by $\gamma$; the two vary independently during evaluation.
 
-更直接的概率量是 $u=\beta\delta$，其中 $\delta$ 表示参考输入噪声使决策规律翻转的概率。单信号中 $\delta=\rho$，双位 XOR 中 $\delta=2\rho(1-\rho)$。同样的逐位错误率，对不同决策规律造成的破坏并不相同。
+A more direct probability quantity is $u=\beta\delta$, where $\delta$ is the probability that reference input noise flips the decision rule. For a single signal, $\delta=\rho$; for two-bit XOR, $\delta=2\rho(1-\rho)$. The same per-bit error rate does not disrupt every decision rule equally.
 
-## 2. 三层可以区分的数学结论
+## 2. Three mathematical statements with different scopes
 
-**一般的取舍结构。** 对任意固定的正概率模型、动作数和固定扰动分布，两个 NLL 关于 $\lambda$ 都是凸函数。增加 $\beta$ 时，精确最优解的正常验证损失不减、扰动验证损失不增。内部移动路径满足
+**General tradeoff structure.** For any fixed model with positive probabilities, any action count, and a fixed corruption distribution, both NLL objectives are convex in $\lambda$. As $\beta$ increases, an exact optimum's normal validation loss cannot decrease, and its corrupted validation loss cannot increase. A moving interior path satisfies
 
 ```math
 \frac{dP}{dC}=-\frac{1-\beta}{\beta}.
 ```
 
-例如 $\beta=0.25$ 对应边际上用一单位正常损失交换三单位扰动损失下降。这种边际含义由目标函数决定，不需要拟合实验曲线。
+For example, $\beta=0.25$ corresponds locally to exchanging one unit of additional normal loss for three units of reduced corrupted loss. This marginal interpretation follows from the objective, without fitting an experimental curve.
 
-**对称噪声下的信号衰减。** 二分类中，均匀收缩把两类的概率差乘以 $1-\lambda$。有效规律翻转率为 $u$ 的对称通道则把该差乘以 $1-2u$。当基础模型匹配正常条件概率时，二者匹配给出
+**Signal attenuation under symmetric noise.** In binary classification, uniform shrinkage multiplies the difference between the two class probabilities by $1-\lambda$. A symmetric channel with effective rule-flip probability $u$ multiplies the same difference by $1-2u$. If the base model matches the normal conditional probabilities, matching the two gives
 
 ```math
 \boxed{\lambda^*=2u=2\beta\delta.}
 ```
 
-这一关系不依赖正常条件下的固有错误率 $e$，只需 $e<1/2$；因此不能用一条随结果调整的斜率代替它。在本项目的均匀输入机制中，固定同一种决策规律后，相同 $u$ 对应相同的总体联合分布，所以任意固定预测器面对这些等效通道的总体混合风险相同。有限验证集产生的校准差异，需要单独测量。
+This relation is independent of intrinsic clean error $e$, provided $e\lt 1/2$. Its slope is predetermined, not adjusted to the observed results. Under the project's uniform-input mechanisms, fixing the decision rule and $u$ fixes the population joint distribution. Any fixed predictor therefore has the same population mixture risk under these equivalent channels. Differences in coefficients fitted to finite validation samples must be measured separately.
 
-**环境判断误差的代价。** 理想模型令 $e_\beta=e+(1-2e)\beta\delta$。设计权重为 $\beta$、实际环境占比为 $\gamma$ 时，超额风险恰为
+**Cost of environment mismatch.** For the ideal model, let $e_\beta=e+(1-2e)\beta\delta$. When the design weight is $\beta$ and the actual environment fraction is $\gamma$, excess risk is exactly
 
 ```math
 R_\gamma(\beta)-h(e_\gamma)
-=D_{\mathrm{KL}}\!\left(\operatorname{Bern}(e_\gamma)
-\,\|\,\operatorname{Bern}(e_\beta)\right).
+=D_{\mathrm{KL}}\!\left(\mathrm{Bern}(e_\gamma)
+\,\|\,\mathrm{Bern}(e_\beta)\right).
 ```
 
-匹配点附近的代价是 $O((\beta-\gamma)^2)$。这给出了工作点偏差的连续、可解释代价，而不是要求某个常数权重永远最好。一般凸取舍结构与对称通道的精确关系具有不同适用范围；非对称或状态相关的通道需要保留其偏置和不同衰减方向，不能都压成同一条 $\lambda=2u$ 直线。见[机制推导](tradeoff_mechanism.md)与[完整取舍分析](tradeoff_theory.md)。
+Near the matching point, the cost is $O((\beta-\gamma)^2)$. This supplies a continuous, interpretable cost of choosing the wrong working point, without requiring one constant weight to be best everywhere. General convex tradeoff ordering and the exact symmetric-channel relation have different scopes. Asymmetric or state-dependent channels require their biases and different attenuation directions to be retained; they cannot all reduce to $\lambda=2u$. See the [mechanism derivation](tradeoff_mechanism.md) and [full tradeoff analysis](tradeoff_theory.md).
 
-## 3. 独立检验：同一种破坏程度是否得到同一种收缩
+## 3. Independent test: equal disruption, equal shrinkage?
 
-机制协议在 `ef95474` 固定，当时尚未查看主实验结果数值。另取种子 600–629，使用两种任务、训练量 100／1,000、100 条验证记录，参考输入错误率 10%／20%／30%，有效规律翻转率固定为 $u=0,0.025,0.05,0.075,0.1$。权重完全按 $\beta=u/\delta$ 事先计算，未使用拟合斜率、截距或结果驱动的横轴缩放。共 120 个基础拟合、1,800 个预测器和 600 个同模型／同 $u$ 的跨通道比较组。
+The mechanism protocol was fixed in `ef95474` before numerical outcomes of the main study were inspected. It uses fresh seeds 600–629, two tasks, training sizes 100 and 1,000, and 100 validation records. Reference input-error rates are 10%, 20%, and 30%, with effective rule-flip probabilities fixed at $u=0,0.025,0.05,0.075,0.1$. Weights are calculated in advance from $\beta=u/\delta$; no fitted slope, intercept, or outcome-dependent horizontal rescaling is used. The design contains 120 base fits, 1,800 predictors, and 600 within-model, same-$u$ cross-channel comparison groups.
 
-**跨通道稳定性很强。** 对四个正 $u$ 值，在每个模型内部比较三个参考通道：
+**Cross-channel stability is strong.** For each of the four positive $u$ levels, three reference channels are compared within each model:
 
-| 任务 | 训练量 | 收缩系数跨通道极差的平均值 | 最大极差 | 同一混合分布下 NLL 极差的平均值 |
+| Task | Training size | Mean cross-channel coefficient range | Maximum range | Mean NLL range under the same mixture distribution |
 |---|---:|---:|---:|---:|
-| 单信号 | 100 | 0.000111 | 0.004834 | 0.00000373 |
-| 单信号 | 1,000 | 0.000351 | 0.003842 | 0.00001760 |
+| Single signal | 100 | 0.000111 | 0.004834 | 0.00000373 |
+| Single signal | 1,000 | 0.000351 | 0.003842 | 0.00001760 |
 | XOR | 100 | 0.000259 | 0.001940 | 0.00001560 |
 | XOR | 1,000 | 0.000154 | 0.000984 | 0.00000950 |
 
-各行平均覆盖 30 个种子与四个正暴露水平，共 120 组；零暴露时三个通道给出的解完全相同。全部 120 个基础表示保留必要特征。
+Each row averages over 30 seeds and four positive exposure levels, totaling 120 groups. At zero exposure, all three channels give exactly the same solution. Every one of the 120 base representations retains the necessary features.
 
-**稳定性与绝对精度分别看。** 训练量 1,000 时，对三个参考通道和 30 个种子取均值：
+**Stability and absolute accuracy are distinct.** At training size 1,000, averaging over three reference channels and 30 seeds gives:
 
-| 有效规律翻转率 $u$ | 理想 $2u$ | 单信号实测 $\lambda$ | XOR 实测 $\lambda$ |
+| Effective rule-flip probability $u$ | Ideal $2u$ | Observed single-signal $\lambda$ | Observed XOR $\lambda$ |
 |---:|---:|---:|---:|
 | 0 | 0 | 0.0260 | 0.0240 |
 | 0.025 | 0.05 | 0.0521 | 0.0488 |
@@ -74,19 +74,19 @@ R_\gamma(\beta)-h(e_\gamma)
 | 0.075 | 0.15 | 0.1372 | 0.1337 |
 | 0.10 | 0.20 | 0.1878 | 0.1838 |
 
-有限样本曲线在共同概率尺度上稳定，但并非每个系数都精确等于理想值。例如零暴露时仍有约 0.024–0.026 的平均收缩；基础概率估计与固定 100 条验证记录的误差都保留在实测中。$u=0.1$ 时，训练量从 100 到 1,000，单信号均值由 0.1516 到 0.1878，XOR 由 0.1478 到 0.1838，向理想值 0.2 靠近；跨通道稳定性和这种绝对偏差是两个不同指标。
+Finite-sample paths are stable on the common probability scale, but their coefficients do not all equal the ideal values. Mean shrinkage at zero exposure is still approximately 0.024–0.026. Both base-probability estimation and the fixed 100-record validation sample contribute to the observed deviations. At $u=0.1$, increasing training size from 100 to 1,000 moves the single-signal mean from 0.1516 to 0.1878 and the XOR mean from 0.1478 to 0.1838, toward the ideal value 0.2. This absolute deviation and cross-channel stability are separate measures.
 
-![预先确定的概率尺度与跨通道一致性](mechanism_study/figures/channel_invariance.png)
+![Predetermined probability scale and cross-channel agreement](mechanism_study/figures/channel_invariance.png)
 
-另用固有错误率 $e=0.05,0.1,0.2,0.3$ 检查 120 个理想解析条件，求解器相对 $2u$ 的最大误差为 $4.77\times10^{-7}$，目标值相对理论熵的最大差为 $4.85\times10^{-13}$。这验证推导和实现；上表的新样本实验验证学习得到的模型。测试还检查了任意固定拟合预测器在等效通道下的总体风险一致性，以及三分类、五分类对称通道的收缩算子恒等式。
+A separate check covers 120 ideal analytic conditions with intrinsic errors $e=0.05,0.1,0.2,0.3$. The solver's maximum coefficient error relative to $2u$ is $4.77\times10^{-7}$, and the maximum objective difference from theoretical entropy is $4.85\times10^{-13}$. These checks validate the derivation and implementation; the fresh-sample experiment above evaluates learned models. Tests also check population-risk equality for arbitrary fixed fitted predictors under equivalent channels, and shrinkage-operator identities for symmetric three-class and five-class channels.
 
-## 4. 固定权重路径：实测形状与总体表现
+## 4. Fixed-weight paths: shape and population performance
 
-主实验协议在 `ae25731` 固定：六档 $\beta=0,0.1,0.25,0.5,0.75,1$，两种任务，训练量 100／1,000，额外训练标签错误 0／20%，100 条验证记录，30 个新种子（500–529）。参考输入错误率固定 20%，部署另检查 0／10%／20%／30%。共 240 个基础拟合、1,920 条预测器记录和 9,600 条混合风险记录；所有路径和预算选择先于总体风险计算。
+The main protocol was fixed in `ae25731`: six weights $\beta=0,0.1,0.25,0.5,0.75,1$, two tasks, training sizes 100 and 1,000, additional training-label error rates 0% and 20%, 100 validation records, and 30 fresh seeds (500–529). Reference input error is fixed at 20%; deployment also tests 0%, 10%, 20%, and 30%. There are 240 base fits, 1,920 predictor records, and 9,600 mixture-risk records. All paths and budget selections are fixed before population-risk calculation.
 
-以下为训练量 1,000、无额外训练标签错误时的跨种子均值。风险是自然对数 NLL，越低越好。
+The following are across-seed means at training size 1,000 with no extra training-label errors. Risk is natural-log NLL; lower is better.
 
-| $\beta$ | 单信号 $\lambda$ | 单信号正常风险 | 单信号扰动风险 | XOR $\lambda$ | XOR 正常风险 | XOR 扰动风险 |
+| $\beta$ | Single-signal $\lambda$ | Single-signal normal risk | Single-signal corrupted risk | XOR $\lambda$ | XOR normal risk | XOR corrupted risk |
 |---:|---:|---:|---:|---:|---:|---:|
 | 0 | 0.0331 | 0.3308 | 0.6615 | 0.0265 | 0.3329 | 0.8556 |
 | 0.1 | 0.0527 | 0.3324 | 0.6515 | 0.0638 | 0.3359 | 0.8231 |
@@ -95,50 +95,50 @@ R_\gamma(\beta)-h(e_\gamma)
 | 0.75 | 0.2963 | 0.3770 | 0.5802 | 0.4727 | 0.4368 | 0.6616 |
 | 1 | 0.3967 | 0.4071 | 0.5747 | 0.6345 | 0.5013 | 0.6517 |
 
-扰动列对应 20% 输入错误。正常输入的最优经验校准点可能有正收缩量，所以表中 $\beta=0$ 不等于完全不收缩的原模型。
+The corrupted-risk columns use 20% input error. Optimal empirical calibration on normal inputs may itself require positive shrinkage, so $\beta=0$ is not the unshrunk original model.
 
-![置信度路径和概率风险取舍](tradeoff_study/figures/confidence_path.png)
+![Confidence paths and probability-risk tradeoffs](tradeoff_study/figures/confidence_path.png)
 
-全部 240 条经验路径都通过了正常损失／扰动损失的单调性检查，收缩系数没有方向反转，其中 212 条递增、28 条保持不变。全部基础表示保留必要特征。总体路径中，17 条出现局部正常风险下降，28 条出现局部扰动风险上升，分别涉及 20 和 32 条相邻边；这记录了有限验证误差，不能把经验目标的定理直接当成每条总体曲线的严格单调保证。
+All 240 empirical paths satisfy the normal/corrupted-loss monotonicity checks. No shrinkage path reverses direction: 212 increase and 28 remain constant. Every base representation retains the necessary features. At the population level, 17 paths contain a local decrease in normal risk and 28 contain a local increase in corrupted risk, covering 20 and 32 adjacent edges, respectively. These observations record finite-validation error; the empirical-objective theorem is not a strict monotonicity guarantee for every population-risk curve.
 
-![固定实际环境下比较不同设计权重](tradeoff_study/figures/environment_mismatch.png)
+![Comparing design weights in a fixed actual environment](tradeoff_study/figures/environment_mismatch.png)
 
-图中每一行固定同一个实际环境占比 $\gamma$。低风险区域随 $\gamma$ 移动，显示置信度应该随环境变化，而不是固定偏爱一个权重。30% 输入错误的压力检查超过校准参考强度：XOR、1,000 样本时，风险沿 $\beta=0,0.5,1$ 从 1.0190 降到 0.7915、0.6987，与更强输入破坏需要更强收缩的机制一致。
+Each row in the figure fixes the same actual environment fraction $\gamma$. The low-risk region moves with $\gamma$, showing why confidence should respond to the environment rather than favoring one fixed weight. The stress test at 30% input error exceeds the calibration reference strength. For XOR with 1,000 samples, risk at $\beta=0,0.5,1$ falls from 1.0190 to 0.7915 and 0.6987, consistent with stronger input disruption requiring stronger shrinkage.
 
-在没有额外训练标签错误的 20 个实际混合环境设置中，$\beta=\gamma$ 全部取得六档候选中的最低平均风险。包含额外 20% 标签错误后为 34/40；六个例外都在有标签错误的设置中，最大平均差为 0.000322。这个比较描述预先固定的候选，不使用总体结果反过来选择部署权重。标签错误还产生可解释的平台：有 20% 额外标签错误时，120 个模型在 $\beta=0$ 和 0.1 下全部选择零收缩，说明基础概率已经较平缓。
+Without extra training-label errors, $\beta=\gamma$ has the lowest mean risk among the six candidates in all 20 actual-mixture settings. Including the 20% label-error conditions, the count is 34/40. All six exceptions occur with label errors; the largest mean gap is 0.000322. This describes prespecified candidates without using population results to choose deployment weights. Label errors also produce an interpretable plateau: with 20% additional label noise, all 120 models choose zero shrinkage at $\beta=0$ and 0.1, reflecting an already less extreme base estimate.
 
-## 5. 工作点的一个使用例子
+## 5. An example of selecting a working point
 
-预先规定正常验证 NLL 相对 $\beta=0$ 校准最多增加 0.01，然后在六档中选择满足预算的最大 $\beta$。经验路径的有序性保证，这也是可负担路径点中扰动验证损失最低的一个。
+The prespecified rule allows normal validation NLL to increase by at most 0.01 relative to calibration at $\beta=0$, then selects the largest feasible $\beta$ from the six-point grid. The empirical path ordering makes this a point with the lowest corrupted validation loss among affordable path points.
 
-240 次选择全部满足验证预算，总体正常风险增量有 211 次也不超过 0.01（87.9%）；最大总体增量为 0.0321。因此 0.01 是使用者给出的验证预算，不能称为总体风险上界，也不是算法优势的证据。
+All 240 selections satisfy the validation budget. Their population clean-risk increments also stay within 0.01 in 211 cases (87.9%); the largest population increment is 0.0321. Thus 0.01 is a user-specified validation budget, not a population-risk upper bound or evidence of algorithmic superiority.
 
-理想模型中，同一 0.01 预算对应单信号连续权重上限 0.298、XOR 上限 0.186；在固定网格上分别选择 0.25、0.1。区别来自噪声对决策规律的作用强度，不需要为每个任务另拟合一条经验曲线。
+In the ideal model, the same 0.01 budget gives a continuous weight ceiling of 0.298 for single signal and 0.186 for XOR. On the fixed grid, the selected weights are 0.25 and 0.1. The difference follows from how strongly the noise acts on each decision rule, without fitting a separate empirical curve to each task.
 
-## 6. 求解与计算代价
+## 6. Solving the path and its computational cost
 
-每个权重仍是一维凸问题；内点用最多 20 次二分把系数区间缩到 $10^{-6}$ 内。六个工作点的训练模型和概率缓存共享，后续只改变权重。对于 100 条验证记录，共享缓存进行 400 次概率预测，逐权重重建需要 2,100 次，减少 80.95%。六次标量优化仍分别执行。
+Each weight still defines a one-dimensional convex problem. Interior solutions need at most 20 bisections to reduce the coefficient interval below $10^{-6}$. The six working points share the fitted model and probability cache; only the weights change afterward. With 100 validation records, the shared cache requires 400 probability predictions, compared with 2,100 when rebuilding it for each weight, an 80.95% reduction. The six scalar optimizations are still solved separately.
 
-| 本机总时间中位数 | 训练量 100 | 训练量 1,000 |
+| Median local total time | Training size 100 | Training size 1,000 |
 |---|---:|---:|
-| 原状态模型 | 5.78 ms | 43.46 ms |
-| 一个权重 | 9.56 ms | 45.52 ms |
-| 六档共享路径 | 15.67 ms | 52.84 ms |
-| 六档分别重建缓存 | 24.52 ms | 62.45 ms |
+| Original state model | 5.78 ms | 43.46 ms |
+| One weight | 9.56 ms | 45.52 ms |
+| Shared six-weight path | 15.67 ms | 52.84 ms |
+| Rebuilt cache for each of six weights | 24.52 ms | 62.45 ms |
 
-每个设置预热一次、正式计时七次，顺序随机、单进程独立执行。1,000 样本时，共享六档路径的校准合计中位数为 10.58 ms，逐档重建为 18.47 ms。共享实现还返回正常／扰动两项诊断损失，逐档旧求解只返回混合损失；表中比较的是得到相同六个预测器的运行成本。
+Each setting uses one warm-up and seven measured repetitions, with randomized order and independent execution in one process. At 1,000 samples, the shared path's combined calibration stage has a median time of 10.58 ms, compared with 18.47 ms for separate cache construction. The shared implementation also returns both normal and corrupted diagnostic losses, while the earlier independent solver returns only mixture loss. The comparison concerns the cost of producing the same six predictors.
 
-共享方案的校准阶段减少 42.70%，包含基础拟合的总时间减少 15.39%；两种实现输出的六个系数完全相同。这里的效率优势来自复用概率计算，没有改变原来的统计目标。
+Sharing reduces calibration time by 42.70% and total time including base fitting by 15.39%. Both implementations produce exactly the same six coefficients. The efficiency gain comes from reusing probability calculations, without changing the statistical objective.
 
-若权重数为 $B$，验证量为 $m$，最终表示维数为 $s$、动作数为 $K$，共享缓存成本为 $O(m(s+K))$，求解成本为 $O(Bm\log(1/\varepsilon))$。选定工作点后，只部署一个收缩系数，预测复杂度仍为 $O(s+K)$。原状态候选搜索的复杂度保持不变。
+For $B$ weights, validation size $m$, final feature count $s$, and action count $K$, shared cache construction costs $O(m(s+K))$, and solving costs $O(Bm\log(1/\varepsilon))$. After choosing a working point, deployment needs only one shrinkage coefficient and prediction remains $O(s+K)$. The original state-candidate search complexity is unchanged.
 
-## 7. 可复核材料
+## 7. Supporting records
 
-- [主实验协议](tradeoff_protocol.json)、[原始预测器结果](tradeoff_study/metrics.csv)、[混合风险结果](tradeoff_study/mixture_metrics.csv)、[路径诊断](tradeoff_study/path_diagnostics.csv)。
-- [逐环境配对比较](tradeoff_study/comparison.csv)、[逐混合环境配对比较](tradeoff_study/mixture_comparison.csv)，区间为 30 个配对种子的逐设置 bootstrap 95% 区间。
-- [独立计时](tradeoff_runtime/runtime_raw.csv)和[汇总](tradeoff_runtime/runtime_summary.csv)。
-- [机制复核协议](mechanism_protocol.json)、[全部机制记录](mechanism_study/metrics.csv)、[跨通道极差](mechanism_study/invariance.csv)、[理想条件检查](mechanism_study/ideal_checks.csv)。
+- [Main protocol](tradeoff_protocol.json), [raw predictor results](tradeoff_study/metrics.csv), [mixture risks](tradeoff_study/mixture_metrics.csv), and [path diagnostics](tradeoff_study/path_diagnostics.csv).
+- [Paired comparisons by deployment environment](tradeoff_study/comparison.csv) and [by mixture environment](tradeoff_study/mixture_comparison.csv), with pointwise bootstrap 95% intervals from 30 paired seeds.
+- [Independent timings](tradeoff_runtime/runtime_raw.csv) and [summaries](tradeoff_runtime/runtime_summary.csv).
+- [Mechanism protocol](mechanism_protocol.json), [all mechanism records](mechanism_study/metrics.csv), [cross-channel ranges](mechanism_study/invariance.csv), and [ideal-condition checks](mechanism_study/ideal_checks.csv).
 
-248 项测试通过。两个研究矩阵、56 次正式计时和三张图均已完成；所有结果保留协议副本与源码指纹。当前数学主线可以明确为：**以状态选择控制表示复杂度，以噪声通道的信号衰减解释置信度正则化。**
+All 248 tests passed. Both study matrices, 56 formal timing runs, and three figures were completed; all result directories retain protocol copies and source fingerprints. The mathematical direction is now clear: **control representation complexity through state selection, and explain confidence regularization through the attenuation of a decision signal by a noise channel.**
 
-原始 v1.0.0 基线及此前各轮结果保持原样，本轮仅保存本地研究成果。
+The original v1.0.0 baseline and all earlier experimental results were preserved. This stage saved research results locally only.

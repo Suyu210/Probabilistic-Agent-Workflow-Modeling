@@ -2,7 +2,7 @@
 
 This study asks how much history to retain and how strongly to trust the resulting prediction. State selection controls unnecessary distinctions; a separate confidence layer matches probability strength to input uncertainty. The research builds on the frozen PAWM 1.0 snapshot, preserving its implementation and reference results.
 
-[Research overview](synthesis/README.md) · [完整研究故事](synthesis/STORY.zh-CN.md) · [PDF report](synthesis/PAWM-research-story.pdf) · [Mathematics](synthesis/MATHEMATICS.md) · [Research development](synthesis/RESEARCH_PATH.md) · [Reproduction](synthesis/REPRODUCE.md)
+[Research overview](synthesis/README.md) · [Full research story](synthesis/STORY.md) · [PDF report](synthesis/PAWM-research-story.pdf) · [Mathematics](synthesis/MATHEMATICS.md) · [Research development](synthesis/RESEARCH_PATH.md) · [Reproduction](synthesis/REPRODUCE.md)
 
 The synthesis follows the full development from state selection through the unsuccessful candidate-expansion ablation to confidence shrinkage and channel invariance. The stage reports below retain their original questions, results, and conclusions.
 
