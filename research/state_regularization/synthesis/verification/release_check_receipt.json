@@ -1,0 +1,337 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "baseline_commit": "38560bdbfdc5c635421f4c607dc09e77ecc1d4be",
+  "research_snapshot": "a439c80bd393fbc0e15aa7804f48df4ed1724b93",
+  "inspected_head": "77c36522adf6f2e9df46370ab8d0f8bc240b52fe",
+  "baseline_files_unchanged": 74,
+  "research_snapshot_files_unchanged": 232,
+  "release_version": "1.1.0",
+  "baseline_files_updated": 2,
+  "research_snapshot_files_release_updated": 2,
+  "release_changes": [
+    {
+      "path": "README.md",
+      "change": "Release homepage",
+      "original_blob": "ee626a34741cbd7758bbfd8b5a7f525b8c8e7700",
+      "release_blob": "12860f29fa64409afefdf45ae5cf0345ef1b3977",
+      "original_archive": "README.v1.0.md",
+      "archive_blob": "ee626a34741cbd7758bbfd8b5a7f525b8c8e7700"
+    },
+    {
+      "path": "pyproject.toml",
+      "change": "Version-only replacement",
+      "original_blob": "cba0b80aa20aa1f51e437a248d9f6bfd7154ca64",
+      "release_blob": "ff919918a753b3d8fe85964d7106ab50c1c19f46",
+      "original_version": "0.1.0",
+      "release_version": "1.1.0"
+    }
+  ],
+  "research_snapshot_files_translated": 6,
+  "translations": [
+    {
+      "path": "research/state_regularization/pilot_results.md",
+      "original_blob": "b84524c366a54656236f574cb5fbbd553cf3803e",
+      "english_blob": "4b4acfefb81ad0c480017d77ee534a9a993efc37",
+      "commit_state": "committed"
+    },
+    {
+      "path": "research/state_regularization/validation_results.md",
+      "original_blob": "886962916808bdc241a337469cf2a72160186903",
+      "english_blob": "702758ef18a710ebcbcd2054908eb8ba00ed1ff6",
+      "commit_state": "committed"
+    },
+    {
+      "path": "research/state_regularization/expansion_results.md",
+      "original_blob": "61b2e288b4f58ff7ecd4ab91a4a783e1a135f794",
+      "english_blob": "04edb24dd04c4b5bcb32f520d35d64db716823bb",
+      "commit_state": "committed"
+    },
+    {
+      "path": "research/state_regularization/multidimensional_results.md",
+      "original_blob": "b80fd02f1b56ce694e14b1ba7627068e980f1ec5",
+      "english_blob": "5517c73352591617ef4699280d06334385379a67",
+      "commit_state": "committed"
+    },
+    {
+      "path": "research/state_regularization/confidence_results.md",
+      "original_blob": "d1e49bd69313a14f82ac087d5b90b13770996337",
+      "english_blob": "b796710922af7bf8736339bce5b6aad018a6b3af",
+      "commit_state": "committed"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_results.md",
+      "original_blob": "22389a981b1ab71f3be6e3f23c6d46022bb4376c",
+      "english_blob": "df59c0f69b27a7ed9dbaba7ed3b8d36027fadb48",
+      "commit_state": "committed"
+    }
+  ],
+  "navigation_exception": "research/state_regularization/README.md",
+  "stages": [
+    {
+      "study": "pilot",
+      "protocol_match": true,
+      "source_hashes": 3,
+      "source_hash_rules": {
+        "src/pawm/state_regularization.py": "normalized_lf",
+        "src/pawm/regularization_experiment.py": "normalized_lf",
+        "experiments/run_state_regularization.py": "normalized_lf"
+      },
+      "csv_rows": {
+        "candidate_metrics.csv": 1080,
+        "metrics.csv": 240,
+        "paired_differences.csv": 180,
+        "penalty_path.csv": 480,
+        "summary.csv": 48
+      },
+      "png_figures": 3,
+      "pdf_figures": 3
+    },
+    {
+      "study": "validation_study",
+      "protocol_match": true,
+      "source_hashes": 4,
+      "source_hash_rules": {
+        "src/pawm/state_regularization.py": "normalized_lf",
+        "src/pawm/regularization_experiment.py": "normalized_lf",
+        "src/pawm/selection_validation.py": "normalized_lf",
+        "experiments/run_selection_validation.py": "normalized_lf"
+      },
+      "csv_rows": {
+        "comparison.csv": 12,
+        "diagnostics.csv": 360,
+        "metrics.csv": 1440,
+        "summary.csv": 48
+      },
+      "png_figures": 2,
+      "pdf_figures": 2
+    },
+    {
+      "study": "expansion_study",
+      "protocol_match": true,
+      "source_hashes": 6,
+      "source_hash_rules": {
+        "src/pawm/state_regularization.py": "normalized_lf",
+        "src/pawm/candidate_expansion.py": "normalized_lf",
+        "src/pawm/regularization_experiment.py": "normalized_lf",
+        "src/pawm/selection_validation.py": "normalized_lf",
+        "src/pawm/expansion_experiment.py": "normalized_lf",
+        "experiments/run_candidate_expansion.py": "normalized_lf"
+      },
+      "csv_rows": {
+        "comparison.csv": 20,
+        "diagnostics.csv": 900,
+        "metrics.csv": 1500,
+        "paired_differences.csv": 600,
+        "sample_efficiency.csv": 10,
+        "summary.csv": 50
+      },
+      "png_figures": 3,
+      "pdf_figures": 3
+    },
+    {
+      "study": "expansion_runtime",
+      "protocol_match": true,
+      "source_hashes": 6,
+      "source_hash_rules": {
+        "src/pawm/expansion_benchmark.py": "normalized_lf",
+        "src/pawm/candidate_expansion.py": "normalized_lf",
+        "src/pawm/state_regularization.py": "normalized_lf",
+        "src/pawm/regularization_experiment.py": "normalized_lf",
+        "src/pawm/models.py": "recorded_bytes",
+        "experiments/benchmark_candidate_expansion.py": "normalized_lf"
+      },
+      "csv_rows": {
+        "runtime_raw.csv": 245,
+        "runtime_summary.csv": 35
+      },
+      "png_figures": 0,
+      "pdf_figures": 0
+    },
+    {
+      "study": "robustness_study",
+      "protocol_match": true,
+      "source_hashes": 10,
+      "source_hash_rules": {
+        "src/pawm/models.py": "normalized_lf",
+        "src/pawm/schema.py": "normalized_lf",
+        "src/pawm/state_regularization.py": "normalized_lf",
+        "src/pawm/candidate_expansion.py": "normalized_lf",
+        "src/pawm/regularization_experiment.py": "normalized_lf",
+        "src/pawm/selection_validation.py": "normalized_lf",
+        "src/pawm/expansion_experiment.py": "normalized_lf",
+        "src/pawm/robustness_evaluation.py": "normalized_lf",
+        "src/pawm/robustness_experiment.py": "normalized_lf",
+        "experiments/run_robustness.py": "normalized_lf"
+      },
+      "csv_rows": {
+        "comparison.csv": 72,
+        "metrics.csv": 5400,
+        "paired_differences.csv": 2160,
+        "summary.csv": 180
+      },
+      "png_figures": 2,
+      "pdf_figures": 2
+    },
+    {
+      "study": "confidence_study",
+      "protocol_match": true,
+      "source_hashes": 11,
+      "source_hash_rules": {
+        "src/pawm/models.py": "normalized_lf",
+        "src/pawm/schema.py": "normalized_lf",
+        "src/pawm/state_regularization.py": "normalized_lf",
+        "src/pawm/candidate_expansion.py": "normalized_lf",
+        "src/pawm/regularization_experiment.py": "normalized_lf",
+        "src/pawm/selection_validation.py": "normalized_lf",
+        "src/pawm/expansion_experiment.py": "normalized_lf",
+        "src/pawm/robustness_evaluation.py": "normalized_lf",
+        "src/pawm/confidence_regularization.py": "normalized_lf",
+        "src/pawm/confidence_experiment.py": "normalized_lf",
+        "experiments/run_confidence.py": "normalized_lf"
+      },
+      "csv_rows": {
+        "comparison.csv": 144,
+        "metrics.csv": 7560,
+        "mixture_comparison.csv": 48,
+        "mixture_metrics.csv": 2520,
+        "mixture_paired_differences.csv": 1440,
+        "mixture_summary.csv": 84,
+        "paired_differences.csv": 4320,
+        "summary.csv": 252
+      },
+      "png_figures": 2,
+      "pdf_figures": 2
+    },
+    {
+      "study": "confidence_runtime",
+      "protocol_match": true,
+      "source_hashes": 8,
+      "source_hash_rules": {
+        "src/pawm/confidence_benchmark.py": "normalized_lf",
+        "src/pawm/confidence_regularization.py": "normalized_lf",
+        "src/pawm/candidate_expansion.py": "normalized_lf",
+        "src/pawm/state_regularization.py": "normalized_lf",
+        "src/pawm/regularization_experiment.py": "normalized_lf",
+        "src/pawm/models.py": "normalized_lf",
+        "src/pawm/schema.py": "normalized_lf",
+        "experiments/benchmark_confidence.py": "normalized_lf"
+      },
+      "csv_rows": {
+        "runtime_raw.csv": 70,
+        "runtime_summary.csv": 10
+      },
+      "png_figures": 0,
+      "pdf_figures": 0
+    },
+    {
+      "study": "tradeoff_study",
+      "protocol_match": true,
+      "source_hashes": 12,
+      "source_hash_rules": {
+        "src/pawm/models.py": "normalized_lf",
+        "src/pawm/schema.py": "normalized_lf",
+        "src/pawm/state_regularization.py": "normalized_lf",
+        "src/pawm/candidate_expansion.py": "normalized_lf",
+        "src/pawm/regularization_experiment.py": "normalized_lf",
+        "src/pawm/selection_validation.py": "normalized_lf",
+        "src/pawm/expansion_experiment.py": "normalized_lf",
+        "src/pawm/robustness_evaluation.py": "normalized_lf",
+        "src/pawm/confidence_regularization.py": "normalized_lf",
+        "src/pawm/confidence_path.py": "normalized_lf",
+        "src/pawm/tradeoff_experiment.py": "normalized_lf",
+        "experiments/run_tradeoff.py": "normalized_lf"
+      },
+      "csv_rows": {
+        "comparison.csv": 112,
+        "metrics.csv": 1920,
+        "mixture_comparison.csv": 560,
+        "mixture_metrics.csv": 9600,
+        "mixture_paired_differences.csv": 16800,
+        "mixture_summary.csv": 320,
+        "paired_differences.csv": 3360,
+        "path_diagnostics.csv": 240,
+        "summary.csv": 64
+      },
+      "png_figures": 2,
+      "pdf_figures": 2
+    },
+    {
+      "study": "tradeoff_runtime",
+      "protocol_match": true,
+      "source_hashes": 9,
+      "source_hash_rules": {
+        "src/pawm/tradeoff_benchmark.py": "normalized_lf",
+        "src/pawm/confidence_path.py": "normalized_lf",
+        "src/pawm/confidence_regularization.py": "normalized_lf",
+        "src/pawm/candidate_expansion.py": "normalized_lf",
+        "src/pawm/state_regularization.py": "normalized_lf",
+        "src/pawm/regularization_experiment.py": "normalized_lf",
+        "src/pawm/models.py": "normalized_lf",
+        "src/pawm/schema.py": "normalized_lf",
+        "experiments/benchmark_tradeoff.py": "normalized_lf"
+      },
+      "csv_rows": {
+        "runtime_raw.csv": 56,
+        "runtime_summary.csv": 8
+      },
+      "png_figures": 0,
+      "pdf_figures": 0
+    },
+    {
+      "study": "mechanism_study",
+      "protocol_match": true,
+      "source_hashes": 12,
+      "source_hash_rules": {
+        "src/pawm/models.py": "normalized_lf",
+        "src/pawm/schema.py": "normalized_lf",
+        "src/pawm/state_regularization.py": "normalized_lf",
+        "src/pawm/candidate_expansion.py": "normalized_lf",
+        "src/pawm/regularization_experiment.py": "normalized_lf",
+        "src/pawm/selection_validation.py": "normalized_lf",
+        "src/pawm/expansion_experiment.py": "normalized_lf",
+        "src/pawm/robustness_evaluation.py": "normalized_lf",
+        "src/pawm/confidence_regularization.py": "normalized_lf",
+        "src/pawm/confidence_path.py": "normalized_lf",
+        "src/pawm/tradeoff_mechanism.py": "normalized_lf",
+        "experiments/run_tradeoff_mechanism.py": "normalized_lf"
+      },
+      "csv_rows": {
+        "ideal_checks.csv": 120,
+        "invariance.csv": 600,
+        "invariance_summary.csv": 20,
+        "metrics.csv": 1800,
+        "paired_differences.csv": 1800,
+        "paired_summary.csv": 60,
+        "summary.csv": 60
+      },
+      "png_figures": 1,
+      "pdf_figures": 1
+    }
+  ],
+  "reproduction": {
+    "status": "passed",
+    "csv_tables": 22,
+    "prediction_models": 7,
+    "prediction_records_per_model": 514,
+    "prediction_records_total": 3598,
+    "png_figures": 13,
+    "generated_reports": 4,
+    "numeric_artifacts": 23,
+    "numeric_artifacts_byte_identical": 23,
+    "numerical_tolerance": {
+      "relative": 1e-10,
+      "absolute": 1e-12
+    },
+    "figure_check": "Exact inventory and PNG verification/decoding; pixel identity is not required",
+    "report_check": "Exact inventory and nonempty required sections"
+  },
+  "tests": {
+    "status": "passed",
+    "tests": 275,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 33.592
+  }
+}
