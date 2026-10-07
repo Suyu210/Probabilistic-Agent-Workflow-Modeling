@@ -1,10 +1,10 @@
-# PAWM: regularization under finite evidence
+# PAWM v1.1.0: regularization under finite evidence
 
 **Regularization matches a model's distinctions, selection capacity, and confidence to the evidence available.** State selection controls which distinctions a model learns; its shortlist limits competition on finite validation data. Confidence regularization then controls how strongly the selected model trusts those distinctions when inputs become unreliable.
 
 PAWM 1.0 already exposed a useful tension: adding action-prefix information to the state model improved next-action accuracy from 95.91% to 96.30%, while NLL worsened from 0.4167 to 0.4805. This research asks why greater information can produce poorer probabilities, then develops an additive two-stage method.
 
-[Full research story](STORY.md) · [PDF](PAWM-research-story.pdf) · [Mathematics and proofs](MATHEMATICS.md) · [Research development](RESEARCH_PATH.md) · [Evidence index](EVIDENCE.csv) · [Reproduce](REPRODUCE.md)
+[Full research story](STORY.md) · [PDF](PAWM-research-story.pdf) · [Mathematics and proofs](MATHEMATICS.md) · [Detailed mathematical notes](reading/README.md) · [Research development](RESEARCH_PATH.md) · [Evidence index](EVIDENCE.csv) · [Reproduce](REPRODUCE.md)
 
 ## The mathematical thread
 
@@ -60,6 +60,6 @@ The [research path](RESEARCH_PATH.md) traces these decisions to their protocols,
 
 ## An additive research extension
 
-PAWM 1.0 retains its seven original predictors, state/prefix/joint models, workflow dictionary, CLI and reference artifacts. New experiments have separate entry points. All 76 baseline files retain their recorded Git content. Earlier study results, protocols and implementations are preserved; the English translations of six stage reports are recorded separately from the unchanged research files. The original experiment is reproduced independently. See [baseline compatibility](BASELINE_COMPATIBILITY.md).
+PAWM v1.1.0 retains the seven original predictors, state/prefix/joint models, workflow dictionary, CLI and reference artifacts from 1.0. New experiments have separate entry points. Of the 76 baseline files, 74 retain their recorded Git content. The root README presents the incremental release and its original is archived as [README.v1.0.md](../../../README.v1.0.md); package metadata changes only the version from 0.1.0 to 1.1.0. Of 240 protected files in the earlier research snapshot, 232 remain unchanged, six stage reports have separately recorded English translations, and the two release files have the presentation and metadata changes just described. The original experiment is reproduced independently. See [baseline compatibility](BASELINE_COMPATIBILITY.md).
 
-Begin with the [reproduction guide](REPRODUCE.md). It distinguishes fast integrity checks, original functionality, and full research reruns. Timing runs should be performed separately. The original project remains accessible through the [PAWM 1.0 README](../../../README.md).
+Begin with the [reproduction guide](REPRODUCE.md). It distinguishes fast integrity checks, original functionality, and full research reruns. Timing runs should be performed separately. The original project remains accessible through the [PAWM 1.0 README](../../../README.v1.0.md).

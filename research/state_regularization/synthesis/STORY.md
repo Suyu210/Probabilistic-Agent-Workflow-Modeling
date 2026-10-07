@@ -2,7 +2,7 @@
 
 From state complexity and selection error to confidence control
 
-Research synthesis · 2026-10-07
+PAWM v1.1.0 · Research synthesis · 2026-10-07
 
 ## 1. Starting point: why did more information produce poorer probabilities?
 
@@ -242,7 +242,7 @@ The theoretical contribution is a connected argument whose components can be pro
 
 The current data provide controlled evidence about mechanisms. The next focused questions are how to estimate decision-relevant noise channels from limited real workflow logs, and when one confidence coefficient should become several structural modes. Workflow execution success and next-action probability remain different objectives; the execution-outcome questions from 1.0 remain open.
 
-The 1.0 implementation and deliverables are preserved file by file, and its original experiment is reproduced separately. The entry point, mathematical note, research history, and evidence index are listed below. The research changes await review before publication.
+PAWM v1.1.0 adds this research to the preserved 1.0 implementation and reference experiment. Of the 76 original release files, 74 retain their recorded contents. The root README now presents the incremental release, with the original archived as README.v1.0.md; package metadata changes only the version from 0.1.0 to 1.1.0. The original experiment is reproduced separately. The mathematical note, research history, and evidence index below document the new release.
 
 ## Reading and verification
 

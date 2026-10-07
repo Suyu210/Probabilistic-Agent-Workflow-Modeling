@@ -1,5 +1,7 @@
 # PAWM research path: from state complexity to attenuation of the probability signal
 
+PAWM v1.1.0 collects the following research increments while retaining the original 1.0 algorithms and reference experiment. The [archived 1.0 README](../../../README.v1.0.md) records that starting point.
+
 The starting point was a probabilistic model that could already predict tool actions and represent workflow fragments. The questions that followed became progressively more focused: how much history should be retained? Can finite validation data choose an appropriate state representation? When inputs become unreliable, should the learned probabilities retain their original confidence?
 
 The regularization principle connecting these questions is that every retained degree of freedom needs information to support it. The study examines the granularity of state partitions, the candidate pool presented to finite validation data, and the distance of predicted probabilities from a uniform distribution. The first two are views of the same state-selection algorithm. The final implementation consists of two stages: state selection and confidence shrinkage.

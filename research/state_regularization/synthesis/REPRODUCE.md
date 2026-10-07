@@ -1,4 +1,4 @@
-# Reproduce the research
+# Reproduce PAWM v1.1.0
 
 Run commands from the repository root. The existing project supports Python 3.10+ and declares its dependencies in `pyproject.toml`; the recorded experiments used Python 3.14.3. All statistical examples are generated locally. No external account or downloaded model is required.
 
@@ -15,7 +15,7 @@ python experiments/audit_research_delivery.py --help
 python -m pytest -q
 ```
 
-The audit checks frozen baseline content and archived research provenance. Its exact command and recorded result are included in [BASELINE_COMPATIBILITY.md](BASELINE_COMPATIBILITY.md). Git-based baseline checks require the repository history and `v1.0.0` tag; a ZIP without Git history can still run the experiments and compare outputs with the reference artifacts.
+The audit checks frozen baseline content and archived research provenance, including the recorded English report translations and the v1.1.0 README and version-metadata changes. The original README is preserved in [README.v1.0.md](../../../README.v1.0.md). The exact audit command and recorded result are included in [BASELINE_COMPATIBILITY.md](BASELINE_COMPATIBILITY.md). Git-based baseline checks require the repository history and `v1.0.0` tag; a ZIP without Git history can still run the experiments and compare outputs with the reference artifacts.
 
 ## 2. Reproduce the original functionality
 
@@ -65,7 +65,7 @@ python experiments/benchmark_tradeoff.py --output-dir outputs/reproduce/tradeoff
 
 Runtime protocols use warmup rounds and randomized method order. The saved timings are machine-specific; source equality and deterministic predictions can be checked independently of elapsed time.
 
-## 5. Rebuild the review PDF
+## 5. Rebuild the research PDF
 
 The English PDF is generated from [STORY.md](STORY.md). Formula rendering uses Matplotlib; document layout uses ReportLab. Install ReportLab in the document-building environment if needed, then run:
 

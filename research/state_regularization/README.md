@@ -19,7 +19,7 @@ C(\phi)=|\mathcal S_\phi|\,(|\mathcal A|-1).
 
 The action alphabet and feature domains are fixed before observing data. Complexity counts all possible states, including those absent from the training sample. Choose the coefficient $c$ by validation negative log-likelihood (NLL); use the test set only after selection. No refitting on validation data is performed in this pilot.
 
-[The mathematical note](theory.md) separates information lost by state abstraction from finite-sample estimation error. Its bound applies to each fixed representation, not automatically to a representation selected from data. The penalty is a motivated algorithmic choice, not a claimed new theorem.
+[The mathematical note](synthesis/reading/theory.md) separates information lost by state abstraction from finite-sample estimation error. Its bound applies to each fixed representation, not automatically to a representation selected from data. The penalty is a motivated algorithmic choice, not a claimed new theorem.
 
 ## Controlled experiments
 
@@ -63,7 +63,7 @@ The checked-in pilot is stored separately under [`pilot/`](pilot/). Its protocol
 
 ## Follow-up: what does candidate restriction add?
 
-The [fixed follow-up protocol](validation_protocol.json) compares the unchanged selectors using 30 fresh seeds and validation sizes 20, 100, and 500. After selection, the known finite distribution permits exact population-risk evaluation. The [selection analysis](selection_theory.md) decomposes the difference into shortlist restriction cost and the two validation selection errors.
+The [fixed follow-up protocol](validation_protocol.json) compares the unchanged selectors using 30 fresh seeds and validation sizes 20, 100, and 500. After selection, the known finite distribution permits exact population-risk evaluation. The [selection analysis](synthesis/reading/selection_theory.md) decomposes the difference into shortlist restriction cost and the two validation selection errors.
 
 [Follow-up findings](validation_results.md) report all 12 settings, pointwise uncertainty intervals, and concrete failure cases. Average models are smaller in every setting, but a general predictive advantage is not established. The checked-in data are under [`validation_study/`](validation_study/); the original pilot is unchanged.
 
@@ -76,7 +76,7 @@ python experiments/plot_selection_validation.py --input-dir outputs/selection_va
 
 The [next fixed protocol](expansion_protocol.json) retains the two best training candidates at each complexity visited by the original penalty path. Its 300 fresh paired conditions cover five training sizes, exact risk under the original distribution, a prespecified nuisance-frequency shift, and the worst nuisance group. A separate runtime matrix measures independent operational fits and validation selection.
 
-The [results report](expansion_results.md) and [mathematical analysis](expansion_theory.md) explain why a larger pool can reduce oracle restriction cost while increasing validation selection error. Top two did not improve the sample-efficiency threshold or establish a predictive advantage over the original shortlist. It remains an ablation, not a replacement default. State selection did improve sample efficiency relative to using every feature; full validation selection shared much of that benefit. Shortlists reduced validation work, while exhaustive training remained exponential in the feature count.
+The [results report](expansion_results.md) and [mathematical analysis](synthesis/reading/expansion_theory.md) explain why a larger pool can reduce oracle restriction cost while increasing validation selection error. Top two did not improve the sample-efficiency threshold or establish a predictive advantage over the original shortlist. It remains an ablation, not a replacement default. State selection did improve sample efficiency relative to using every feature; full validation selection shared much of that benefit. Shortlists reduced validation work, while exhaustive training remained exponential in the feature count.
 
 Statistical data are under [`expansion_study/`](expansion_study/), with the independently measured timings under [`expansion_runtime/`](expansion_runtime/). Run timing only after other experiments and tests have finished:
 
@@ -92,7 +92,7 @@ Both shortlist methods use training NLL computed directly from sufficient counts
 
 The [multidimensional report](multidimensional_results.md) brings the main regularized selector back into focus. At 100 training observations, it reduces excess log loss by 89.7% in the single-signal task and 84.2% in the interaction task relative to retaining all features. Across-seed risk standard deviations fall by 61.9% and 48.1%, respectively. In all eight nonzero training-label-corruption settings with uncorrupted deployment inputs, its risk increase is smaller than the all-feature model's.
 
-The [noise-channel analysis](robustness_theory.md) explains these benefits through pooling observations across irrelevant state distinctions. It also relates input-noise degradation to model confidence, motivating a focused study of probability shrinkage after state selection. All 36 noise settings, including changes in method ranking, appear in the report and [`robustness_study/`](robustness_study/).
+The [noise-channel analysis](synthesis/reading/robustness_theory.md) explains these benefits through pooling observations across irrelevant state distinctions. It also relates input-noise degradation to model confidence, motivating a focused study of probability shrinkage after state selection. All 36 noise settings, including changes in method ranking, appear in the report and [`robustness_study/`](robustness_study/).
 
 ```sh
 python experiments/run_robustness.py --output-dir outputs/robustness
@@ -103,7 +103,7 @@ The [robustness protocol](robustness_protocol.json) was committed before executi
 
 ## Two layers: state and confidence regularization
 
-The [confidence study](confidence_results.md) adds one scalar after state selection, balancing original validation loss with a fixed input-corruption expectation. Its objective is convex, with a derivative-bisection solver reaching coefficient-bracket width below one millionth in 20 steps. The [mathematical note](confidence_theory.md) connects the clean-risk cost and noisy-input benefit to the noise channel.
+The [confidence study](confidence_results.md) adds one scalar after state selection, balancing original validation loss with a fixed input-corruption expectation. Its objective is convex, with a derivative-bisection solver reaching coefficient-bracket width below one millionth in 20 steps. The [mathematical note](synthesis/reading/confidence_theory.md) connects the clean-risk cost and noisy-input benefit to the noise channel.
 
 Across 12 fixed-mixture settings, the combined method improves on state selection alone in ten, ties in one, and changes little adversely in one. It outperforms an all-feature model with the same confidence procedure in all twelve. Clean NLL generally increases while corrupted-input NLL improves; the report presents both sides. The original state model remains the clean-input comparator. All fitted shrinkage coefficients are below one, preserving the selected base model's action ranking.
 
@@ -117,7 +117,7 @@ Run the independent timing matrix after other jobs finish. The [protocol](confid
 
 ## The meaning and stability of the confidence path
 
-The [trade-off report](tradeoff_results.md) traces six fixed preferences and separates calibration weight from the actual environment mixture. Its [convex analysis](tradeoff_theory.md) orders the empirical clean and perturbed losses. The [channel derivation](tradeoff_mechanism.md) supplies a common probability scale: effective rule-reversal exposure `u = beta * delta`. A matched clean predictor under symmetric binary noise has `lambda = 2u`, obtained by matching the channel's contrast attenuation with confidence shrinkage. The same mechanism extends to symmetric multiclass channels; general channels can require several contraction modes.
+The [trade-off report](tradeoff_results.md) traces six fixed preferences and separates calibration weight from the actual environment mixture. Its [convex analysis](synthesis/reading/tradeoff_theory.md) orders the empirical clean and perturbed losses. The [channel derivation](synthesis/reading/tradeoff_mechanism.md) supplies a common probability scale: effective rule-reversal exposure `u = beta * delta`. A matched clean predictor under symmetric binary noise has `lambda = 2u`, obtained by matching the channel's contrast attenuation with confidence shrinkage. The same mechanism extends to symmetric multiclass channels; general channels can require several contraction modes.
 
 The [main protocol](tradeoff_protocol.json) and [independent mechanism protocol](mechanism_protocol.json) were frozen before their respective experiments. All weights, exposures and channel strengths are specified in advance. The 0.01 validation-loss budget is an operating example; it is separate from the tests of the channel mechanism.
 

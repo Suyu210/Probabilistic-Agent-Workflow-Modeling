@@ -136,3 +136,92 @@ def test_translation_scope_is_exact(translated_reports, change):
         translations["files"].append({**translations["files"][0], "path": "unapproved.md"})
     with pytest.raises(ValueError, match="exactly the six authorized reports"):
         audit.verify_research_snapshot(root, manifest, translations, head, allow_pending=True)
+
+
+@pytest.fixture
+def release_files(protected_file):
+    root, protected = protected_file
+    original_readme = b"# Original release\n\nAll original results.\n"
+    original_package = b'[project]\nname = "pawm"\nversion = "0.1.0"\ndependencies = []\n'
+    # Only the temporary fixture's object store is written; no index or commit is needed.
+    original_package_blob = audit.git(root, "hash-object", "-w", "--stdin",
+                                      input_bytes=original_package).decode().strip()
+    original_readme_blob = audit.git(root, "hash-object", "--stdin",
+                                     input_bytes=original_readme).decode().strip()
+    baseline = protected + [dict(path="README.md", mode="100644", blob=original_readme_blob),
+                            dict(path="pyproject.toml", mode="100644", blob=original_package_blob)]
+    (root / audit.BASELINE_README_ARCHIVE).write_bytes(original_readme)
+    (root / "README.md").write_bytes(b"# Incremental release\n\nOriginal and new research.\n")
+    (root / "pyproject.toml").write_bytes(original_package.replace(b'"0.1.0"', b'"1.1.0"'))
+    actual = audit.working_hashes(root, ["README.md", "pyproject.toml", audit.BASELINE_README_ARCHIVE])
+    head = protected + [dict(path=name, mode="100644", blob=blob) for name, blob in actual.items()]
+    return root, dict(baseline_files=baseline, research_snapshot_files=list(baseline)), head
+
+
+def test_release_preserves_original_readme_and_changes_only_package_version(release_files):
+    root, manifest, head = release_files
+    unchanged, changes = audit.verify_release_baseline(root, manifest, head)
+    assert unchanged == 1
+    assert {item["path"] for item in changes} == {"README.md", "pyproject.toml"}
+    assert changes[0]["archive_blob"] == changes[0]["original_blob"]
+    assert changes[1]["original_version"] == "0.1.0"
+    assert changes[1]["release_version"] == "1.1.0"
+
+
+@pytest.mark.parametrize("path", ["README.md", "README.v1.0.md", "pyproject.toml", "protected.md"])
+def test_release_rejects_uncommitted_content_changes(release_files, path):
+    root, manifest, head = release_files
+    with (root / path).open("ab") as handle:
+        handle.write(b"Unauthorized change\n")
+    with pytest.raises(ValueError, match="working content changed"):
+        audit.verify_release_baseline(root, manifest, head)
+
+
+@pytest.mark.parametrize("path", ["README.v1.0.md", "pyproject.toml", "protected.md"])
+def test_release_rejects_changed_protected_committed_blobs(release_files, path):
+    root, manifest, head = release_files
+    head = [{**item, "blob": "0" * 40} if item["path"] == path else item for item in head]
+    with pytest.raises(ValueError, match="committed file changed"):
+        audit.verify_release_baseline(root, manifest, head)
+
+
+@pytest.mark.parametrize("change", ["different_version", "dependency_change"])
+def test_committed_package_edit_must_be_exactly_the_authorized_version_bump(release_files, change):
+    root, manifest, head = release_files
+    path = root / "pyproject.toml"
+    data = path.read_bytes()
+    data = (data.replace(b'"1.1.0"', b'"1.2.0"') if change == "different_version"
+            else data.replace(b"dependencies = []", b'dependencies = ["extra"]'))
+    path.write_bytes(data)
+    changed_blob = audit.working_hashes(root, ["pyproject.toml"])["pyproject.toml"]
+    head = [{**item, "blob": changed_blob} if item["path"] == "pyproject.toml" else item for item in head]
+    with pytest.raises(ValueError, match="committed file changed"):
+        audit.verify_release_baseline(root, manifest, head)
+
+
+@pytest.mark.parametrize("change", ["original_homepage", "homepage_mode"])
+def test_homepage_must_be_promoted_with_its_original_file_mode(release_files, change):
+    root, manifest, head = release_files
+    if change == "original_homepage":
+        original = next(item for item in manifest["baseline_files"] if item["path"] == "README.md")
+        head = [original if item["path"] == "README.md" else item for item in head]
+        (root / "README.md").write_bytes((root / audit.BASELINE_README_ARCHIVE).read_bytes())
+    else:
+        head = [{**item, "mode": "100755"} if item["path"] == "README.md" else item for item in head]
+    with pytest.raises(ValueError, match="new committed README with its original mode"):
+        audit.verify_release_baseline(root, manifest, head)
+
+
+def test_research_snapshot_counts_release_updates_separately(translated_reports, release_files):
+    root, old_manifest, translations, old_head = translated_reports
+    _, manifest, head = release_files
+    reports = [item for item in old_manifest["research_snapshot_files"]
+               if item["path"] in audit.TRANSLATED_REPORTS]
+    manifest["research_snapshot_files"] += reports
+    head += [item for item in old_head if item["path"] in audit.TRANSLATED_REPORTS]
+    unchanged, changes = audit.verify_release_baseline(root, manifest, head)
+    research_count, records = audit.verify_research_snapshot(
+        root, manifest, translations, head, allow_pending=True)
+    assert unchanged == research_count == 1
+    assert len(changes) == 2
+    assert len(records) == 6

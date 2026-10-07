@@ -17,6 +17,9 @@ ROOT = Path(__file__).resolve().parents[1]
 BASELINE_COMMIT = "38560bdbfdc5c635421f4c607dc09e77ecc1d4be"
 RESEARCH_SNAPSHOT = "a439c80bd393fbc0e15aa7804f48df4ed1724b93"
 NAVIGATION_EXCEPTION = "research/state_regularization/README.md"
+RELEASE_UPDATED_PATHS = ("README.md", "pyproject.toml")
+BASELINE_README_ARCHIVE = "README.v1.0.md"
+RELEASE_VERSION = "1.1.0"
 TRANSLATED_REPORTS = tuple(f"research/state_regularization/{name}_results.md" for name in (
     "pilot", "validation", "expansion", "multidimensional", "confidence", "tradeoff"))
 VERIFICATION = ROOT / "research/state_regularization/synthesis/verification"
@@ -93,8 +96,40 @@ def make_manifest(root):
                                  if entry["path"] != NAVIGATION_EXCEPTION])
 
 
+def verify_release_baseline(root, manifest, head_entries):
+    """Allow only a committed homepage and an exact version-only package update."""
+    baseline = {entry["path"]: entry for entry in manifest["baseline_files"]}
+    head = {entry["path"]: entry for entry in head_entries}
+    unchanged = [entry for entry in baseline.values() if entry["path"] not in RELEASE_UPDATED_PATHS]
+    unchanged_count = verify_entries(root, unchanged, head_entries)
+    old_readme = baseline["README.md"]
+    archive = {**old_readme, "path": BASELINE_README_ARCHIVE}
+    verify_entries(root, [archive], head_entries)
+    homepage = head.get("README.md")
+    if (homepage is None or homepage["mode"] != old_readme["mode"]
+            or homepage["blob"] == old_readme["blob"]):
+        raise ValueError("The release homepage must be a new committed README with its original mode")
+    verify_entries(root, [homepage], head_entries)
+    old_package = baseline["pyproject.toml"]
+    original = git(root, "cat-file", "blob", old_package["blob"])
+    old_version = b'version = "0.1.0"'
+    if original.count(old_version) != 1:
+        raise ValueError("The pinned package file does not contain exactly one original version")
+    expected = original.replace(old_version, f'version = "{RELEASE_VERSION}"'.encode(), 1)
+    expected_blob = hashlib.sha1(b"blob " + str(len(expected)).encode() + b"\0" + expected).hexdigest()
+    package = {**old_package, "blob": expected_blob}
+    verify_entries(root, [package], head_entries)
+    return unchanged_count, [
+        dict(path="README.md", change="Release homepage", original_blob=old_readme["blob"],
+             release_blob=homepage["blob"], original_archive=BASELINE_README_ARCHIVE,
+             archive_blob=archive["blob"]),
+        dict(path="pyproject.toml", change="Version-only replacement", original_blob=old_package["blob"],
+             release_blob=expected_blob, original_version="0.1.0", release_version=RELEASE_VERSION),
+    ]
+
+
 def verify_research_snapshot(root, manifest, translations, head_entries, allow_pending=False):
-    """Preserve original provenance and accept only six sealed English versions."""
+    """Check research provenance; the two root release updates are checked separately."""
     records = translations["files"]
     paths = [record["path"] for record in records]
     baseline_paths = {entry["path"] for entry in manifest["baseline_files"]}
@@ -116,7 +151,8 @@ def verify_research_snapshot(root, manifest, translations, head_entries, allow_p
         if (len(target) != 40 or any(char not in "0123456789abcdef" for char in target)
                 or target == record["original_blob"]):
             raise ValueError(f"Invalid or untranslated English blob: {record['path']}")
-    unchanged = [entry for entry in original.values() if entry["path"] not in paths]
+    unchanged = [entry for entry in original.values()
+                 if entry["path"] not in paths and entry["path"] not in RELEASE_UPDATED_PATHS]
     unchanged_count = verify_entries(root, unchanged, head_entries)
     actual = working_hashes(root, paths)
     results = []
@@ -238,7 +274,7 @@ def test_receipt(xml_path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, default=VERIFICATION / "baseline_manifest.json")
-    parser.add_argument("--receipt", type=Path, default=VERIFICATION / "check_receipt.json")
+    parser.add_argument("--receipt", type=Path, default=VERIFICATION / "release_check_receipt.json")
     parser.add_argument("--translations", type=Path, default=VERIFICATION / "translation_manifest.json")
     parser.add_argument("--allow-pending-translations", action="store_true",
                         help="Review sealed working translations before their local commit")
@@ -253,13 +289,15 @@ def main():
     elif not args.initialize_manifest:
         raise ValueError("Manifest missing; initialize it once from the pinned snapshots")
     head = tree_entries(ROOT, "HEAD")
-    baseline_count = verify_entries(ROOT, expected_manifest["baseline_files"], head)
+    baseline_count, release_changes = verify_release_baseline(ROOT, expected_manifest, head)
     snapshot_count, translations = verify_research_snapshot(
         ROOT, expected_manifest, read_json(args.translations), head, args.allow_pending_translations)
     studies = audit_studies(ROOT, expected_manifest)
     receipt = dict(schema_version=1, status="passed", baseline_commit=BASELINE_COMMIT,
         research_snapshot=RESEARCH_SNAPSHOT, inspected_head=git(ROOT, "rev-parse", "HEAD").decode().strip(),
         baseline_files_unchanged=baseline_count, research_snapshot_files_unchanged=snapshot_count,
+        release_version=RELEASE_VERSION, baseline_files_updated=len(release_changes),
+        research_snapshot_files_release_updated=len(release_changes), release_changes=release_changes,
         research_snapshot_files_translated=len(translations), translations=translations,
         navigation_exception=NAVIGATION_EXCEPTION, stages=studies,
         reproduction=reproduction_receipt(ROOT, args.baseline_output) if args.baseline_output else None,
@@ -269,7 +307,8 @@ def main():
         args.manifest.write_text(json.dumps(expected_manifest, indent=2) + "\n", encoding="utf-8")
     args.receipt.parent.mkdir(parents=True, exist_ok=True)
     args.receipt.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
-    print(f"PASS: {baseline_count} baseline files, {snapshot_count} unchanged research-snapshot files, "
+    print(f"PASS: {baseline_count} unchanged baseline files, {len(release_changes)} verified release updates, "
+          f"{snapshot_count} unchanged research-snapshot files, "
           f"{len(translations)} sealed English translations, {len(studies)} archived studies/runtimes")
     if receipt["reproduction"]:
         print("PASS: baseline reproduction and artifact contract")
