@@ -1,6 +1,10 @@
-# PAWM: choosing how much history to retain
+# PAWM research: state and confidence regularization
 
-This study asks when a finer workflow state improves next-action prediction, and when it merely fits noise. It is a small mathematical algorithm study built on the frozen PAWM 1.0 snapshot. All additions live on the local `codex/state-regularization` branch; the original implementation and reference results remain unchanged.
+This study asks how much history to retain and how strongly to trust the resulting prediction. State selection controls unnecessary distinctions; a separate confidence layer matches probability strength to input uncertainty. The research builds on the frozen PAWM 1.0 snapshot, preserving its implementation and reference results.
+
+[Research overview](synthesis/README.md) · [完整研究故事](synthesis/STORY.zh-CN.md) · [PDF report](synthesis/PAWM-research-story.pdf) · [Mathematics](synthesis/MATHEMATICS.md) · [Research development](synthesis/RESEARCH_PATH.md) · [Reproduction](synthesis/REPRODUCE.md)
+
+The synthesis follows the full development from state selection through the unsuccessful candidate-expansion ablation to confidence shrinkage and channel invariance. The stage reports below retain their original questions, results, and conclusions.
 
 ## Question and method
 

@@ -1,0 +1,1592 @@
+{
+  "schema_version": 1,
+  "baseline_tag": "v1.0.0",
+  "baseline_commit": "38560bdbfdc5c635421f4c607dc09e77ecc1d4be",
+  "research_snapshot": "a439c80bd393fbc0e15aa7804f48df4ed1724b93",
+  "navigation_exception": "research/state_regularization/README.md",
+  "comparison": "Committed mode/blob plus actual working-file blob after Git clean filters",
+  "baseline_files": [
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "blob": "9ff435c62826d81b88e6b5f6b884f479bc7e3cdf"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "blob": "ee626a34741cbd7758bbfd8b5a7f525b8c8e7700"
+    },
+    {
+      "path": "data/README.md",
+      "mode": "100644",
+      "blob": "74377d499bd72d49a11940a5bdb9295a6cae2b89"
+    },
+    {
+      "path": "docs/01_problem.md",
+      "mode": "100644",
+      "blob": "32465c966f862b136f56047a5b864d3a76bc02fc"
+    },
+    {
+      "path": "docs/02_formulation.md",
+      "mode": "100644",
+      "blob": "f092277d1306b61d951eda804b8e65de38f2fc79"
+    },
+    {
+      "path": "docs/03_methods.md",
+      "mode": "100644",
+      "blob": "f498be51cd331ad3ddd2c119d6f43cb60b0f0005"
+    },
+    {
+      "path": "docs/04_evaluation.md",
+      "mode": "100644",
+      "blob": "b2e2b06edf4a1ad32ef15363225988c0a96b2c72"
+    },
+    {
+      "path": "docs/05_research_development.md",
+      "mode": "100644",
+      "blob": "845c7207068b5502ce4a623b2d653337beff8f88"
+    },
+    {
+      "path": "docs/06_decision_sufficiency.md",
+      "mode": "100644",
+      "blob": "8f4a8492c83216450de227672b98ade3d157d355"
+    },
+    {
+      "path": "docs/07_related_work.md",
+      "mode": "100644",
+      "blob": "c8903314ba62a62eb1ce156fec08d5e2866f22d7"
+    },
+    {
+      "path": "docs/08_future_work.md",
+      "mode": "100644",
+      "blob": "d560025e3f9f32e444ac63e504c6b859c4bb4e93"
+    },
+    {
+      "path": "docs/figures/plot_prediction_and_compression.py",
+      "mode": "100644",
+      "blob": "684ed51d94e2c1b74d0b03d2575b8d2e7d4adcef"
+    },
+    {
+      "path": "docs/figures/prediction_and_compression.png",
+      "mode": "100644",
+      "blob": "e3283bb7167a8b07b856b36720cfebae1925d651"
+    },
+    {
+      "path": "experiments/README.md",
+      "mode": "100644",
+      "blob": "cb2edb9ae174ee9add5f7933711b8544a7848e2b"
+    },
+    {
+      "path": "experiments/verify_reference.py",
+      "mode": "100644",
+      "blob": "ccfb0effa0035e7bd8c1dadbbf6af0cdd3a58ab8"
+    },
+    {
+      "path": "pyproject.toml",
+      "mode": "100644",
+      "blob": "cba0b80aa20aa1f51e437a248d9f6bfd7154ca64"
+    },
+    {
+      "path": "reports/README.md",
+      "mode": "100644",
+      "blob": "6a5299091fdafd64d53c120c1c9dcf4bb853b75d"
+    },
+    {
+      "path": "reports/figures/confidence_accuracy.png",
+      "mode": "100644",
+      "blob": "0635493423c5c6394bde6078928389ee308c16a7"
+    },
+    {
+      "path": "reports/figures/cost_savings.png",
+      "mode": "100644",
+      "blob": "f0c69ab63554e4457bc315d0a435839bb0f28262"
+    },
+    {
+      "path": "reports/figures/dag_reuse_compression.png",
+      "mode": "100644",
+      "blob": "7142f42d2729dd988ddcc67b6b80a6a12d5830b0"
+    },
+    {
+      "path": "reports/figures/dag_subworkflow_discovery.png",
+      "mode": "100644",
+      "blob": "b9f1bc7e8e1d89dea442689332536caef9524126"
+    },
+    {
+      "path": "reports/figures/dag_workflow_graph.png",
+      "mode": "100644",
+      "blob": "2a46c9f8386cfc279117d806cf3c7831d099684e"
+    },
+    {
+      "path": "reports/figures/fusion_cascade_reuse_comparison.png",
+      "mode": "100644",
+      "blob": "dbb26de7670ef2985e8a5b01e8999199c808f8e0"
+    },
+    {
+      "path": "reports/figures/fusion_vs_cascade_value.png",
+      "mode": "100644",
+      "blob": "34426ee5b1dcb7c4761ed73ce0fd7c4b48f20450"
+    },
+    {
+      "path": "reports/figures/per_tool_recall.png",
+      "mode": "100644",
+      "blob": "807e8a1855355f79bdff97783c28b78e2cd48132"
+    },
+    {
+      "path": "reports/figures/state_action_heatmap.png",
+      "mode": "100644",
+      "blob": "5424d8316acc6af72426c68f59e4c7982979da0c"
+    },
+    {
+      "path": "reports/figures/transition_network.png",
+      "mode": "100644",
+      "blob": "0070ba93e51c658f42acc9a48ca9513d9c035baf"
+    },
+    {
+      "path": "reports/figures/unified_context_stability.png",
+      "mode": "100644",
+      "blob": "b54416f0f06960319bdd30a19fe890bc2b262785"
+    },
+    {
+      "path": "reports/figures/unified_information_gain.png",
+      "mode": "100644",
+      "blob": "39e8b6ef68f4a65e0db07512d27cb48e7f9adb25"
+    },
+    {
+      "path": "reports/figures/unified_subworkflow_discovery.png",
+      "mode": "100644",
+      "blob": "3829f2fa8eae84f07b937000b654e256ae9a4928"
+    },
+    {
+      "path": "reports/reference_run.json",
+      "mode": "100644",
+      "blob": "d90f5015525a28a6a62bd990ba6a34acb24acb9e"
+    },
+    {
+      "path": "reports/tables/calibration_bins.csv",
+      "mode": "100644",
+      "blob": "631528b8f6636188863dd6dee0c40ea5ab1070b1"
+    },
+    {
+      "path": "reports/tables/cascade_compression_summary.csv",
+      "mode": "100644",
+      "blob": "a3df7a239e2184b5dc34cb69e2d74ec2384fc9c5"
+    },
+    {
+      "path": "reports/tables/cascade_subworkflows.csv",
+      "mode": "100644",
+      "blob": "5351682a3c155c34d93c1919a648ede7f27e808c"
+    },
+    {
+      "path": "reports/tables/cascade_workflow_reuse.csv",
+      "mode": "100644",
+      "blob": "1aea464d88b358a425275b96e70e74470daa41b6"
+    },
+    {
+      "path": "reports/tables/confusion_table.csv",
+      "mode": "100644",
+      "blob": "005874ad18b43af3ce68f68a77deabe9cad2bb37"
+    },
+    {
+      "path": "reports/tables/dag_compression_summary.csv",
+      "mode": "100644",
+      "blob": "0ce5fde98059117b74b646fa49d9ff5253e0ff46"
+    },
+    {
+      "path": "reports/tables/dag_edges.csv",
+      "mode": "100644",
+      "blob": "d76cbb3551f3c5d36681896b68bca353d581672f"
+    },
+    {
+      "path": "reports/tables/dag_match_depth.csv",
+      "mode": "100644",
+      "blob": "0553af4a0e07d8912312c13bb8443f61fa060cc1"
+    },
+    {
+      "path": "reports/tables/dag_subworkflows.csv",
+      "mode": "100644",
+      "blob": "932a0ec154fe05ecbc7e6445aafccc8981108e6b"
+    },
+    {
+      "path": "reports/tables/dag_threshold_curve.csv",
+      "mode": "100644",
+      "blob": "22aa19479c88ab6c8f282a014984aabf18f09ecf"
+    },
+    {
+      "path": "reports/tables/dag_workflow_reuse.csv",
+      "mode": "100644",
+      "blob": "46dd9134ba04c916582b079e6b706513836f4143"
+    },
+    {
+      "path": "reports/tables/fusion_compression_summary.csv",
+      "mode": "100644",
+      "blob": "a3df7a239e2184b5dc34cb69e2d74ec2384fc9c5"
+    },
+    {
+      "path": "reports/tables/fusion_subworkflows.csv",
+      "mode": "100644",
+      "blob": "3e3464edc5a6313bb4c0116384a4f64b8d26d418"
+    },
+    {
+      "path": "reports/tables/fusion_vs_cascade_conflicts.csv",
+      "mode": "100644",
+      "blob": "e3819981cfc707ef8e75a6b221cb0d0cba9bf313"
+    },
+    {
+      "path": "reports/tables/fusion_vs_cascade_value.csv",
+      "mode": "100644",
+      "blob": "4a0595fdb5c85cb9fafcfd63a66b975fab5e74ea"
+    },
+    {
+      "path": "reports/tables/fusion_workflow_reuse.csv",
+      "mode": "100644",
+      "blob": "e0c21ce2fc5a4336a502954ea5ffc4025c4ed1e4"
+    },
+    {
+      "path": "reports/tables/metrics.csv",
+      "mode": "100644",
+      "blob": "db8dd7d073a30f1fd4977a3048c9f3b57212dd9e"
+    },
+    {
+      "path": "reports/tables/per_tool_recall.csv",
+      "mode": "100644",
+      "blob": "d065d8f1cbfa47a4c34c74770282871f924461bc"
+    },
+    {
+      "path": "reports/tables/predictions.csv",
+      "mode": "100644",
+      "blob": "1584fd38231a5dd999939709cbd12a54b53e3412"
+    },
+    {
+      "path": "reports/tables/predictions.json",
+      "mode": "100644",
+      "blob": "c4e7521a0f1e260ab6c6df0a2e7e55edbf7bc6e8"
+    },
+    {
+      "path": "reports/tables/threshold_curve.csv",
+      "mode": "100644",
+      "blob": "66b38eaab3f99cd33848075d8e8fb40c59595b42"
+    },
+    {
+      "path": "reports/tables/unified_context_stability.csv",
+      "mode": "100644",
+      "blob": "6b68684012f09fe20b3035030b4a86bdfb390d95"
+    },
+    {
+      "path": "reports/tables/unified_information_gain.csv",
+      "mode": "100644",
+      "blob": "5ae792c0a353f5ac724678a047f10d5d69b02582"
+    },
+    {
+      "path": "src/pawm/__init__.py",
+      "mode": "100644",
+      "blob": "5008b4f491c3bf6ea051d9065e9b72782cf9b40c"
+    },
+    {
+      "path": "src/pawm/cli.py",
+      "mode": "100644",
+      "blob": "d7ddd387736dd92a7f0763978a62d2e8b9a213af"
+    },
+    {
+      "path": "src/pawm/dag_model.py",
+      "mode": "100644",
+      "blob": "6ffa33612c6370c84db9194e656db12b7a2db292"
+    },
+    {
+      "path": "src/pawm/evaluation.py",
+      "mode": "100644",
+      "blob": "78fec76e0580c2277eaa7cb6d76139c01cbff37a"
+    },
+    {
+      "path": "src/pawm/experiment.py",
+      "mode": "100644",
+      "blob": "5939e5992ab73bb7bddbb0e3b31fc02614cb9e4c"
+    },
+    {
+      "path": "src/pawm/load_data.py",
+      "mode": "100644",
+      "blob": "09dd77012a03e289216f7f14fe6be121432af933"
+    },
+    {
+      "path": "src/pawm/models.py",
+      "mode": "100644",
+      "blob": "9fd18ef56aad9e168192f0aea414cb6471244c61"
+    },
+    {
+      "path": "src/pawm/sample_data.py",
+      "mode": "100644",
+      "blob": "944e8cbdb013e25be42b4462c2b97a01e067de9c"
+    },
+    {
+      "path": "src/pawm/schema.py",
+      "mode": "100644",
+      "blob": "bf66e584fae9eed5d36f96d83a17fa089e9862f9"
+    },
+    {
+      "path": "src/pawm/state_abstraction.py",
+      "mode": "100644",
+      "blob": "cb7934f18b1c4cdf5149b9b9b2477a283e77beb4"
+    },
+    {
+      "path": "src/pawm/unified_model.py",
+      "mode": "100644",
+      "blob": "7bed7160810ed5133ccca07bb69ee94d4516889c"
+    },
+    {
+      "path": "src/pawm/visualization.py",
+      "mode": "100644",
+      "blob": "f27b882e972ddb755462f758f7770cbfbf6a1dbf"
+    },
+    {
+      "path": "src/pawm/workflow_mining.py",
+      "mode": "100644",
+      "blob": "e5e6b1a8625b384abe98f3cd78926c417ee87b26"
+    },
+    {
+      "path": "tests/test_dag_model.py",
+      "mode": "100644",
+      "blob": "8c7f9cbe067849310dd736d84b7dd14c400323aa"
+    },
+    {
+      "path": "tests/test_data_contract.py",
+      "mode": "100644",
+      "blob": "a24c585cf814833f4c8c2831774ca3c0be28da61"
+    },
+    {
+      "path": "tests/test_evaluation.py",
+      "mode": "100644",
+      "blob": "ad318ee18ff766b75807e26febef736db1aa3d6f"
+    },
+    {
+      "path": "tests/test_evidence_semantics.py",
+      "mode": "100644",
+      "blob": "b56c814e034ab9bf7c6d6e81c3f2c241a4135820"
+    },
+    {
+      "path": "tests/test_experiment.py",
+      "mode": "100644",
+      "blob": "63bdbff47c2689f5c350f4e2c0e9c8fb30b63b56"
+    },
+    {
+      "path": "tests/test_models.py",
+      "mode": "100644",
+      "blob": "c950834d532d9a52e043a8e6d56be18f40f1da22"
+    },
+    {
+      "path": "tests/test_reference_verifier.py",
+      "mode": "100644",
+      "blob": "92a81dd02751325fe10839c1908165588c668114"
+    },
+    {
+      "path": "tests/test_state_abstraction.py",
+      "mode": "100644",
+      "blob": "fdb496210ab72da66c398cc3c9c12d8a75dbf581"
+    },
+    {
+      "path": "tests/test_unified_model.py",
+      "mode": "100644",
+      "blob": "56b3b355a6499661d8731329294dfe3023fd68e9"
+    }
+  ],
+  "research_snapshot_files": [
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "blob": "9ff435c62826d81b88e6b5f6b884f479bc7e3cdf"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "blob": "ee626a34741cbd7758bbfd8b5a7f525b8c8e7700"
+    },
+    {
+      "path": "data/README.md",
+      "mode": "100644",
+      "blob": "74377d499bd72d49a11940a5bdb9295a6cae2b89"
+    },
+    {
+      "path": "docs/01_problem.md",
+      "mode": "100644",
+      "blob": "32465c966f862b136f56047a5b864d3a76bc02fc"
+    },
+    {
+      "path": "docs/02_formulation.md",
+      "mode": "100644",
+      "blob": "f092277d1306b61d951eda804b8e65de38f2fc79"
+    },
+    {
+      "path": "docs/03_methods.md",
+      "mode": "100644",
+      "blob": "f498be51cd331ad3ddd2c119d6f43cb60b0f0005"
+    },
+    {
+      "path": "docs/04_evaluation.md",
+      "mode": "100644",
+      "blob": "b2e2b06edf4a1ad32ef15363225988c0a96b2c72"
+    },
+    {
+      "path": "docs/05_research_development.md",
+      "mode": "100644",
+      "blob": "845c7207068b5502ce4a623b2d653337beff8f88"
+    },
+    {
+      "path": "docs/06_decision_sufficiency.md",
+      "mode": "100644",
+      "blob": "8f4a8492c83216450de227672b98ade3d157d355"
+    },
+    {
+      "path": "docs/07_related_work.md",
+      "mode": "100644",
+      "blob": "c8903314ba62a62eb1ce156fec08d5e2866f22d7"
+    },
+    {
+      "path": "docs/08_future_work.md",
+      "mode": "100644",
+      "blob": "d560025e3f9f32e444ac63e504c6b859c4bb4e93"
+    },
+    {
+      "path": "docs/figures/plot_prediction_and_compression.py",
+      "mode": "100644",
+      "blob": "684ed51d94e2c1b74d0b03d2575b8d2e7d4adcef"
+    },
+    {
+      "path": "docs/figures/prediction_and_compression.png",
+      "mode": "100644",
+      "blob": "e3283bb7167a8b07b856b36720cfebae1925d651"
+    },
+    {
+      "path": "experiments/README.md",
+      "mode": "100644",
+      "blob": "cb2edb9ae174ee9add5f7933711b8544a7848e2b"
+    },
+    {
+      "path": "experiments/benchmark_candidate_expansion.py",
+      "mode": "100644",
+      "blob": "5405b134f40227b7915c6c58c0583c0155961cd3"
+    },
+    {
+      "path": "experiments/benchmark_confidence.py",
+      "mode": "100644",
+      "blob": "813fa72ca55a2ac96d8868e706b7dd25ab721793"
+    },
+    {
+      "path": "experiments/benchmark_tradeoff.py",
+      "mode": "100644",
+      "blob": "f0153b67bc3bcf12fdc11ba7d8e91b4b4e28d6f8"
+    },
+    {
+      "path": "experiments/plot_candidate_expansion.py",
+      "mode": "100644",
+      "blob": "7fb179b88ffddc65dd46927c2417c18b4df9ec48"
+    },
+    {
+      "path": "experiments/plot_confidence.py",
+      "mode": "100644",
+      "blob": "f0d598cf0197cce68de7d4a77150d38a994c689f"
+    },
+    {
+      "path": "experiments/plot_robustness.py",
+      "mode": "100644",
+      "blob": "daf32bbc22f42142451e922a80acd63cd9c273e4"
+    },
+    {
+      "path": "experiments/plot_selection_validation.py",
+      "mode": "100644",
+      "blob": "c28e3f985153cd4a5aa539309d6cdb9a858b004d"
+    },
+    {
+      "path": "experiments/plot_state_regularization.py",
+      "mode": "100644",
+      "blob": "51c27e94561b0cda8fb9a4dcd5d00660ad824514"
+    },
+    {
+      "path": "experiments/plot_tradeoff.py",
+      "mode": "100644",
+      "blob": "7bd6b7671d9629583fc1abd66b40beedcf3647cc"
+    },
+    {
+      "path": "experiments/plot_tradeoff_mechanism.py",
+      "mode": "100644",
+      "blob": "a18c16599f2cca4e560f4328a6393bc16667948a"
+    },
+    {
+      "path": "experiments/run_candidate_expansion.py",
+      "mode": "100644",
+      "blob": "5070f928455089c2bb922b6cb98baad748f7d498"
+    },
+    {
+      "path": "experiments/run_confidence.py",
+      "mode": "100644",
+      "blob": "48e26c48d1c3c1eccd5902b69720672d7119667b"
+    },
+    {
+      "path": "experiments/run_robustness.py",
+      "mode": "100644",
+      "blob": "a2c74fa9f7e1c324aafa5611cd65fccc5eb4b8d5"
+    },
+    {
+      "path": "experiments/run_selection_validation.py",
+      "mode": "100644",
+      "blob": "b5ed122526e0d1be1779267d759d515b67c08e5b"
+    },
+    {
+      "path": "experiments/run_state_regularization.py",
+      "mode": "100644",
+      "blob": "d00108cb5998a61b2512544b84039bc9081a867d"
+    },
+    {
+      "path": "experiments/run_tradeoff.py",
+      "mode": "100644",
+      "blob": "291306c770cb3018e79e45c979280c631bbe6703"
+    },
+    {
+      "path": "experiments/run_tradeoff_mechanism.py",
+      "mode": "100644",
+      "blob": "e288585db7a977aa6822bbc4498efb3c80cd2e5d"
+    },
+    {
+      "path": "experiments/verify_reference.py",
+      "mode": "100644",
+      "blob": "ccfb0effa0035e7bd8c1dadbbf6af0cdd3a58ab8"
+    },
+    {
+      "path": "pyproject.toml",
+      "mode": "100644",
+      "blob": "cba0b80aa20aa1f51e437a248d9f6bfd7154ca64"
+    },
+    {
+      "path": "reports/README.md",
+      "mode": "100644",
+      "blob": "6a5299091fdafd64d53c120c1c9dcf4bb853b75d"
+    },
+    {
+      "path": "reports/figures/confidence_accuracy.png",
+      "mode": "100644",
+      "blob": "0635493423c5c6394bde6078928389ee308c16a7"
+    },
+    {
+      "path": "reports/figures/cost_savings.png",
+      "mode": "100644",
+      "blob": "f0c69ab63554e4457bc315d0a435839bb0f28262"
+    },
+    {
+      "path": "reports/figures/dag_reuse_compression.png",
+      "mode": "100644",
+      "blob": "7142f42d2729dd988ddcc67b6b80a6a12d5830b0"
+    },
+    {
+      "path": "reports/figures/dag_subworkflow_discovery.png",
+      "mode": "100644",
+      "blob": "b9f1bc7e8e1d89dea442689332536caef9524126"
+    },
+    {
+      "path": "reports/figures/dag_workflow_graph.png",
+      "mode": "100644",
+      "blob": "2a46c9f8386cfc279117d806cf3c7831d099684e"
+    },
+    {
+      "path": "reports/figures/fusion_cascade_reuse_comparison.png",
+      "mode": "100644",
+      "blob": "dbb26de7670ef2985e8a5b01e8999199c808f8e0"
+    },
+    {
+      "path": "reports/figures/fusion_vs_cascade_value.png",
+      "mode": "100644",
+      "blob": "34426ee5b1dcb7c4761ed73ce0fd7c4b48f20450"
+    },
+    {
+      "path": "reports/figures/per_tool_recall.png",
+      "mode": "100644",
+      "blob": "807e8a1855355f79bdff97783c28b78e2cd48132"
+    },
+    {
+      "path": "reports/figures/state_action_heatmap.png",
+      "mode": "100644",
+      "blob": "5424d8316acc6af72426c68f59e4c7982979da0c"
+    },
+    {
+      "path": "reports/figures/transition_network.png",
+      "mode": "100644",
+      "blob": "0070ba93e51c658f42acc9a48ca9513d9c035baf"
+    },
+    {
+      "path": "reports/figures/unified_context_stability.png",
+      "mode": "100644",
+      "blob": "b54416f0f06960319bdd30a19fe890bc2b262785"
+    },
+    {
+      "path": "reports/figures/unified_information_gain.png",
+      "mode": "100644",
+      "blob": "39e8b6ef68f4a65e0db07512d27cb48e7f9adb25"
+    },
+    {
+      "path": "reports/figures/unified_subworkflow_discovery.png",
+      "mode": "100644",
+      "blob": "3829f2fa8eae84f07b937000b654e256ae9a4928"
+    },
+    {
+      "path": "reports/reference_run.json",
+      "mode": "100644",
+      "blob": "d90f5015525a28a6a62bd990ba6a34acb24acb9e"
+    },
+    {
+      "path": "reports/tables/calibration_bins.csv",
+      "mode": "100644",
+      "blob": "631528b8f6636188863dd6dee0c40ea5ab1070b1"
+    },
+    {
+      "path": "reports/tables/cascade_compression_summary.csv",
+      "mode": "100644",
+      "blob": "a3df7a239e2184b5dc34cb69e2d74ec2384fc9c5"
+    },
+    {
+      "path": "reports/tables/cascade_subworkflows.csv",
+      "mode": "100644",
+      "blob": "5351682a3c155c34d93c1919a648ede7f27e808c"
+    },
+    {
+      "path": "reports/tables/cascade_workflow_reuse.csv",
+      "mode": "100644",
+      "blob": "1aea464d88b358a425275b96e70e74470daa41b6"
+    },
+    {
+      "path": "reports/tables/confusion_table.csv",
+      "mode": "100644",
+      "blob": "005874ad18b43af3ce68f68a77deabe9cad2bb37"
+    },
+    {
+      "path": "reports/tables/dag_compression_summary.csv",
+      "mode": "100644",
+      "blob": "0ce5fde98059117b74b646fa49d9ff5253e0ff46"
+    },
+    {
+      "path": "reports/tables/dag_edges.csv",
+      "mode": "100644",
+      "blob": "d76cbb3551f3c5d36681896b68bca353d581672f"
+    },
+    {
+      "path": "reports/tables/dag_match_depth.csv",
+      "mode": "100644",
+      "blob": "0553af4a0e07d8912312c13bb8443f61fa060cc1"
+    },
+    {
+      "path": "reports/tables/dag_subworkflows.csv",
+      "mode": "100644",
+      "blob": "932a0ec154fe05ecbc7e6445aafccc8981108e6b"
+    },
+    {
+      "path": "reports/tables/dag_threshold_curve.csv",
+      "mode": "100644",
+      "blob": "22aa19479c88ab6c8f282a014984aabf18f09ecf"
+    },
+    {
+      "path": "reports/tables/dag_workflow_reuse.csv",
+      "mode": "100644",
+      "blob": "46dd9134ba04c916582b079e6b706513836f4143"
+    },
+    {
+      "path": "reports/tables/fusion_compression_summary.csv",
+      "mode": "100644",
+      "blob": "a3df7a239e2184b5dc34cb69e2d74ec2384fc9c5"
+    },
+    {
+      "path": "reports/tables/fusion_subworkflows.csv",
+      "mode": "100644",
+      "blob": "3e3464edc5a6313bb4c0116384a4f64b8d26d418"
+    },
+    {
+      "path": "reports/tables/fusion_vs_cascade_conflicts.csv",
+      "mode": "100644",
+      "blob": "e3819981cfc707ef8e75a6b221cb0d0cba9bf313"
+    },
+    {
+      "path": "reports/tables/fusion_vs_cascade_value.csv",
+      "mode": "100644",
+      "blob": "4a0595fdb5c85cb9fafcfd63a66b975fab5e74ea"
+    },
+    {
+      "path": "reports/tables/fusion_workflow_reuse.csv",
+      "mode": "100644",
+      "blob": "e0c21ce2fc5a4336a502954ea5ffc4025c4ed1e4"
+    },
+    {
+      "path": "reports/tables/metrics.csv",
+      "mode": "100644",
+      "blob": "db8dd7d073a30f1fd4977a3048c9f3b57212dd9e"
+    },
+    {
+      "path": "reports/tables/per_tool_recall.csv",
+      "mode": "100644",
+      "blob": "d065d8f1cbfa47a4c34c74770282871f924461bc"
+    },
+    {
+      "path": "reports/tables/predictions.csv",
+      "mode": "100644",
+      "blob": "1584fd38231a5dd999939709cbd12a54b53e3412"
+    },
+    {
+      "path": "reports/tables/predictions.json",
+      "mode": "100644",
+      "blob": "c4e7521a0f1e260ab6c6df0a2e7e55edbf7bc6e8"
+    },
+    {
+      "path": "reports/tables/threshold_curve.csv",
+      "mode": "100644",
+      "blob": "66b38eaab3f99cd33848075d8e8fb40c59595b42"
+    },
+    {
+      "path": "reports/tables/unified_context_stability.csv",
+      "mode": "100644",
+      "blob": "6b68684012f09fe20b3035030b4a86bdfb390d95"
+    },
+    {
+      "path": "reports/tables/unified_information_gain.csv",
+      "mode": "100644",
+      "blob": "5ae792c0a353f5ac724678a047f10d5d69b02582"
+    },
+    {
+      "path": "research/state_regularization/confidence_protocol.json",
+      "mode": "100644",
+      "blob": "e9199c289c076bd484a5a3d353a51df11395449a"
+    },
+    {
+      "path": "research/state_regularization/confidence_results.md",
+      "mode": "100644",
+      "blob": "d1e49bd69313a14f82ac087d5b90b13770996337"
+    },
+    {
+      "path": "research/state_regularization/confidence_runtime/metadata.json",
+      "mode": "100644",
+      "blob": "32108b96b24ba26c108fd3e2f5b3d45a2348bfb3"
+    },
+    {
+      "path": "research/state_regularization/confidence_runtime/protocol.json",
+      "mode": "100644",
+      "blob": "eabb298780049f424498ccc91eeeb8c50b31d524"
+    },
+    {
+      "path": "research/state_regularization/confidence_runtime/runtime_raw.csv",
+      "mode": "100644",
+      "blob": "1e66f5af57d3e6df0799c5d3cfdfc6a29e1e3c8d"
+    },
+    {
+      "path": "research/state_regularization/confidence_runtime/runtime_summary.csv",
+      "mode": "100644",
+      "blob": "2bc3264065e5d126a9697dfa824b0299c073bc5f"
+    },
+    {
+      "path": "research/state_regularization/confidence_study/comparison.csv",
+      "mode": "100644",
+      "blob": "40de2043a0d716e52fdea5ae52a35c66c8ecb265"
+    },
+    {
+      "path": "research/state_regularization/confidence_study/figures/confidence_mixture.pdf",
+      "mode": "100644",
+      "blob": "df32ca71933abc1cd57303f0e0c2105b665a8dd4"
+    },
+    {
+      "path": "research/state_regularization/confidence_study/figures/confidence_mixture.png",
+      "mode": "100644",
+      "blob": "9021daab3592c337c43022039586f206b1f036c7"
+    },
+    {
+      "path": "research/state_regularization/confidence_study/figures/confidence_tradeoff.pdf",
+      "mode": "100644",
+      "blob": "79f460deece7016c1693bc71e5eceb322df6e8cc"
+    },
+    {
+      "path": "research/state_regularization/confidence_study/figures/confidence_tradeoff.png",
+      "mode": "100644",
+      "blob": "2baae39a58a2b059e6ec730f6b85ac47c116d43f"
+    },
+    {
+      "path": "research/state_regularization/confidence_study/metadata.json",
+      "mode": "100644",
+      "blob": "669616dc3d7c77875fa9327b766871cf78cea785"
+    },
+    {
+      "path": "research/state_regularization/confidence_study/metrics.csv",
+      "mode": "100644",
+      "blob": "6b6829dde1cb3c10db2e1d59b86c79de1d34aa40"
+    },
+    {
+      "path": "research/state_regularization/confidence_study/mixture_comparison.csv",
+      "mode": "100644",
+      "blob": "2fcca092ff6262af5d345c8310b0c40da257556e"
+    },
+    {
+      "path": "research/state_regularization/confidence_study/mixture_metrics.csv",
+      "mode": "100644",
+      "blob": "23be6e21487e003f91f145e686980fce0145136b"
+    },
+    {
+      "path": "research/state_regularization/confidence_study/mixture_paired_differences.csv",
+      "mode": "100644",
+      "blob": "6e31c8f40da642b60cdab8daefd4343e9f504882"
+    },
+    {
+      "path": "research/state_regularization/confidence_study/mixture_summary.csv",
+      "mode": "100644",
+      "blob": "d8ed6cef5450a5f69d2fbf3811117c01bd5f736e"
+    },
+    {
+      "path": "research/state_regularization/confidence_study/paired_differences.csv",
+      "mode": "100644",
+      "blob": "f40d50841450d6c2d0816ecb44134b287c7471d1"
+    },
+    {
+      "path": "research/state_regularization/confidence_study/protocol.json",
+      "mode": "100644",
+      "blob": "eabb298780049f424498ccc91eeeb8c50b31d524"
+    },
+    {
+      "path": "research/state_regularization/confidence_study/summary.csv",
+      "mode": "100644",
+      "blob": "5b0a163f3be337477af9d0f93bcd505e54ef80a2"
+    },
+    {
+      "path": "research/state_regularization/confidence_theory.md",
+      "mode": "100644",
+      "blob": "79c23e3774403fcb6a4fa3e4373f07286a355e1c"
+    },
+    {
+      "path": "research/state_regularization/expansion_protocol.json",
+      "mode": "100644",
+      "blob": "a17db618f45cb5447fd827b1a2a396889fc0ff0d"
+    },
+    {
+      "path": "research/state_regularization/expansion_results.md",
+      "mode": "100644",
+      "blob": "61b2e288b4f58ff7ecd4ab91a4a783e1a135f794"
+    },
+    {
+      "path": "research/state_regularization/expansion_runtime/metadata.json",
+      "mode": "100644",
+      "blob": "58744c70f1862da50e2d76d53279083815d9a192"
+    },
+    {
+      "path": "research/state_regularization/expansion_runtime/protocol.json",
+      "mode": "100644",
+      "blob": "e08d8ea4ff67bee57a41946deacc312328e621e3"
+    },
+    {
+      "path": "research/state_regularization/expansion_runtime/runtime_raw.csv",
+      "mode": "100644",
+      "blob": "051d81aafb9b40c900afdb600f2480ecc7c06df9"
+    },
+    {
+      "path": "research/state_regularization/expansion_runtime/runtime_summary.csv",
+      "mode": "100644",
+      "blob": "d92291c453515a63037be0eb1afdc8a6241dfd89"
+    },
+    {
+      "path": "research/state_regularization/expansion_study/comparison.csv",
+      "mode": "100644",
+      "blob": "038b6736254a706d3e645870335c252b24d88c86"
+    },
+    {
+      "path": "research/state_regularization/expansion_study/diagnostics.csv",
+      "mode": "100644",
+      "blob": "ed2aed9b45517e7acc5857436c46b292a5d21221"
+    },
+    {
+      "path": "research/state_regularization/expansion_study/figures/learning_and_shift.pdf",
+      "mode": "100644",
+      "blob": "5b9d10eb227c68e5b2d95f62024186e5e34d4a62"
+    },
+    {
+      "path": "research/state_regularization/expansion_study/figures/learning_and_shift.png",
+      "mode": "100644",
+      "blob": "8772f8482793e8af0f18fbe6b49b797eb3c3ea0b"
+    },
+    {
+      "path": "research/state_regularization/expansion_study/figures/paired_risk_differences.pdf",
+      "mode": "100644",
+      "blob": "d925679de612d3a2607cc03649a00f22f88cdd12"
+    },
+    {
+      "path": "research/state_regularization/expansion_study/figures/paired_risk_differences.png",
+      "mode": "100644",
+      "blob": "8beab67d7a84f7ef77958f33a9bb5f03c680912b"
+    },
+    {
+      "path": "research/state_regularization/expansion_study/figures/runtime_tradeoffs.pdf",
+      "mode": "100644",
+      "blob": "9e99e28f7cc99b33562ced7a43d806b1cf616b4a"
+    },
+    {
+      "path": "research/state_regularization/expansion_study/figures/runtime_tradeoffs.png",
+      "mode": "100644",
+      "blob": "f465c50cb21a9d6c1b8316532dd4255e1a6fcd55"
+    },
+    {
+      "path": "research/state_regularization/expansion_study/metadata.json",
+      "mode": "100644",
+      "blob": "af119247b6b42b8c76744c169d56bc29f88aff5d"
+    },
+    {
+      "path": "research/state_regularization/expansion_study/metrics.csv",
+      "mode": "100644",
+      "blob": "48ce7bfa9b5596c25f9bcbd1eae03fa061181a0c"
+    },
+    {
+      "path": "research/state_regularization/expansion_study/paired_differences.csv",
+      "mode": "100644",
+      "blob": "ebee2cdb9233874a9b9e6992666fc086b27cae48"
+    },
+    {
+      "path": "research/state_regularization/expansion_study/protocol.json",
+      "mode": "100644",
+      "blob": "e08d8ea4ff67bee57a41946deacc312328e621e3"
+    },
+    {
+      "path": "research/state_regularization/expansion_study/sample_efficiency.csv",
+      "mode": "100644",
+      "blob": "777cf2b6885161fd7ff98e555899e86fda350c61"
+    },
+    {
+      "path": "research/state_regularization/expansion_study/summary.csv",
+      "mode": "100644",
+      "blob": "d6e177b18261bd2a3eefa0f16cec4107ea1a88dd"
+    },
+    {
+      "path": "research/state_regularization/expansion_theory.md",
+      "mode": "100644",
+      "blob": "d9346406f6a6d980c453da73db3a75ef95f86879"
+    },
+    {
+      "path": "research/state_regularization/mechanism_protocol.json",
+      "mode": "100644",
+      "blob": "981288acd8977625533e665cc8956fc841321ccf"
+    },
+    {
+      "path": "research/state_regularization/mechanism_study/figures/channel_invariance.pdf",
+      "mode": "100644",
+      "blob": "68a8426e258679e4d13422209d00f6d30adf7eb3"
+    },
+    {
+      "path": "research/state_regularization/mechanism_study/figures/channel_invariance.png",
+      "mode": "100644",
+      "blob": "1695f10520074c420b1ea02d3249d7700d76b643"
+    },
+    {
+      "path": "research/state_regularization/mechanism_study/ideal_checks.csv",
+      "mode": "100644",
+      "blob": "077a0614b8d9d37e8e6fc81fa3da5e1319a03b1e"
+    },
+    {
+      "path": "research/state_regularization/mechanism_study/invariance.csv",
+      "mode": "100644",
+      "blob": "4145d93dcfa9da0d16a2c3bbc21d26f77d028919"
+    },
+    {
+      "path": "research/state_regularization/mechanism_study/invariance_summary.csv",
+      "mode": "100644",
+      "blob": "026c8404518e333d6d1db93538828f10c469f9d1"
+    },
+    {
+      "path": "research/state_regularization/mechanism_study/metadata.json",
+      "mode": "100644",
+      "blob": "d392ae9d42ae7df875a0d49e18f68d00861495ef"
+    },
+    {
+      "path": "research/state_regularization/mechanism_study/metrics.csv",
+      "mode": "100644",
+      "blob": "1fadc85ff80b6c110c79a3d609043d4e932279c4"
+    },
+    {
+      "path": "research/state_regularization/mechanism_study/paired_differences.csv",
+      "mode": "100644",
+      "blob": "57b1095e851e6f661be3b59fd4944a2c991779e6"
+    },
+    {
+      "path": "research/state_regularization/mechanism_study/paired_summary.csv",
+      "mode": "100644",
+      "blob": "24e4927867a54f29e3f9f10c3ba7a172b43f65f8"
+    },
+    {
+      "path": "research/state_regularization/mechanism_study/protocol.json",
+      "mode": "100644",
+      "blob": "d50957e79ed4ff02976a76105187c3d406582788"
+    },
+    {
+      "path": "research/state_regularization/mechanism_study/summary.csv",
+      "mode": "100644",
+      "blob": "040455218953e5d86c36a03cea029fbb495af168"
+    },
+    {
+      "path": "research/state_regularization/multidimensional_results.md",
+      "mode": "100644",
+      "blob": "b80fd02f1b56ce694e14b1ba7627068e980f1ec5"
+    },
+    {
+      "path": "research/state_regularization/pilot/candidate_metrics.csv",
+      "mode": "100644",
+      "blob": "d34bc581402ede8f2d11f62a52ee5747001f8de0"
+    },
+    {
+      "path": "research/state_regularization/pilot/figures/complexity_tradeoff.pdf",
+      "mode": "100644",
+      "blob": "4a2e3b2509d76f18c9a0040b7355b51d3a23d721"
+    },
+    {
+      "path": "research/state_regularization/pilot/figures/complexity_tradeoff.png",
+      "mode": "100644",
+      "blob": "cc124becd7fd6f92f30e78cfbf39cfc5826a3230"
+    },
+    {
+      "path": "research/state_regularization/pilot/figures/learning_curves.pdf",
+      "mode": "100644",
+      "blob": "ce9b72fe13d0d1ed21e81339045206811f3fbfd8"
+    },
+    {
+      "path": "research/state_regularization/pilot/figures/learning_curves.png",
+      "mode": "100644",
+      "blob": "a53bbb33c43b5f50c49901b4bc8dcc25cd6a662f"
+    },
+    {
+      "path": "research/state_regularization/pilot/figures/penalty_path.pdf",
+      "mode": "100644",
+      "blob": "c20b21d09ae10b64e4b6c8952ba10ae15ab2b86a"
+    },
+    {
+      "path": "research/state_regularization/pilot/figures/penalty_path.png",
+      "mode": "100644",
+      "blob": "63de231c4f75966286d72004bacd2baa32fe598d"
+    },
+    {
+      "path": "research/state_regularization/pilot/metrics.csv",
+      "mode": "100644",
+      "blob": "2954bd1df659a4acf685e0ecb2816f883332cba0"
+    },
+    {
+      "path": "research/state_regularization/pilot/paired_differences.csv",
+      "mode": "100644",
+      "blob": "ebba0b07fb69b6851e6ee291d91a0b140370f820"
+    },
+    {
+      "path": "research/state_regularization/pilot/penalty_path.csv",
+      "mode": "100644",
+      "blob": "d1c891a2613f5ab65805d189c12a846586b92905"
+    },
+    {
+      "path": "research/state_regularization/pilot/protocol.json",
+      "mode": "100644",
+      "blob": "b35a83ce0109c277b861a1654f1fd14dd062f714"
+    },
+    {
+      "path": "research/state_regularization/pilot/summary.csv",
+      "mode": "100644",
+      "blob": "e2f5303e9645252e26ef1c022f55418b97218f6f"
+    },
+    {
+      "path": "research/state_regularization/pilot_results.md",
+      "mode": "100644",
+      "blob": "b84524c366a54656236f574cb5fbbd553cf3803e"
+    },
+    {
+      "path": "research/state_regularization/robustness_protocol.json",
+      "mode": "100644",
+      "blob": "0877960b54463f738f7cd5584a95ec2a3cb6fb02"
+    },
+    {
+      "path": "research/state_regularization/robustness_study/comparison.csv",
+      "mode": "100644",
+      "blob": "bbc27c3412e0cf2ccf6a6c5869a9061d743b099d"
+    },
+    {
+      "path": "research/state_regularization/robustness_study/figures/regularized_minus_fine.pdf",
+      "mode": "100644",
+      "blob": "8b499d876f500661901fbd3fddc594db6e5607c0"
+    },
+    {
+      "path": "research/state_regularization/robustness_study/figures/regularized_minus_fine.png",
+      "mode": "100644",
+      "blob": "7f9415e963f86d33112e63237b7b31ad56a9a17a"
+    },
+    {
+      "path": "research/state_regularization/robustness_study/figures/regularized_minus_validation_only.pdf",
+      "mode": "100644",
+      "blob": "e50f38967257a31e46531ef912ef87e666e887ac"
+    },
+    {
+      "path": "research/state_regularization/robustness_study/figures/regularized_minus_validation_only.png",
+      "mode": "100644",
+      "blob": "28da3a8ddaa793effaae1566b732b7e27dbd47fa"
+    },
+    {
+      "path": "research/state_regularization/robustness_study/metadata.json",
+      "mode": "100644",
+      "blob": "97dc6c0ab077ad1fe8441c55aedce5efb4a5c1b8"
+    },
+    {
+      "path": "research/state_regularization/robustness_study/metrics.csv",
+      "mode": "100644",
+      "blob": "1c6ae35f1d28ccf7de2e9ee1a5f88f6929f43b6a"
+    },
+    {
+      "path": "research/state_regularization/robustness_study/paired_differences.csv",
+      "mode": "100644",
+      "blob": "74cbfc9955dfdbcaabefa518cda9bd671327972c"
+    },
+    {
+      "path": "research/state_regularization/robustness_study/protocol.json",
+      "mode": "100644",
+      "blob": "fa15061c2b27cd547b8c8a59437f168dd171f5c2"
+    },
+    {
+      "path": "research/state_regularization/robustness_study/summary.csv",
+      "mode": "100644",
+      "blob": "70058eb5c596f7631f6ca9db0eecb1f1f4e7eb1a"
+    },
+    {
+      "path": "research/state_regularization/robustness_theory.md",
+      "mode": "100644",
+      "blob": "5bce99ca019861bccdd33fb59c0b814f276d52be"
+    },
+    {
+      "path": "research/state_regularization/selection_theory.md",
+      "mode": "100644",
+      "blob": "fd511c1b2bdc11828425a391025a2ccc88a0b666"
+    },
+    {
+      "path": "research/state_regularization/theory.md",
+      "mode": "100644",
+      "blob": "a8cfe8abd4613bfc4d5e33f4a0383d91ba3f4f68"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_mechanism.md",
+      "mode": "100644",
+      "blob": "78ffcf7c2ee9e88325ac94fc3dd0e82bd894b4b1"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_protocol.json",
+      "mode": "100644",
+      "blob": "98eea4a193f1aa8f046e7ccced5021c9dfead362"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_results.md",
+      "mode": "100644",
+      "blob": "22389a981b1ab71f3be6e3f23c6d46022bb4376c"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_runtime/metadata.json",
+      "mode": "100644",
+      "blob": "c8c6137405e76849edac2ebc1a06673035d23ab6"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_runtime/protocol.json",
+      "mode": "100644",
+      "blob": "1d23d598979080fcfff957c985463439e65b7b49"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_runtime/runtime_raw.csv",
+      "mode": "100644",
+      "blob": "f410d294072755b7650f6ded597824dd60a142bd"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_runtime/runtime_summary.csv",
+      "mode": "100644",
+      "blob": "0c00c71352496c80777f3bf359eab9481f8978f2"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_study/comparison.csv",
+      "mode": "100644",
+      "blob": "cf38f6051083001cb4b22cd35251c7acdac1b40e"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_study/figures/confidence_path.pdf",
+      "mode": "100644",
+      "blob": "09b90c4919de020b23bf688b204d864f63736ef1"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_study/figures/confidence_path.png",
+      "mode": "100644",
+      "blob": "da834888c5d8702c115167f15e97834ab7e67b89"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_study/figures/environment_mismatch.pdf",
+      "mode": "100644",
+      "blob": "b94bdd1098ccac618c43aad50341eaf100201f95"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_study/figures/environment_mismatch.png",
+      "mode": "100644",
+      "blob": "1899faecc05523a05acee901fd5404ce00cd0e2a"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_study/metadata.json",
+      "mode": "100644",
+      "blob": "6aa91a65253b8d6ca2a0129b577bc12c8ecd9970"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_study/metrics.csv",
+      "mode": "100644",
+      "blob": "d9a45679172570004092993d6331d85b524df37d"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_study/mixture_comparison.csv",
+      "mode": "100644",
+      "blob": "0c7d2d99353aed64aa3e651a6944593fab875b6f"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_study/mixture_metrics.csv",
+      "mode": "100644",
+      "blob": "8a21a75ffb3418a2bbd2dbae815e0da0484685c9"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_study/mixture_paired_differences.csv",
+      "mode": "100644",
+      "blob": "40d06f0df3e929827929ed6addd7d7142a51a23f"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_study/mixture_summary.csv",
+      "mode": "100644",
+      "blob": "7d25faa2f0cbeb76a226af03dc4fef0430a8505a"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_study/paired_differences.csv",
+      "mode": "100644",
+      "blob": "adea4a5aae1c249a5fa48ab5a4e82c5ebe1ce870"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_study/path_diagnostics.csv",
+      "mode": "100644",
+      "blob": "7c6f993d152f0370ca25209e0b14b767a7b1beac"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_study/protocol.json",
+      "mode": "100644",
+      "blob": "1d23d598979080fcfff957c985463439e65b7b49"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_study/summary.csv",
+      "mode": "100644",
+      "blob": "9ae33903f412bea103c1cb602c85b2277b7510f8"
+    },
+    {
+      "path": "research/state_regularization/tradeoff_theory.md",
+      "mode": "100644",
+      "blob": "dd7c6d0afc2b2f04fb23cdba33c2c6aa9284b8ee"
+    },
+    {
+      "path": "research/state_regularization/validation_protocol.json",
+      "mode": "100644",
+      "blob": "7b60c88113c6c50b4a4e60d597401b82ca7333c7"
+    },
+    {
+      "path": "research/state_regularization/validation_results.md",
+      "mode": "100644",
+      "blob": "886962916808bdc241a337469cf2a72160186903"
+    },
+    {
+      "path": "research/state_regularization/validation_study/comparison.csv",
+      "mode": "100644",
+      "blob": "76abbb1e32d54c4234f16877d121ddc1db9b19ca"
+    },
+    {
+      "path": "research/state_regularization/validation_study/diagnostics.csv",
+      "mode": "100644",
+      "blob": "6100a4ac25acdbbaa79787b4ed37c9c3d4786d7d"
+    },
+    {
+      "path": "research/state_regularization/validation_study/figures/selection_gap_decomposition.pdf",
+      "mode": "100644",
+      "blob": "9537a29fb95770a2b7288026509bf4cfa0cec5a0"
+    },
+    {
+      "path": "research/state_regularization/validation_study/figures/selection_gap_decomposition.png",
+      "mode": "100644",
+      "blob": "66979ebcf26dd5ad55ed7fa9afe6eae1b05aaee7"
+    },
+    {
+      "path": "research/state_regularization/validation_study/figures/validation_risk_difference.pdf",
+      "mode": "100644",
+      "blob": "f8de0e9f02beaf468a72f2daafe27ef1ce74e44c"
+    },
+    {
+      "path": "research/state_regularization/validation_study/figures/validation_risk_difference.png",
+      "mode": "100644",
+      "blob": "c703adb9d28f93639dfe2882f97696d6b99e49ac"
+    },
+    {
+      "path": "research/state_regularization/validation_study/metadata.json",
+      "mode": "100644",
+      "blob": "8498fe04935eff78e8d981b0cc78ee048b9b096a"
+    },
+    {
+      "path": "research/state_regularization/validation_study/metrics.csv",
+      "mode": "100644",
+      "blob": "4e10d99d0fb4a4586a52f87a8059f5fda3366835"
+    },
+    {
+      "path": "research/state_regularization/validation_study/protocol.json",
+      "mode": "100644",
+      "blob": "386c98d938040d40442f32831a6c0fc0961a71ae"
+    },
+    {
+      "path": "research/state_regularization/validation_study/summary.csv",
+      "mode": "100644",
+      "blob": "76ca7d7db919103037679feac21a02ad90d485fb"
+    },
+    {
+      "path": "src/pawm/__init__.py",
+      "mode": "100644",
+      "blob": "5008b4f491c3bf6ea051d9065e9b72782cf9b40c"
+    },
+    {
+      "path": "src/pawm/candidate_expansion.py",
+      "mode": "100644",
+      "blob": "f92f34e32bd5c3a1c92d5009894abedce128aec1"
+    },
+    {
+      "path": "src/pawm/cli.py",
+      "mode": "100644",
+      "blob": "d7ddd387736dd92a7f0763978a62d2e8b9a213af"
+    },
+    {
+      "path": "src/pawm/confidence_benchmark.py",
+      "mode": "100644",
+      "blob": "c8cb7f1699676ed36f9371d720bae340b6d932fe"
+    },
+    {
+      "path": "src/pawm/confidence_experiment.py",
+      "mode": "100644",
+      "blob": "23b37a33ebf6d870e3bb6dc8c7b20fa4851526f9"
+    },
+    {
+      "path": "src/pawm/confidence_path.py",
+      "mode": "100644",
+      "blob": "5357ec66b9031f10c1ce1038860eadc66c3326a8"
+    },
+    {
+      "path": "src/pawm/confidence_regularization.py",
+      "mode": "100644",
+      "blob": "b03132b2a535a932d47a30deeb7cfa42ae53059b"
+    },
+    {
+      "path": "src/pawm/dag_model.py",
+      "mode": "100644",
+      "blob": "6ffa33612c6370c84db9194e656db12b7a2db292"
+    },
+    {
+      "path": "src/pawm/evaluation.py",
+      "mode": "100644",
+      "blob": "78fec76e0580c2277eaa7cb6d76139c01cbff37a"
+    },
+    {
+      "path": "src/pawm/expansion_benchmark.py",
+      "mode": "100644",
+      "blob": "dd349962d848cbdd5907d3f8c666f16bf19a065a"
+    },
+    {
+      "path": "src/pawm/expansion_experiment.py",
+      "mode": "100644",
+      "blob": "f54db3361966fa13b57555c994dc1f2c1ed568f2"
+    },
+    {
+      "path": "src/pawm/experiment.py",
+      "mode": "100644",
+      "blob": "5939e5992ab73bb7bddbb0e3b31fc02614cb9e4c"
+    },
+    {
+      "path": "src/pawm/load_data.py",
+      "mode": "100644",
+      "blob": "09dd77012a03e289216f7f14fe6be121432af933"
+    },
+    {
+      "path": "src/pawm/models.py",
+      "mode": "100644",
+      "blob": "9fd18ef56aad9e168192f0aea414cb6471244c61"
+    },
+    {
+      "path": "src/pawm/regularization_experiment.py",
+      "mode": "100644",
+      "blob": "dc0fca52d20da7b0ca9cd8a0f807f1c1d3984c46"
+    },
+    {
+      "path": "src/pawm/robustness_evaluation.py",
+      "mode": "100644",
+      "blob": "a7612935de7d616d979c35ff3c24942f126df37d"
+    },
+    {
+      "path": "src/pawm/robustness_experiment.py",
+      "mode": "100644",
+      "blob": "7b0ab44a0cb227d4c59ec07268ddf3489b29c993"
+    },
+    {
+      "path": "src/pawm/sample_data.py",
+      "mode": "100644",
+      "blob": "944e8cbdb013e25be42b4462c2b97a01e067de9c"
+    },
+    {
+      "path": "src/pawm/schema.py",
+      "mode": "100644",
+      "blob": "bf66e584fae9eed5d36f96d83a17fa089e9862f9"
+    },
+    {
+      "path": "src/pawm/selection_validation.py",
+      "mode": "100644",
+      "blob": "7707e0579837741c9c11a41eae7d302b978a3695"
+    },
+    {
+      "path": "src/pawm/state_abstraction.py",
+      "mode": "100644",
+      "blob": "cb7934f18b1c4cdf5149b9b9b2477a283e77beb4"
+    },
+    {
+      "path": "src/pawm/state_regularization.py",
+      "mode": "100644",
+      "blob": "6c47c9b4c3f23c592b04afa328b9c0a53dc3ccc5"
+    },
+    {
+      "path": "src/pawm/tradeoff_benchmark.py",
+      "mode": "100644",
+      "blob": "c328061d10795f8678ced8867be39da432ff57d2"
+    },
+    {
+      "path": "src/pawm/tradeoff_experiment.py",
+      "mode": "100644",
+      "blob": "930582262728b967f74534f7026d0c437aaba522"
+    },
+    {
+      "path": "src/pawm/tradeoff_mechanism.py",
+      "mode": "100644",
+      "blob": "7008a9fbfeb047f731959bc9bc2dbfd89acd7ab3"
+    },
+    {
+      "path": "src/pawm/unified_model.py",
+      "mode": "100644",
+      "blob": "7bed7160810ed5133ccca07bb69ee94d4516889c"
+    },
+    {
+      "path": "src/pawm/visualization.py",
+      "mode": "100644",
+      "blob": "f27b882e972ddb755462f758f7770cbfbf6a1dbf"
+    },
+    {
+      "path": "src/pawm/workflow_mining.py",
+      "mode": "100644",
+      "blob": "e5e6b1a8625b384abe98f3cd78926c417ee87b26"
+    },
+    {
+      "path": "tests/test_candidate_expansion.py",
+      "mode": "100644",
+      "blob": "6520897b2e95afe10d859b7b57cb6be7e225023d"
+    },
+    {
+      "path": "tests/test_confidence_benchmark.py",
+      "mode": "100644",
+      "blob": "6dbeb360fea6a8b2361fab7cdf56f59812e3d565"
+    },
+    {
+      "path": "tests/test_confidence_experiment.py",
+      "mode": "100644",
+      "blob": "bf62d7f23d0083cfc48a753ca50d5e65cd0702bf"
+    },
+    {
+      "path": "tests/test_confidence_path.py",
+      "mode": "100644",
+      "blob": "62f4d69c37a42a3733728c6b9dd63981221c26f7"
+    },
+    {
+      "path": "tests/test_confidence_regularization.py",
+      "mode": "100644",
+      "blob": "c7074730139d49cf086802489a6e8f455a5a805d"
+    },
+    {
+      "path": "tests/test_dag_model.py",
+      "mode": "100644",
+      "blob": "8c7f9cbe067849310dd736d84b7dd14c400323aa"
+    },
+    {
+      "path": "tests/test_data_contract.py",
+      "mode": "100644",
+      "blob": "a24c585cf814833f4c8c2831774ca3c0be28da61"
+    },
+    {
+      "path": "tests/test_evaluation.py",
+      "mode": "100644",
+      "blob": "ad318ee18ff766b75807e26febef736db1aa3d6f"
+    },
+    {
+      "path": "tests/test_evidence_semantics.py",
+      "mode": "100644",
+      "blob": "b56c814e034ab9bf7c6d6e81c3f2c241a4135820"
+    },
+    {
+      "path": "tests/test_expansion_benchmark.py",
+      "mode": "100644",
+      "blob": "3a81b47314704449b48b83661c8dc4a509022d5f"
+    },
+    {
+      "path": "tests/test_expansion_experiment.py",
+      "mode": "100644",
+      "blob": "00f3c61bb4000f7dea1ba293b1c54b34ac52a66d"
+    },
+    {
+      "path": "tests/test_experiment.py",
+      "mode": "100644",
+      "blob": "63bdbff47c2689f5c350f4e2c0e9c8fb30b63b56"
+    },
+    {
+      "path": "tests/test_models.py",
+      "mode": "100644",
+      "blob": "c950834d532d9a52e043a8e6d56be18f40f1da22"
+    },
+    {
+      "path": "tests/test_reference_verifier.py",
+      "mode": "100644",
+      "blob": "92a81dd02751325fe10839c1908165588c668114"
+    },
+    {
+      "path": "tests/test_regularization_experiment.py",
+      "mode": "100644",
+      "blob": "6f598acfb3f95873984036018a9d2980b56b8f1f"
+    },
+    {
+      "path": "tests/test_robustness_evaluation.py",
+      "mode": "100644",
+      "blob": "8442e33d4f37f9ba5967d0a280f3b4ed3d773bce"
+    },
+    {
+      "path": "tests/test_robustness_experiment.py",
+      "mode": "100644",
+      "blob": "5f28dca5ee675af65d9033959ad88ba8a4400fc1"
+    },
+    {
+      "path": "tests/test_selection_validation.py",
+      "mode": "100644",
+      "blob": "9f96ceb3a7bd96b19e96f0549d2222b0783eef26"
+    },
+    {
+      "path": "tests/test_state_abstraction.py",
+      "mode": "100644",
+      "blob": "fdb496210ab72da66c398cc3c9c12d8a75dbf581"
+    },
+    {
+      "path": "tests/test_state_regularization.py",
+      "mode": "100644",
+      "blob": "f5efa56e3adc6f3d071d2b9d692a68d596a32ebb"
+    },
+    {
+      "path": "tests/test_tradeoff_benchmark.py",
+      "mode": "100644",
+      "blob": "556bbcd53e15650a91f2b659df2ec4ac162466ac"
+    },
+    {
+      "path": "tests/test_tradeoff_experiment.py",
+      "mode": "100644",
+      "blob": "be539462f2f5b1b9a001f0234fe361867348d69c"
+    },
+    {
+      "path": "tests/test_tradeoff_mechanism.py",
+      "mode": "100644",
+      "blob": "9ead630337177ba61316d612a45cc83808ae0c4b"
+    },
+    {
+      "path": "tests/test_unified_model.py",
+      "mode": "100644",
+      "blob": "56b3b355a6499661d8731329294dfe3023fd68e9"
+    }
+  ]
+}
