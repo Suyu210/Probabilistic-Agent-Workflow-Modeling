@@ -1,6 +1,6 @@
 # Retaining alternatives at the same state complexity
 
-Reading edition; original content preserved at [the archived source](../../expansion_theory.md). Only mathematical rendering syntax and relative links have been adapted.
+Reading edition of the [frozen v1.1.0 source](https://github.com/Suyu210/Probabilistic-Agent-Workflow-Modeling/blob/v1.1.0/research/state_regularization/expansion_theory.md). Only mathematical rendering syntax and relative links have been adapted.
 
 The earlier validation study identified a specific weakness: a penalty assigns the same cost to every representation with the same number of binary features, so the training-loss winner can exclude a representation with better population risk. This follow-up changes only that screening step. It also separates predictive generalization, statistical learning with more samples, and computational cost.
 

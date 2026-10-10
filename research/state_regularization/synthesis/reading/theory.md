@@ -1,6 +1,6 @@
 # State complexity and predictive risk
 
-Reading edition; original content preserved at [the archived source](../../theory.md). Only mathematical rendering syntax and relative links have been adapted.
+Reading edition of the [frozen v1.1.0 source](https://github.com/Suyu210/Probabilistic-Agent-Workflow-Modeling/blob/v1.1.0/research/state_regularization/theory.md). Only mathematical rendering syntax and relative links have been adapted.
 
 This note studies one question: when does a finer workflow state improve action prediction enough to justify estimating more probabilities? The controlled experiments use independent episodes with one action per episode. The result below does not assume that successive steps within an actual workflow are independent, and does not establish a bound for such correlated steps.
 

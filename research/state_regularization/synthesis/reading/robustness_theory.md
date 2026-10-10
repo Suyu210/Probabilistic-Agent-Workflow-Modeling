@@ -1,6 +1,6 @@
 # How state regularization improves statistical efficiency
 
-Reading edition; original content preserved at [the archived source](../../robustness_theory.md). Only mathematical rendering syntax and relative links have been adapted.
+Reading edition of the [frozen v1.1.0 source](https://github.com/Suyu210/Probabilistic-Agent-Workflow-Modeling/blob/v1.1.0/research/state_regularization/robustness_theory.md). Only mathematical rendering syntax and relative links have been adapted.
 
 State regularization has a concrete mechanism: when several detailed contexts share the same action distribution, pooling them gives each estimated probability more observations. This can improve prediction with limited or noisy data, simplify the chosen model, and reduce validation work. The primary comparison is the original regularized selector against the all-feature model and direct validation; top two remains an ablation.
 

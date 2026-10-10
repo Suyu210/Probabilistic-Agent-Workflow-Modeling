@@ -63,7 +63,7 @@ D_{\mathrm{KL}}(p\Vert q)
 \leq\sum_a\frac{p_a^2}{q_a}-1.
 ```
 
-For $p_a>0$, using $1/(j+1)=\int_0^1t^j\,dt$ and the binomial generating function gives
+For $p_a\gt 0$, using $1/(j+1)=\int_0^1t^j\,dt$ and the binomial generating function gives
 
 ```math
 \mathbb E\!\left[\frac{1}{N_{s,a}+1}\,\middle|\,N_s=m\right]

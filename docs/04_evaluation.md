@@ -12,21 +12,21 @@ Training fits count tables and macro dictionaries. The test set is used for mode
 
 For $n$ examples and the $K_{\rm test}$ classes with positive test support:
 
-$$
-\operatorname{Accuracy}=\frac1n\sum_i\mathbf1[\widehat a_i=a_i],
+```math
+\mathrm{Accuracy}=\frac1n\sum_i\mathbf1[\widehat a_i=a_i],
 \quad
-\operatorname{MacroRecall}=\frac1{K_{\rm test}}
+\mathrm{MacroRecall}=\frac1{K_{\rm test}}
 \sum_c\frac{TP_c}{TP_c+FN_c}.
-$$
+```
 
 Macro recall gives each observed class equal weight; it does not certify rare-class reliability. Report support and per-class recall as well. Top-k accuracy uses $k=\min(3,K)$.
 
-$$
-\operatorname{NLL}=-\frac1n\sum_i\ln q_i(a_i),
+```math
+\mathrm{NLL}=-\frac1n\sum_i\ln q_i(a_i),
 \qquad
-\operatorname{Brier}=\frac1n\sum_i\sum_c
+\mathrm{Brier}=\frac1n\sum_i\sum_c
 \left(q_i(c)-\mathbf1[a_i=c]\right)^2.
-$$
+```
 
 NLL uses natural logs and a probability floor of $10^{-12}$. Brier is summed over classes, not divided by $K$. Both are proper probability scoring rules, not pure calibration statistics: improvement can reflect discrimination as well as calibration.
 
@@ -36,20 +36,20 @@ Ten confidence bins compare mean top-action probability with observed accuracy; 
 
 At confidence threshold $\theta$, accepted single-step predictions form $G_\theta$:
 
-$$
-\operatorname{coverage}=|G_\theta|/n,\quad
-\operatorname{gatedAccuracy}=\frac{\#\text{correct in }G_\theta}{|G_\theta|},
+```math
+\mathrm{coverage}=|G_\theta|/n,\quad
+\mathrm{gatedAccuracy}=\frac{\#\text{correct in }G_\theta}{|G_\theta|},
 \quad
-\operatorname{correctReuseRecall}=\frac{\#\text{correct in }G_\theta}{n}.
-$$
+\mathrm{correctReuseRecall}=\frac{\#\text{correct in }G_\theta}{n}.
+```
 
 False reuse rate uses accepted predictions as denominator. Conservative macro recall counts abstentions as false negatives. The legacy CSV uses zero for accuracy/precision on an empty accepted set; statistically these conditional quantities are undefined. Public DAG figures leave empty-proposal precision unplotted.
 
 The assumed token proxy is
 
-$$
-\operatorname{netSavings}=1200\,|G_\theta|-2400\,\#\text{wrong accepted}.
-$$
+```math
+\mathrm{netSavings}=1200\,|G_\theta|-2400\,\#\text{wrong accepted}.
+```
 
 It is a sensitivity-model value, not measured tokens saved by an agent. A positive proxy does not establish positive deployment utility.
 
@@ -61,7 +61,7 @@ It is a sensitivity-model value, not measured tokens saved by an agent. A positi
 | Retrospective stable windows | Actual future states and actions | One by construction for accepted windows |
 | Dictionary compression | Full logged action sequence | Exact pattern matching; no prospective precision estimate |
 
-DAG reuse precision is correct whole-macro matches / proposals. Correct step recall is steps covered by correct matches / **all test steps**, not recall against independently annotated reusable opportunities. Net saved steps is $(N-U)-\#\text{wrong proposals}$, a one-unit failure penalty. Proposed-step rate can exceed one because wrong proposals can overlap and run past the recorded suffix.
+DAG reuse precision is correct whole-macro matches / proposals. Correct step recall is steps covered by correct matches / **all test steps**, not recall against independently annotated reusable opportunities. Net saved steps is $`(N-U)-\#\text{wrong proposals}`$, a one-unit failure penalty. Proposed-step rate can exceed one because wrong proposals can overlap and run past the recorded suffix.
 
 Dictionary compression reports $1-U/N$, coverage, macro count, and mean matched length. Stable-window compression uses the same unit accounting but different candidate selection. In `fusion_vs_cascade_value.csv`, `delta_compression_gain` is the **dictionary** difference; `delta_utility` is the difference between best retrospective-window net-step proxies. They are not interchangeable.
 
@@ -71,10 +71,10 @@ Accuracy/recall deltas are joint minus cascade. NLL/Brier improvements are casca
 
 Training plug-in conditional entropies estimate:
 
-$$
+```math
 I(A;P\mid S)=H(A\mid S)-H(A\mid S,P),\quad
 I(A;S\mid P)=H(A\mid P)-H(A\mid S,P).
-$$
+```
 
 They use full bounded suffix keys, not the model-selected backoff context. Finer empirical partitions tend to reduce empirical entropy even without useful generalization. Positive values do not independently prove synergy, model superiority, or an irreducible advantage over every cascade.
 

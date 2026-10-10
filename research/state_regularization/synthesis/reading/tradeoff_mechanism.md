@@ -1,6 +1,6 @@
 # Effective exposure and retained predictive contrast
 
-Reading edition; original content preserved at [the archived source](../../tradeoff_mechanism.md). Only mathematical rendering syntax and relative links have been adapted.
+Reading edition of the [frozen v1.1.0 source](https://github.com/Suyu210/Probabilistic-Agent-Workflow-Modeling/blob/v1.1.0/research/state_regularization/tradeoff_mechanism.md). Only mathematical rendering syntax and relative links have been adapted.
 
 The stable quantity behind the confidence path is **effective rule-change exposure**: the probability that a decision is assigned to the perturbed environment and its underlying action rule changes. Denote it by $u$. The preference weight $\beta$ becomes a way to realize a chosen exposure under a specified channel, while the confidence parameter $\lambda$ controls how much predictive contrast survives.
 

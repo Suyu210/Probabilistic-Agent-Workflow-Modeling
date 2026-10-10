@@ -17,7 +17,7 @@ The **penalty shortlist** is the set of distinct models $P=\{f_c:c\in G\}\subset
 
 There are only six possible complexities: $1,2,4,8,16,32$. Within a fixed complexity, every model receives the same penalty, so the training-loss minimizer with the fixed tie-break is the only one that can enter the path. Thus $1\leq |P|\leq 6$, despite the eight coefficient values. Some complexities may never win, and the finite grid may omit winners obtainable at other coefficients.
 
-Increasing $c$ cannot increase the selected complexity: adding the two optimality inequalities for $c_1<c_2$ gives $(c_2-c_1)(C(f_{c_2})-C(f_{c_1}))\leq0$. This does not require training NLL to decrease with state count. In this study it need not decrease, because fitting uses a fixed pseudocount in every state, and refinement changes the effective smoothing.
+Increasing $c$ cannot increase the selected complexity: adding the two optimality inequalities for $c_1\lt c_2$ gives $(c_2-c_1)(C(f_{c_2})-C(f_{c_1}))\leq0$. This does not require training NLL to decrease with state count. In this study it need not decrease, because fitting uses a fixed pseudocount in every state, and refinement changes the effective smoothing.
 
 ## An exact decomposition of the risk difference
 
@@ -37,7 +37,7 @@ All three are nonnegative. The measured paired difference is exactly
 D=R(\widehat f_P)-R(\widehat f_F)=A+E_P-E_F.
 ```
 
-$A$ is the cost of excluding candidates from validation. $E_P$ and $E_F$ are the errors made by finite validation samples within their respective sets. A negative $D$ favors the penalty method. It occurs exactly when $E_F-E_P>A$: the reduction in selection error must exceed the shortlist's restriction cost. A smaller candidate set alone proves no superiority, and $E_P$ need not be smaller than $E_F$ in every repeat.
+$A$ is the cost of excluding candidates from validation. $E_P$ and $E_F$ are the errors made by finite validation samples within their respective sets. A negative $D$ favors the penalty method. It occurs exactly when $E_F-E_P\gt A$: the reduction in selection error must exceed the shortlist's restriction cost. A smaller candidate set alone proves no superiority, and $E_P$ need not be smaller than $E_F$ in every repeat.
 
 ## What an elementary validation bound says
 

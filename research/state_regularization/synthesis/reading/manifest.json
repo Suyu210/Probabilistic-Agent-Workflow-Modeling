@@ -1,5 +1,5 @@
 {
-  "description": "Syntax-compatible reading editions; source documents remain unchanged. Hashes use UTF-8 text with LF line endings.",
+  "description": "Syntax-compatible reading editions retained for existing links. Source hashes refer to frozen v1.1.0 documents; current documents at the original paths now also use compatible syntax. Hashes use UTF-8 text with LF line endings.",
   "transformations": {
     "operatorname_to_mathrm": "Replace the blocked operatorname macro with upright math text.",
     "raw_math_angles": "Replace raw mathematical angle comparisons with lt and gt commands.",
@@ -13,7 +13,7 @@
       "source": "docs/02_formulation.md",
       "reading_edition": "docs/reading/02_formulation.md",
       "source_sha256_utf8_lf": "e733a6a39a068b18cfaecdebc6d8f04d78752b2b9473cbb32464812efe99d638",
-      "reading_sha256_utf8_lf": "0d2322fc182607d347c6e05b201ad40d709c1eb4d0d43be78c5f43dda12c7634",
+      "reading_sha256_utf8_lf": "27e7b8de8245e6c10c30cd927b797b04764cecee95f3b426fb2b6b458aee32c1",
       "transformations": {
         "operatorname_to_mathrm": 1,
         "raw_math_angles": 5,
@@ -26,7 +26,7 @@
       "source": "docs/03_methods.md",
       "reading_edition": "docs/reading/03_methods.md",
       "source_sha256_utf8_lf": "1f37704de61932823881798c89b80a321b6f6503226a408d25277684e66739a2",
-      "reading_sha256_utf8_lf": "359e9bab5624e477d182586a5a9e81b2bbdb49536efc413cfd8458b1f572374b",
+      "reading_sha256_utf8_lf": "53384f72b3a49a21782a7fadaa03b602a2a76ff3583803a18b5e397f7e7333a7",
       "transformations": {
         "operatorname_to_mathrm": 4,
         "raw_math_angles": 0,
@@ -39,7 +39,7 @@
       "source": "docs/04_evaluation.md",
       "reading_edition": "docs/reading/04_evaluation.md",
       "source_sha256_utf8_lf": "1725364068714438061971052ddfebbb3207d1edd27aa8e25f9f630a132d866c",
-      "reading_sha256_utf8_lf": "2729c45e4e3cf62925d423153ee06f94b90c1c20b4c5ee1e8a237eb82aceebab",
+      "reading_sha256_utf8_lf": "29d5c5c24c98073cc6c9887fbe47c60253a6c76d32ba4fcff6cbdf53f341e2ad",
       "transformations": {
         "operatorname_to_mathrm": 8,
         "raw_math_angles": 0,
@@ -53,7 +53,7 @@
       "source": "docs/06_decision_sufficiency.md",
       "reading_edition": "docs/reading/06_decision_sufficiency.md",
       "source_sha256_utf8_lf": "dcefcc9f72d26d48694f00b9c97a8f1c574a807578e75416bbe8e3e502cac567",
-      "reading_sha256_utf8_lf": "bf9921664f0b482500111fef5259a032be830b6bfe699b894ed665b7e0d221d8",
+      "reading_sha256_utf8_lf": "af3d2c956a27d4662a2670b13f9271ca7226ff0a71ca11a7375bcc5c8550d545",
       "transformations": {
         "operatorname_to_mathrm": 8,
         "raw_math_angles": 2,
@@ -66,7 +66,7 @@
       "source": "docs/08_future_work.md",
       "reading_edition": "docs/reading/08_future_work.md",
       "source_sha256_utf8_lf": "6840f293ed81487474462453aac634f2c6024500cb5bde96cac5bd518201149f",
-      "reading_sha256_utf8_lf": "21bdf5f3925e201527222008176563111f7344a506e4eb6b88abe486ad2ae029",
+      "reading_sha256_utf8_lf": "58b528ad4b7f4a3ca25f21a2554cb5fcec3d113bdc41a72de187462088560308",
       "transformations": {
         "operatorname_to_mathrm": 5,
         "raw_math_angles": 1,
@@ -79,7 +79,7 @@
       "source": "research/state_regularization/theory.md",
       "reading_edition": "research/state_regularization/synthesis/reading/theory.md",
       "source_sha256_utf8_lf": "cfee05e88b2885482163a026e7bda2b846893b02eb20bb61707f23513421466c",
-      "reading_sha256_utf8_lf": "3167748189d67e85ac0a247ae7964ee7997f8468ac180267e4b6b76783b4b7c5",
+      "reading_sha256_utf8_lf": "0cd9985cf73cc7fef28d6377b73d595b36cb863b8e63e8a94bd541dde9795b19",
       "transformations": {
         "operatorname_to_mathrm": 0,
         "raw_math_angles": 1,
@@ -92,7 +92,7 @@
       "source": "research/state_regularization/selection_theory.md",
       "reading_edition": "research/state_regularization/synthesis/reading/selection_theory.md",
       "source_sha256_utf8_lf": "c775e98946e04fd2b01687f541d3cb2c8cb7d8d0ffc3aa085d1da3e6e81a7f52",
-      "reading_sha256_utf8_lf": "28bdc7be7d2a10eaa018984a48629a8e27d0f1d902dfc8e1b9cf2dbc272d956f",
+      "reading_sha256_utf8_lf": "aa3dd6b6035c040a0b67921bc76db26d1454948be30ecf7644eb0be22a87f10f",
       "transformations": {
         "operatorname_to_mathrm": 0,
         "raw_math_angles": 2,
@@ -105,7 +105,7 @@
       "source": "research/state_regularization/expansion_theory.md",
       "reading_edition": "research/state_regularization/synthesis/reading/expansion_theory.md",
       "source_sha256_utf8_lf": "e6e8a25f856639e4bd08352165e2b52b6c216aaff129a3ad2e0113cf24f8eb82",
-      "reading_sha256_utf8_lf": "09394abf4589adb7d3cba9220e860d6ca0a63b97122fea16f7bac6f1523c0fba",
+      "reading_sha256_utf8_lf": "0e1b7ba9de2c57909ffba96436d8d785d889794bfc72835fd1ad79f90155e2c1",
       "transformations": {
         "operatorname_to_mathrm": 1,
         "raw_math_angles": 1,
@@ -118,7 +118,7 @@
       "source": "research/state_regularization/robustness_theory.md",
       "reading_edition": "research/state_regularization/synthesis/reading/robustness_theory.md",
       "source_sha256_utf8_lf": "6f9f9d12f7c52321155eb87d61d13826527483b3c0c8b34cec25322aae5041cc",
-      "reading_sha256_utf8_lf": "c76d0f860856c6b7ed8e3fa2291b50a310df617b450736fc1bc834508bf33b0e",
+      "reading_sha256_utf8_lf": "d86e2afaf340e61f1c896f96a3ba120a751797d90fd38bd88126f051a363d056",
       "transformations": {
         "operatorname_to_mathrm": 4,
         "raw_math_angles": 1,
@@ -131,7 +131,7 @@
       "source": "research/state_regularization/confidence_theory.md",
       "reading_edition": "research/state_regularization/synthesis/reading/confidence_theory.md",
       "source_sha256_utf8_lf": "54803fdc327949b7bbe108a083784d93ae697704f8f89dcbd2d478ca1cee5365",
-      "reading_sha256_utf8_lf": "344b6e1f6f7ff8a6e2c7dd787ca51ca598ef0cc4a3dbbc7dd597ed0e77c1e165",
+      "reading_sha256_utf8_lf": "aa44e6f66d0aafa07ad07fc9fc4cb28d6ad82eb7dbe658c974b7c35fcc08e8e8",
       "transformations": {
         "operatorname_to_mathrm": 0,
         "raw_math_angles": 1,
@@ -144,7 +144,7 @@
       "source": "research/state_regularization/tradeoff_theory.md",
       "reading_edition": "research/state_regularization/synthesis/reading/tradeoff_theory.md",
       "source_sha256_utf8_lf": "0240460d734306506a92a2684f4e5512f4c69e688187dd2bf7a11f10880e2aca",
-      "reading_sha256_utf8_lf": "6f0ceeb60e054eae07cb81c96da711ab2d4566b039cde757cf6cd2601677e865",
+      "reading_sha256_utf8_lf": "641b1b67b3acf3d3a2bd6c1acae46a576be49e88142a6d810b2abcd2922c5a08",
       "transformations": {
         "operatorname_to_mathrm": 9,
         "raw_math_angles": 6,
@@ -157,7 +157,7 @@
       "source": "research/state_regularization/tradeoff_mechanism.md",
       "reading_edition": "research/state_regularization/synthesis/reading/tradeoff_mechanism.md",
       "source_sha256_utf8_lf": "0f30325a6d31bc6cc90e77717752bfb6c63d82badb51639d97be3fd0cead2e49",
-      "reading_sha256_utf8_lf": "91f9a80364fb482108d577327d48f7cb6a0c95d33861d93bd9789d0dba497a25",
+      "reading_sha256_utf8_lf": "2a6a7bba89d6f1b07edf43b82fe4c0284e9f63f1a8b582f5ee95610a02f2537f",
       "transformations": {
         "operatorname_to_mathrm": 3,
         "raw_math_angles": 1,
@@ -166,5 +166,7 @@
         "adjusted_local_links": 0
       }
     }
-  ]
+  ],
+  "source_ref": "v1.1.0",
+  "source_commit": "cbb65062450afd38c714ff98ceb8935168aeb346"
 }

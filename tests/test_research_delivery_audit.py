@@ -225,3 +225,121 @@ def test_research_snapshot_counts_release_updates_separately(translated_reports,
     assert unchanged == research_count == 1
     assert len(changes) == 2
     assert len(records) == 6
+
+
+def test_render_transform_changes_only_known_math_syntax():
+    original = r"""Prose <tag> and \operatorname remain; [link](https://example.org/a).
+Inline $x<1$, $x\|y$, $(N-U)-\#\text{wrong}$, and $`x>0`$.
+Code `$\operatorname{Var}(x)>0$` and ``a ` $x<1$`` stay literal; escaped \$ stays.
+$$
+\operatorname{Var}(x)>0,\qquad x\|y
+$$
+```math
+x<y
+```
+~~~text
+$$
+\operatorname{Literal}(x)<0
+$$
+~~~
+"""
+    expected = r"""Prose <tag> and \operatorname remain; [link](https://example.org/a).
+Inline $x\lt 1$, $x\Vert y$, $`(N-U)-\#\text{wrong}`$, and $`x\gt 0`$.
+Code `$\operatorname{Var}(x)>0$` and ``a ` $x<1$`` stay literal; escaped \$ stays.
+```math
+\mathrm{Var}(x)\gt 0,\qquad x\|y
+```
+```math
+x\lt y
+```
+~~~text
+$$
+\operatorname{Literal}(x)<0
+$$
+~~~
+"""
+    result = audit.render_safe_markdown(original.replace("\n", "\r\n").encode())
+    assert result == expected.encode()
+    assert audit.render_safe_markdown(result) == result
+
+
+@pytest.mark.parametrize("source", [b"$$\nx<1\n", b"```math\nx<1\n"])
+def test_render_transform_rejects_unclosed_math(source):
+    with pytest.raises(ValueError, match="Unclosed mathematical block"):
+        audit.render_safe_markdown(source)
+
+
+@pytest.fixture
+def syntax_repair(protected_file):
+    root, _ = protected_file
+    path = audit.MATH_REPAIR_PATHS[0]
+    original = b"# Original claim\n\nResult 17; [source](source.md).\n\n$$\nx<2\n$$\n"
+    original_blob = audit.git(root, "hash-object", "-w", "--stdin",
+                             input_bytes=original).decode().strip()
+    (root / path).parent.mkdir(parents=True, exist_ok=True)
+    (root / path).write_bytes(audit.render_safe_markdown(original))
+    source = dict(path=path, mode="100644", blob=original_blob)
+    repaired = {**source, "blob": audit.working_hashes(root, [path])[path]}
+    return root, source, repaired
+
+
+@pytest.mark.parametrize("committed", [False, True])
+def test_exact_math_transform_reports_pending_or_committed(syntax_repair, committed):
+    root, source, repaired = syntax_repair
+    records = audit.verify_math_repairs(root, [source], [repaired if committed else source],
+                                        allow_pending=not committed)
+    assert records == [dict(path=source["path"], original_blob=source["blob"],
+                            rendered_blob=repaired["blob"], commit_state="committed" if committed else "pending")]
+
+
+def test_math_repair_requires_explicit_pending_review(syntax_repair):
+    root, source, _ = syntax_repair
+    with pytest.raises(ValueError, match="explicit review option"):
+        audit.verify_math_repairs(root, [source], [source])
+
+
+@pytest.mark.parametrize("old,new", [(b"Original claim", b"Revised claim"), (b"17", b"18"),
+                                    (b"x\\lt 2", b"x\\leq 2"), (b"source.md", b"other.md")])
+def test_math_repair_rejects_prose_numbers_formulas_and_link_changes_even_if_committed(syntax_repair, old, new):
+    root, source, repaired = syntax_repair
+    path = root / source["path"]
+    path.write_bytes(path.read_bytes().replace(old, new))
+    altered_head = {**repaired, "blob": audit.working_hashes(root, [source["path"]])[source["path"]]}
+    with pytest.raises(ValueError, match="Working document differs from the frozen syntax-only transform"):
+        audit.verify_math_repairs(root, [source], [altered_head], allow_pending=True)
+
+
+@pytest.mark.parametrize("field,value", [("blob", "0" * 40), ("mode", "100755")])
+def test_math_repair_rejects_other_committed_versions_or_file_modes(syntax_repair, field, value):
+    root, source, repaired = syntax_repair
+    with pytest.raises(ValueError, match="Committed document differs"):
+        audit.verify_math_repairs(root, [source], [{**repaired, field: value}], allow_pending=True)
+
+
+@pytest.mark.parametrize("change", ["unapproved", "duplicate"])
+def test_math_repair_scope_cannot_expand(syntax_repair, change):
+    root, source, repaired = syntax_repair
+    sources = [{**source, "path": "src/pawm/model.py"}] if change == "unapproved" else [source, source]
+    with pytest.raises(ValueError, match="unauthorized or duplicate path"):
+        audit.verify_math_repairs(root, sources, [repaired])
+
+
+@pytest.mark.parametrize("changed_manifest", [None, 0, 1])
+def test_historical_manifests_are_pinned_independently_of_their_mutable_contents(
+        protected_file, monkeypatch, changed_manifest):
+    root, _ = protected_file
+    entries = []
+    for path in audit.FROZEN_MANIFEST_PATHS:
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_text('{"files": []}\n', encoding="utf-8")
+        entries.append(dict(path=path, mode="100644", blob=audit.working_hashes(root, [path])[path]))
+    monkeypatch.setattr(audit, "tree_entries", lambda root, ref: entries)
+    head = copy.deepcopy(entries)
+    if changed_manifest is None:
+        assert audit.verify_frozen_manifests(root, head) == 2
+    else:
+        entry = entries[changed_manifest]
+        (root / entry["path"]).write_text('{"files": ["newly approved"]}\n', encoding="utf-8")
+        head[changed_manifest]["blob"] = audit.working_hashes(root, [entry["path"]])[entry["path"]]
+        with pytest.raises(ValueError, match="Protected committed file changed"):
+            audit.verify_frozen_manifests(root, head)

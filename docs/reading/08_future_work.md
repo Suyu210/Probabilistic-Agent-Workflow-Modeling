@@ -1,6 +1,6 @@
 # Future Work: Outcomes, Shared Representations, and Executable Reuse
 
-Reading edition; original content preserved at [the archived source](../08_future_work.md). Only mathematical rendering syntax and relative links have been adapted.
+Reading edition of the [frozen v1.1.0 source](https://github.com/Suyu210/Probabilistic-Agent-Workflow-Modeling/blob/v1.1.0/docs/08_future_work.md). Only mathematical rendering syntax and relative links have been adapted.
 
 The next experiment needs independent workflow outcomes. The current repository contains count models and offline fragment analysis; neural training, benchmark adapters, and online execution are still at the design stage. The existing models remain controls for the proposed extensions.
 

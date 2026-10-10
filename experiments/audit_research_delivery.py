@@ -7,6 +7,7 @@ import csv
 import hashlib
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -20,9 +21,17 @@ NAVIGATION_EXCEPTION = "research/state_regularization/README.md"
 RELEASE_UPDATED_PATHS = ("README.md", "pyproject.toml")
 BASELINE_README_ARCHIVE = "README.v1.0.md"
 RELEASE_VERSION = "1.1.0"
+RELEASE_COMMIT = "cbb65062450afd38c714ff98ceb8935168aeb346"
+MATH_REPAIR_PATHS = tuple(f"docs/{name}.md" for name in (
+    "02_formulation", "03_methods", "04_evaluation", "06_decision_sufficiency", "08_future_work"
+)) + tuple(f"research/state_regularization/{name}.md" for name in (
+    "theory", "selection_theory", "expansion_theory", "robustness_theory",
+    "confidence_theory", "tradeoff_theory", "tradeoff_mechanism"))
 TRANSLATED_REPORTS = tuple(f"research/state_regularization/{name}_results.md" for name in (
     "pilot", "validation", "expansion", "multidimensional", "confidence", "tradeoff"))
 VERIFICATION = ROOT / "research/state_regularization/synthesis/verification"
+FROZEN_MANIFEST_PATHS = tuple(f"research/state_regularization/synthesis/verification/{name}.json"
+                            for name in ("baseline_manifest", "translation_manifest"))
 STUDIES = {
     "pilot": None,
     "validation_study": "validation_protocol.json",
@@ -35,6 +44,56 @@ STUDIES = {
     "tradeoff_runtime": "tradeoff_protocol.json",
     "mechanism_study": "mechanism_protocol.json",
 }
+
+
+def render_safe_markdown(data):
+    """Apply the fixed mathematical syntax repair, leaving prose and code intact."""
+    text = data.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+    fence_pattern = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*?)(?:\n)?$")
+    inline_pattern = re.compile(
+        r"(?P<code>`+)(?P<literal>.*?)(?P=code)"
+        r"|(?<!\\)\$(?!\$)(?P<wrap>`?)(?P<formula>(?:\\.|[^$])*?)(?P=wrap)\$")
+
+    def math_syntax(formula, inline=False):
+        formula = formula.replace(r"\operatorname", r"\mathrm")
+        formula = formula.replace("<", r"\lt ").replace(">", r"\gt ")
+        return formula.replace(r"\|", r"\Vert ") if inline else formula
+
+    def inline_syntax(match):
+        if match.group("code"):
+            return match.group()
+        formula = math_syntax(match.group("formula"), inline=True)
+        wrapper = "`" if match.group("wrap") or r"\#" in formula else ""
+        return "$" + wrapper + formula + wrapper + "$"
+
+    result, fence, math_fence, dollar_block = [], None, False, False
+    for line in text.splitlines(keepends=True):
+        stripped = line.strip()
+        marker = fence_pattern.match(line)
+        if dollar_block:
+            if stripped == "$$":
+                result.append(line.replace("$$", "```", 1))
+                dollar_block = False
+            else:
+                result.append(math_syntax(line))
+        elif fence is not None:
+            if (marker and marker.group(1)[0] == fence[0]
+                    and len(marker.group(1)) >= len(fence) and not marker.group(2).strip()):
+                result.append(line)
+                fence, math_fence = None, False
+            else:
+                result.append(math_syntax(line) if math_fence else line)
+        elif marker:
+            fence, math_fence = marker.group(1), marker.group(2).strip() == "math"
+            result.append(line)
+        elif stripped == "$$":
+            result.append(line.replace("$$", "```math", 1))
+            dollar_block = True
+        else:
+            result.append(inline_pattern.sub(inline_syntax, line))
+    if dollar_block or math_fence:
+        raise ValueError("Unclosed mathematical block in frozen source")
+    return "".join(result).encode("utf-8")
 
 
 def git(root, *arguments, input_bytes=None):
@@ -84,10 +143,50 @@ def verify_entries(root, entries, head_entries):
     return len(entries)
 
 
+def blob_hash(data):
+    return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+
+
+def verify_math_repairs(root, sources, head_entries, allow_pending=False):
+    """Reconstruct each approved rendering change from its frozen original blob."""
+    paths = [entry["path"] for entry in sources]
+    if len(set(paths)) != len(paths) or not set(paths).issubset(MATH_REPAIR_PATHS):
+        raise ValueError("Mathematical syntax repair includes an unauthorized or duplicate path")
+    head = {entry["path"]: entry for entry in head_entries}
+    actual = working_hashes(root, paths)
+    results = []
+    for original in sources:
+        path = original["path"]
+        expected_blob = blob_hash(render_safe_markdown(git(root, "cat-file", "blob", original["blob"])))
+        if expected_blob == original["blob"]:
+            raise ValueError(f"Frozen source requires no approved syntax repair: {path}")
+        if actual[path] != expected_blob:
+            raise ValueError(f"Working document differs from the frozen syntax-only transform: {path}")
+        expected_entry = {**original, "blob": expected_blob}
+        if head.get(path) == expected_entry:
+            state = "committed"
+        elif head.get(path) == original and allow_pending:
+            state = "pending"
+        elif head.get(path) == original:
+            raise ValueError(f"Syntax repair is not committed; use the explicit review option: {path}")
+        else:
+            raise ValueError(f"Committed document differs from the frozen syntax-only transform: {path}")
+        results.append(dict(path=path, original_blob=original["blob"],
+                            rendered_blob=expected_blob, commit_state=state))
+    return results
+
+
+def verify_frozen_manifests(root, head_entries):
+    pinned = {entry["path"]: entry for entry in tree_entries(root, RELEASE_COMMIT)}
+    return verify_entries(root, [pinned[path] for path in FROZEN_MANIFEST_PATHS], head_entries)
+
+
 def make_manifest(root):
     tag_commit = git(root, "rev-parse", "v1.0.0^{commit}").decode().strip()
     if tag_commit != BASELINE_COMMIT:
         raise ValueError("v1.0.0 does not resolve to the reviewed baseline commit")
+    if git(root, "rev-parse", "v1.1.0^{commit}").decode().strip() != RELEASE_COMMIT:
+        raise ValueError("v1.1.0 does not resolve to the reviewed release commit")
     return dict(schema_version=1, baseline_tag="v1.0.0", baseline_commit=BASELINE_COMMIT,
         research_snapshot=RESEARCH_SNAPSHOT, navigation_exception=NAVIGATION_EXCEPTION,
         comparison="Committed mode/blob plus actual working-file blob after Git clean filters",
@@ -100,7 +199,8 @@ def verify_release_baseline(root, manifest, head_entries):
     """Allow only a committed homepage and an exact version-only package update."""
     baseline = {entry["path"]: entry for entry in manifest["baseline_files"]}
     head = {entry["path"]: entry for entry in head_entries}
-    unchanged = [entry for entry in baseline.values() if entry["path"] not in RELEASE_UPDATED_PATHS]
+    unchanged = [entry for entry in baseline.values()
+                 if entry["path"] not in RELEASE_UPDATED_PATHS and entry["path"] not in MATH_REPAIR_PATHS]
     unchanged_count = verify_entries(root, unchanged, head_entries)
     old_readme = baseline["README.md"]
     archive = {**old_readme, "path": BASELINE_README_ARCHIVE}
@@ -116,7 +216,7 @@ def verify_release_baseline(root, manifest, head_entries):
     if original.count(old_version) != 1:
         raise ValueError("The pinned package file does not contain exactly one original version")
     expected = original.replace(old_version, f'version = "{RELEASE_VERSION}"'.encode(), 1)
-    expected_blob = hashlib.sha1(b"blob " + str(len(expected)).encode() + b"\0" + expected).hexdigest()
+    expected_blob = blob_hash(expected)
     package = {**old_package, "blob": expected_blob}
     verify_entries(root, [package], head_entries)
     return unchanged_count, [
@@ -152,7 +252,8 @@ def verify_research_snapshot(root, manifest, translations, head_entries, allow_p
                 or target == record["original_blob"]):
             raise ValueError(f"Invalid or untranslated English blob: {record['path']}")
     unchanged = [entry for entry in original.values()
-                 if entry["path"] not in paths and entry["path"] not in RELEASE_UPDATED_PATHS]
+                 if entry["path"] not in paths and entry["path"] not in RELEASE_UPDATED_PATHS
+                 and entry["path"] not in MATH_REPAIR_PATHS]
     unchanged_count = verify_entries(root, unchanged, head_entries)
     actual = working_hashes(root, paths)
     results = []
@@ -278,6 +379,8 @@ def main():
     parser.add_argument("--translations", type=Path, default=VERIFICATION / "translation_manifest.json")
     parser.add_argument("--allow-pending-translations", action="store_true",
                         help="Review sealed working translations before their local commit")
+    parser.add_argument("--allow-pending-math-repairs", action="store_true",
+                        help="Review exact syntax transforms before their local commit")
     parser.add_argument("--initialize-manifest", action="store_true")
     parser.add_argument("--baseline-output", type=Path)
     parser.add_argument("--test-xml", type=Path)
@@ -289,13 +392,24 @@ def main():
     elif not args.initialize_manifest:
         raise ValueError("Manifest missing; initialize it once from the pinned snapshots")
     head = tree_entries(ROOT, "HEAD")
+    manifest_count = verify_frozen_manifests(ROOT, head)
+    frozen_translations = json.loads(git(ROOT, "show", f"{RELEASE_COMMIT}:{FROZEN_MANIFEST_PATHS[1]}"))
+    if read_json(args.translations) != frozen_translations:
+        raise ValueError("Translation manifest differs from its frozen release contents")
+    originals = {entry["path"]: entry for entry in expected_manifest["research_snapshot_files"]}
+    math_repairs = verify_math_repairs(ROOT, [originals[path] for path in MATH_REPAIR_PATHS],
+                                       head, args.allow_pending_math_repairs)
     baseline_count, release_changes = verify_release_baseline(ROOT, expected_manifest, head)
     snapshot_count, translations = verify_research_snapshot(
         ROOT, expected_manifest, read_json(args.translations), head, args.allow_pending_translations)
     studies = audit_studies(ROOT, expected_manifest)
     receipt = dict(schema_version=1, status="passed", baseline_commit=BASELINE_COMMIT,
         research_snapshot=RESEARCH_SNAPSHOT, inspected_head=git(ROOT, "rev-parse", "HEAD").decode().strip(),
+        frozen_release_commit=RELEASE_COMMIT, frozen_manifests_unchanged=manifest_count,
         baseline_files_unchanged=baseline_count, research_snapshot_files_unchanged=snapshot_count,
+        baseline_files_math_repaired=sum(entry["path"] in MATH_REPAIR_PATHS
+                                        for entry in expected_manifest["baseline_files"]),
+        research_snapshot_files_math_repaired=len(math_repairs), math_repairs=math_repairs,
         release_version=RELEASE_VERSION, baseline_files_updated=len(release_changes),
         research_snapshot_files_release_updated=len(release_changes), release_changes=release_changes,
         research_snapshot_files_translated=len(translations), translations=translations,
@@ -309,7 +423,8 @@ def main():
     args.receipt.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     print(f"PASS: {baseline_count} unchanged baseline files, {len(release_changes)} verified release updates, "
           f"{snapshot_count} unchanged research-snapshot files, "
-          f"{len(translations)} sealed English translations, {len(studies)} archived studies/runtimes")
+          f"{len(math_repairs)} exact syntax repairs, {len(translations)} sealed English translations, "
+          f"{len(studies)} archived studies/runtimes")
     if receipt["reproduction"]:
         print("PASS: baseline reproduction and artifact contract")
     if receipt["tests"]:

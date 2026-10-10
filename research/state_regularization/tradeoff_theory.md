@@ -21,7 +21,7 @@ F_\beta=(1-\beta)C+\beta P
 
 is a convex scalar problem for every $\beta$. The six fixed weights are $0,0.1,0.25,0.5,0.75,1$. They reweight one cache; the base model is selected and fitted only once per data realization.
 
-**The empirical trade-off is ordered.** For $\beta_1<\beta_2$, define $\Delta C=C(\lambda_{\beta_2})-C(\lambda_{\beta_1})$ and similarly $\Delta P$. The two optimality inequalities give
+**The empirical trade-off is ordered.** For $\beta_1\lt \beta_2$, define $\Delta C=C(\lambda_{\beta_2})-C(\lambda_{\beta_1})$ and similarly $\Delta P$. The two optimality inequalities give
 
 ```math
 (1-\beta_1)\Delta C+\beta_1\Delta P\geq0,
@@ -29,9 +29,9 @@ is a convex scalar problem for every $\beta$. The six fixed weights are $0,0.1,0
 (1-\beta_2)\Delta C+\beta_2\Delta P\leq0.
 ```
 
-Together they imply $\Delta C\geq0$ and $\Delta P\leq0$. Increasing the perturbation weight therefore moves along a clean-cost/perturbed-benefit path. For $0<\beta<1$, each exact optimum is Pareto efficient: another confidence value cannot improve one objective while leaving the other no worse.
+Together they imply $\Delta C\geq0$ and $\Delta P\leq0$. Increasing the perturbation weight therefore moves along a clean-cost/perturbed-benefit path. For $0\lt \beta\lt 1$, each exact optimum is Pareto efficient: another confidence value cannot improve one objective while leaving the other no worse.
 
-If $C$ and $P$ have unique minimizers $\lambda_C$ and $\lambda_P$, then $\lambda_\beta$ stays between them and moves toward $\lambda_P$ as $\beta$ increases. Its direction follows the endpoint optima: increasing when $\lambda_P>\lambda_C$, decreasing when the inequality reverses. Boundary solutions can produce constant intervals. A flat objective uses the existing zero-shrinkage tie rule.
+If $C$ and $P$ have unique minimizers $\lambda_C$ and $\lambda_P$, then $\lambda_\beta$ stays between them and moves toward $\lambda_P$ as $\beta$ increases. Its direction follows the endpoint optima: increasing when $\lambda_P\gt \lambda_C$, decreasing when the inequality reverses. Boundary solutions can produce constant intervals. A flat objective uses the existing zero-shrinkage tie rule.
 
 At a unique interior optimum, implicit differentiation of $(1-\beta)C'+\beta P'=0$ gives
 
@@ -57,11 +57,11 @@ Define $a=(1-2e)\delta=0.8\delta$. The reference channel has error $e+a$, while 
 
 ```math
 \lambda_\beta^*=2\beta\delta,\qquad
-C_\beta=\operatorname{CE}(e,e_\beta),\qquad
-P_\beta=\operatorname{CE}(e+a,e_\beta),
+C_\beta=\mathrm{CE}(e,e_\beta),\qquad
+P_\beta=\mathrm{CE}(e+a,e_\beta),
 ```
 
-where $\operatorname{CE}(p,t)=-p\log t-(1-p)\log(1-t)$. These formulas supply the entire ideal trade-off curve, including the clean cost and perturbed benefit at each fixed grid point:
+where $\mathrm{CE}(p,t)=-p\log t-(1-p)\log(1-t)$. These formulas supply the entire ideal trade-off curve, including the clean cost and perturbed benefit at each fixed grid point:
 
 | $\beta$ | Single-signal $\lambda^*$ | XOR $\lambda^*$ |
 |---:|---:|---:|
@@ -89,10 +89,10 @@ For the ideal clean base and actual mixture fraction $\gamma$, the risk of the p
 
 ```math
 R_\gamma(\beta)
-=\operatorname{CE}(e_\gamma,e_\beta)
+=\mathrm{CE}(e_\gamma,e_\beta)
 =h(e_\gamma)
-+D_{\mathrm{KL}}\!\left(\operatorname{Bern}(e_\gamma)
-\,\|\,\operatorname{Bern}(e_\beta)\right).
++D_{\mathrm{KL}}\!\left(\mathrm{Bern}(e_\gamma)
+\,\|\,\mathrm{Bern}(e_\beta)\right).
 ```
 
 Thus the cost of choosing an operating point for the wrong mixture is exactly a Bernoulli KL divergence. Matching $\beta=\gamma$ attains the shared-predictor optimum. Near that match,
@@ -113,13 +113,13 @@ For the ideal clean base, the clean NLL increase is
 
 ```math
 D(\beta)=C_\beta-h(e)
-=D_{\mathrm{KL}}\!\left(\operatorname{Bern}(e)
-\,\|\,\operatorname{Bern}(e+a\beta)\right),
+=D_{\mathrm{KL}}\!\left(\mathrm{Bern}(e)
+\,\|\,\mathrm{Bern}(e+a\beta)\right),
 \qquad
 D'(\beta)=\frac{a^2\beta}{(e+a\beta)(1-e-a\beta)}.
 ```
 
-It is continuous and strictly increasing for positive $\beta$. A budget $\tau$ therefore has a unique interior inverse whenever $0<\tau<D(1)$. Solve $\operatorname{KL}(e\|t_\tau)=\tau$ on $[e,e+a]$ and set $\beta_{\mathrm{budget}}=(t_\tau-e)/a$, capped at one when the full path is affordable. At $e=0.1$, the root can equivalently be found from
+It is continuous and strictly increasing for positive $\beta$. A budget $\tau$ therefore has a unique interior inverse whenever $0\lt \tau\lt D(1)$. Solve $\mathrm{KL}(e\Vert t_\tau)=\tau$ on $[e,e+a]$ and set $\beta_{\mathrm{budget}}=(t_\tau-e)/a$, capped at one when the full path is affordable. At $e=0.1$, the root can equivalently be found from
 
 ```math
 t_\tau(1-t_\tau)^9=0.1(0.9)^9\exp(-10\tau),

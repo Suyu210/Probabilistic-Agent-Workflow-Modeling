@@ -1,6 +1,6 @@
 # From Predictive Sufficiency to Reuse Decisions
 
-Reading edition; original content preserved at [the archived source](../06_decision_sufficiency.md). Only mathematical rendering syntax and relative links have been adapted.
+Reading edition of the [frozen v1.1.0 source](https://github.com/Suyu210/Probabilistic-Agent-Workflow-Modeling/blob/v1.1.0/docs/06_decision_sufficiency.md). Only mathematical rendering syntax and relative links have been adapted.
 
 **Status:** explanatory derivations using standard tools. No risk-controlled executor is implemented, and no empirical workflow-success guarantee is inferred from this section.
 

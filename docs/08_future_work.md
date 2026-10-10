@@ -8,9 +8,9 @@ The small-model proposal asks whether one representation of a trace prefix can s
 
 To predict $A_t$, use only previous events and pre-action context:
 
-$$
-z_t=f_\theta(e_{<t},\text{observable context}_t).
-$$
+```math
+z_t=f_\theta(e_{\lt t},\text{observable context}_t).
+```
 
 Proposed heads output an action distribution, a stability score, a boundary score, and a value estimate. A GRU or small Transformer with hidden size 128 or 256 is an initial candidate; a two-layer Transformer is a possible starting point, not an established optimum.
 
@@ -39,9 +39,9 @@ Train/dev/test splits should separate tasks or traces. Vocabularies and dictiona
 
 Teacher labels can initialize a prototype:
 
-$$
-y_{\rm stable}=\mathbf1[H(q_{\rm graph})\leq h_0,\ \operatorname{support}\geq k].
-$$
+```math
+y_{\rm stable}=\mathbf1[H(q_{\rm graph})\leq h_0,\ \mathrm{support}\geq k].
+```
 
 Boundaries may come from mined fragments and value from saved-unit proxies. These are weak labels. Matching a teacher does not independently validate safety; successful execution labels are required for the stronger outcome-aligned claim.
 
@@ -57,12 +57,12 @@ The original first-prototype range was approximately **0.5M-5M parameters**; the
 
 Possible objective:
 
-$$
-\mathcal L=\lambda_a\operatorname{CE}(A)
-+\lambda_s\operatorname{BCE}(Y_{\rm stable})
-+\lambda_b\operatorname{BCE}(Y_{\rm boundary})
-+\lambda_v\operatorname{MSE}(V).
-$$
+```math
+\mathcal L=\lambda_a\mathrm{CE}(A)
++\lambda_s\mathrm{BCE}(Y_{\rm stable})
++\lambda_b\mathrm{BCE}(Y_{\rm boundary})
++\lambda_v\mathrm{MSE}(V).
+```
 
 For reliable reuse, replace or supplement teacher stability with independent workflow outcomes. Multi-task learning can cause negative transfer; an action-only encoder and outcome-aware encoder with matched budgets are required controls.
 
@@ -108,9 +108,9 @@ Richer state candidates include a subgoal or milestone, tool-result summaries, r
 
 Confidence-gated replanning would connect workflow selection to an actual planner. A proposed cost-sensitive rule is
 
-$$
+```math
 a^*=\arg\max_a\{P(\mathrm{success}\mid s,a)-\lambda\,\mathrm{Cost}(a)-\mu\,\mathrm{Risk}(a)\},
-$$
+```
 
 with defined units, nonnegative weights, and estimates for all three terms. This differs from predicting the action most frequent in the logs. Testing it requires a success model and execution costs that the current corpus does not provide.
 
@@ -120,11 +120,11 @@ The initial motivation included token, latency, storage, and compute costs. A fu
 
 The original utility proposal was
 
-$$
+```math
 U=\mathrm{saved\_steps}\,C_{\rm step}
 +\mathrm{saved\_tokens}\,C_{\rm token}
 -\mathrm{wrong\_reuse}\,C_{\rm fail}.
-$$
+```
 
 It needs explicit cost units and weights, including a check that saved decisions and tokens do not count the same benefit twice. The current saved-step and token quantities use assumed costs; real resource savings have not been measured.
 

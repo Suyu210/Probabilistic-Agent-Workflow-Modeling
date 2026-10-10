@@ -1,6 +1,6 @@
 # Why a penalty path can help or hurt validation selection
 
-Reading edition; original content preserved at [the archived source](../../selection_theory.md). Only mathematical rendering syntax and relative links have been adapted.
+Reading edition of the [frozen v1.1.0 source](https://github.com/Suyu210/Probabilistic-Agent-Workflow-Modeling/blob/v1.1.0/research/state_regularization/selection_theory.md). Only mathematical rendering syntax and relative links have been adapted.
 
 The follow-up isolates one question from the pilot: does using training data to narrow the models offered to validation improve selection when validation data are scarce? It keeps the fitted models, add-one smoothing, and coefficient grid unchanged. The analysis below uses standard finite-class selection arguments; it is an explanation of the comparison, not a new theorem.
 

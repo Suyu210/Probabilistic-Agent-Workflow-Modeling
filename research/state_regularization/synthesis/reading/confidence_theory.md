@@ -1,6 +1,6 @@
 # Separate state selection from confidence selection
 
-Reading edition; original content preserved at [the archived source](../../confidence_theory.md). Only mathematical rendering syntax and relative links have been adapted.
+Reading edition of the [frozen v1.1.0 source](https://github.com/Suyu210/Probabilistic-Agent-Workflow-Modeling/blob/v1.1.0/research/state_regularization/confidence_theory.md). Only mathematical rendering syntax and relative links have been adapted.
 
 State regularization pools irrelevant distinctions so that each probability estimate uses more observations. Confidence regularization adds a second, inexpensive control: after choosing the representation, move its action probabilities partway toward uniform. The two controls address different quantities—how much information to retain, and how strongly to trust the resulting prediction.
 

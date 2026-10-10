@@ -1,6 +1,6 @@
 # Evaluation: Claims, Metrics, and Their Limits
 
-Reading edition; original content preserved at [the archived source](../04_evaluation.md). Only mathematical rendering syntax and relative links have been adapted.
+Reading edition of the [frozen v1.1.0 source](https://github.com/Suyu210/Probabilistic-Agent-Workflow-Modeling/blob/v1.1.0/docs/04_evaluation.md). Only mathematical rendering syntax and relative links have been adapted.
 
 ## 1. Reproducible Protocol
 

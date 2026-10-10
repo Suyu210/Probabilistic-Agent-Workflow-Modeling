@@ -17,7 +17,7 @@ f_c\in\arg\min_{f\in F}
 Let $J$ be the set of feature counts visited by that penalty path. For each $s\in J$, rank all size-$s$ models by training NLL, breaking ties deterministically by their feature tuple. Keep the first $r$ models, or the whole group when it contains fewer than $r$:
 
 ```math
-P_r=\bigcup_{s\in J}\operatorname{TopTrain}_r(F_s),
+P_r=\bigcup_{s\in J}\mathrm{TopTrain}_r(F_s),
 \qquad
 \widehat f_r\in\arg\min_{f\in P_r}\widehat L_V(f).
 ```
@@ -123,7 +123,7 @@ shows that fitting every projection costs $O(n(d+1)2^d)$ for fixed $K$. All thre
 The new implementation computes training NLL directly from the fitted sufficient counts:
 
 ```math
-\widehat L_T(f)=-\frac1n\sum_s\sum_{a:N_{s,a}>0}
+\widehat L_T(f)=-\frac1n\sum_s\sum_{a:N_{s,a}\gt 0}
 N_{s,a}\log\frac{N_{s,a}+1}{N_s+K}.
 ```
 

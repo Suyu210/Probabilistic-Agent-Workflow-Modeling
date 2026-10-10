@@ -12,7 +12,7 @@ For a state with $N$ observations and true action-one probability $p$, the add-o
 
 ```math
 \mathbb E[\widehat p]-p=\frac{1-2p}{N+2},\qquad
-\operatorname{Var}(\widehat p)=\frac{Np(1-p)}{(N+2)^2}.
+\mathrm{Var}(\widehat p)=\frac{Np(1-p)}{(N+2)^2}.
 ```
 
 These formulas explain the benefit of avoiding unnecessary subdivisions: larger relevant-state samples reduce the smoothing bias and, as sample sizes grow, the estimation variance. Keeping the essential interaction preserves the action rule while pooling nuisance distinctions. Direct validation can obtain the same pooling benefit; the penalty adds a training-based screen before the limited validation sample makes its final choice.
@@ -22,7 +22,7 @@ These formulas explain the benefit of avoiding unnecessary subdivisions: larger 
 Let $X_1,X_2,Z_1,Z_2,Z_3$ be independent fair bits. The deterministic rule is $g(X)=X_1$ for the single-signal scenario and $g(X)=X_1\oplus X_2$ for interaction. The original action is
 
 ```math
-Y=g(X)\oplus E,\qquad E\sim\operatorname{Bernoulli}(e),\qquad e=0.1.
+Y=g(X)\oplus E,\qquad E\sim\mathrm{Bernoulli}(e),\qquad e=0.1.
 ```
 
 The evaluation target is $Y$, including its base outcome noise.
@@ -30,7 +30,7 @@ The evaluation target is $Y$, including its base outcome noise.
 **Training-label corruption** changes only recorded training actions:
 
 ```math
-\widetilde Y=Y\oplus B,\qquad B\sim\operatorname{Bernoulli}(\eta).
+\widetilde Y=Y\oplus B,\qquad B\sim\mathrm{Bernoulli}(\eta).
 ```
 
 The independent base and recording flips cancel when both occur. Therefore the effective training-label error relative to $g$ is
@@ -46,7 +46,7 @@ At $\eta=0,0.1,0.2$, these error rates are $0.1,0.18,0.26$. The independent vali
 
 ```math
 W_j=X_j\oplus C_j,\qquad
-C_1,C_2\overset{\mathrm{iid}}\sim\operatorname{Bernoulli}(\rho).
+C_1,C_2\overset{\mathrm{iid}}\sim\mathrm{Bernoulli}(\rho).
 ```
 
 The nuisance bits and target $Y$ stay unchanged. Each selected model is frozen across all three values of $\rho$.
@@ -123,7 +123,7 @@ R_\rho(f)-R_0(f)
 \mathbb E_{W,Z}\!\left[\log\frac{a_f(W,Z)}{1-a_f(W,Z)}\right].
 ```
 
-A less confident model can have a smaller degradation slope while starting with worse clean risk. A uniform predictor has zero degradation and constant risk $\log 2$. The ideal clean predictor assigns $0.9$ to $g(w)$, has clean risk $h(0.1)$, and has degradation $(p_\rho-0.1)\log9$. In the interaction case at $\rho=0.2$, its risk is $h(0.1)+0.256\log9>\log2$. This reversal identifies calibration to the deployment channel as a distinct source of improvement.
+A less confident model can have a smaller degradation slope while starting with worse clean risk. A uniform predictor has zero degradation and constant risk $\log 2$. The ideal clean predictor assigns $0.9$ to $g(w)$, has clean risk $h(0.1)$, and has degradation $(p_\rho-0.1)\log9$. In the interaction case at $\rho=0.2$, its risk is $h(0.1)+0.256\log9\gt \log2$. This reversal identifies calibration to the deployment channel as a distinct source of improvement.
 
 Extra label corruption can likewise move fitted probabilities closer to the deployment conditional distribution. The combination of clean risk, corrupted risk, Bayes excess, and paired degradation reveals whether an observed gain comes from better estimation, more suitable confidence, or both.
 

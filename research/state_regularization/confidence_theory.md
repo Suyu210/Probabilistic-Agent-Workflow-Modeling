@@ -84,7 +84,7 @@ q_\lambda(a\mid x)-q_\lambda(b\mid x)
 =(1-\lambda)\,[q(a\mid x)-q(b\mid x)].
 ```
 
-Every action ranking, including existing ties, is preserved for $\lambda<1$. At $\lambda=1$ all actions tie. Confidence regularization can therefore improve probability quality while preserving the base model's next-action choices. Record endpoint cases explicitly.
+Every action ranking, including existing ties, is preserved for $\lambda\lt 1$. At $\lambda=1$ all actions tie. Confidence regularization can therefore improve probability quality while preserving the base model's next-action choices. Record endpoint cases explicitly.
 
 For positive shrinkage, $q_\lambda(a\mid x)\geq\lambda/K$, giving the pointwise loss bound $-\log q_\lambda(a\mid x)\leq\log(K/\lambda)$. This directly limits the loss of an overconfident wrong prediction.
 

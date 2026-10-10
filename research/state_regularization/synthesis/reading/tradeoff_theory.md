@@ -1,6 +1,6 @@
 # Choosing a clean–robust operating point
 
-Reading edition; original content preserved at [the archived source](../../tradeoff_theory.md). Only mathematical rendering syntax and relative links have been adapted.
+Reading edition of the [frozen v1.1.0 source](https://github.com/Suyu210/Probabilistic-Agent-Workflow-Modeling/blob/v1.1.0/research/state_regularization/tradeoff_theory.md). Only mathematical rendering syntax and relative links have been adapted.
 
 The confidence layer turns a qualitative preference into a single control: how much clean prediction quality to exchange for lower loss on perturbed inputs. This study traces that control while keeping the selected state representation and its fitted counts fixed. It also tests a practical rule: choose the strongest point on the fixed path whose clean validation NLL stays within 0.01 of the clean-calibrated starting point.
 

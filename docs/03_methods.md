@@ -49,10 +49,10 @@ For each candidate, record occurrence count, number of distinct supporting trace
 
 The ranking heuristic is
 
-$$
-V(w)=\operatorname{traceSupport}(w)(\ell-1)
-\min_jq_j\max(\operatorname{eventSuccessRate}(w),0.01).
-$$
+```math
+V(w)=\mathrm{traceSupport}(w)(\ell-1)
+\min_jq_j\max(\mathrm{eventSuccessRate}(w),0.01).
+```
 
 Keep at most 50 candidates. The success-rate floor is part of a heuristic, not a safety threshold.
 
@@ -82,18 +82,18 @@ Mine the dictionary on training traces. For each test position, select the longe
 
 If there are $N$ raw steps and $U$ compressed units:
 
-$$
-\operatorname{compressionRatio}=U/N,\qquad
-\operatorname{compressionGain}=1-U/N.
-$$
+```math
+\mathrm{compressionRatio}=U/N,\qquad
+\mathrm{compressionGain}=1-U/N.
+```
 
 Coverage is the fraction of raw steps contained in matched macros. A macro of length $\ell$ replaces $\ell$ planning/representation units with one, but does **not** eliminate its internal API calls.
 
 The broader compression idea is the minimum-description-length objective
 
-$$
+```math
 \min_G\;L(G)+L(D\mid G),
-$$
+```
 
 where $L(G)$ encodes the workflow dictionary and $L(D\mid G)$ encodes the traces using it. The current unit count omits dictionary storage and encoding overhead; it measures representation reduction rather than optimizing this full objective. A large dictionary can cover more traces while costing more to store.
 

@@ -54,9 +54,9 @@ q_U(a\mid s,p)
 \end{aligned}
 ```
 
-The weights follow fixed support-based rules. The **cascade** control fits state and prefix models separately and combines their output probabilities. The joint model additionally counts their intersections, retaining interactions that separate outputs can discard. The [XOR counterexample](docs/reading/02_formulation.md#6-why-output-level-fusion-can-lose-interactions) makes that distinction precise. The empirical comparison uses one specified cascade rule.
+The weights follow fixed support-based rules. The **cascade** control fits state and prefix models separately and combines their output probabilities. The joint model additionally counts their intersections, retaining interactions that separate outputs can discard. The [XOR counterexample](docs/02_formulation.md#6-why-output-level-fusion-can-lose-interactions) makes that distinction precise. The empirical comparison uses one specified cascade rule.
 
-[Model definitions and costs](docs/reading/03_methods.md) · [History partitions and probability models](docs/reading/02_formulation.md)
+[Model definitions and costs](docs/03_methods.md) · [History partitions and probability models](docs/02_formulation.md)
 
 ### 3. Seven models locate the source of the gain
 
@@ -110,9 +110,9 @@ The reduction is $1-U/N$ for $N$ raw steps and $U$ resulting units. Here, 514 st
 +\underbrace{\mathcal E_{SP}-\mathcal E_S}_{\text{change in estimation error}}.
 ```
 
-Here $\mathcal E_X$ is the expected KL error of the fitted conditional distribution. Refining history retains information, but leaves fewer observations per context. The estimation cost can outweigh the information gain. The 1.0 experiment observes the total loss difference; it does not separately measure these population terms. [Derivation](docs/reading/02_formulation.md#5-why-more-information-may-not-improve-the-fitted-model).
+Here $\mathcal E_X$ is the expected KL error of the fitted conditional distribution. Refining history retains information, but leaves fewer observations per context. The estimation cost can outweigh the information gain. The 1.0 experiment observes the total loss difference; it does not separately measure these population terms. [Derivation](docs/02_formulation.md#5-why-more-information-may-not-improve-the-fitted-model).
 
-**What information does successful execution need?** Predictive sufficiency, $A\perp H\mid Z$, does not imply sufficiency for a workflow outcome $Y^w$. Predicting `inspect_code` correctly says little about whether a subsequent edit has write permission. The [decision analysis](docs/reading/06_decision_sufficiency.md) formalizes this counterexample and a cost-sensitive reuse rule. The logs supply a concrete next test: **ten of the joint model's 19 errors miss a return to `planner`, all after a failed action**.
+**What information does successful execution need?** Predictive sufficiency, $A\perp H\mid Z$, does not imply sufficiency for a workflow outcome $Y^w$. Predicting `inspect_code` correctly says little about whether a subsequent edit has write permission. The [decision analysis](docs/06_decision_sufficiency.md) formalizes this counterexample and a cost-sensitive reuse rule. The logs supply a concrete next test: **ten of the joint model's 19 errors miss a return to `planner`, all after a failed action**.
 
 Version 1.1 pursues the first question through controlled probability models. Independent workflow outcomes and recovery decisions remain an open line from 1.0.
 
@@ -211,7 +211,7 @@ The mixture optimum is for one predictor without an environment label. The corru
 
 ![PAWM 1.1: clean-risk cost and perturbed-risk benefit of confidence control.](research/state_regularization/confidence_study/figures/confidence_tradeoff.png)
 
-There is also a local explanation for the direction of the trade-off. For a matched binary predictor with clean error 0.1 and rule-reversal probability $\delta$, the clean-risk cost begins at second order in $\lambda$, while the corrupted-risk benefit begins at first order. The [derivation](research/state_regularization/synthesis/reading/confidence_theory.md) explains why moderate shrinkage can buy substantially more robustness than it costs in clean probability quality.
+There is also a local explanation for the direction of the trade-off. For a matched binary predictor with clean error 0.1 and rule-reversal probability $\delta$, the clean-risk cost begins at second order in $\lambda$, while the corrupted-risk benefit begins at first order. The [derivation](research/state_regularization/confidence_theory.md) explains why moderate shrinkage can buy substantially more robustness than it costs in clean probability quality.
 
 [Full confidence results](research/state_regularization/confidence_results.md) · [Confidence solver](src/pawm/confidence_regularization.py) · [Complete trade-off paths](research/state_regularization/tradeoff_results.md)
 
@@ -236,7 +236,7 @@ A binary symmetric channel attenuates predictive contrast by $1-2u$; uniform shr
 
 ![PAWM 1.1: independently tested alignment under effective rule-reversal probability.](research/state_regularization/mechanism_study/figures/channel_invariance.png)
 
-[Channel derivation and conditions](research/state_regularization/synthesis/reading/tradeoff_mechanism.md) · [Independent test protocol](research/state_regularization/mechanism_protocol.json) · [Mechanism experiment source](src/pawm/tradeoff_mechanism.py)
+[Channel derivation and conditions](research/state_regularization/tradeoff_mechanism.md) · [Independent test protocol](research/state_regularization/mechanism_protocol.json) · [Mechanism experiment source](src/pawm/tradeoff_mechanism.py)
 
 ### 4. Statistical efficiency and computational cost answer different questions
 
@@ -287,9 +287,9 @@ Use fresh output directories. [All seven study runners, figure commands, and ind
 | Question | PAWM 1.0 | PAWM 1.1 increment |
 |---|---|---|
 | What is being modeled? | [Problem and scope](docs/01_problem.md), [data and trace schema](data/README.md) | [Finite-evidence research story](research/state_regularization/synthesis/STORY.md), [PDF report](research/state_regularization/synthesis/PAWM-research-story.pdf) |
-| What are the mathematical objects? | [State, prefix, and joint distributions](docs/reading/02_formulation.md) | [Estimation bound, selection regret, convex calibration, and channel matching](research/state_regularization/synthesis/MATHEMATICS.md) |
-| How are they implemented and tested? | [Seven models and workflow methods](docs/reading/03_methods.md), [evaluation protocol](docs/reading/04_evaluation.md), [full results](reports/README.md) | [Algorithms and reproduction](research/state_regularization/synthesis/REPRODUCE.md), [all study records](research/state_regularization/README.md) |
+| What are the mathematical objects? | [State, prefix, and joint distributions](docs/02_formulation.md) | [Estimation bound, selection regret, convex calibration, and channel matching](research/state_regularization/synthesis/MATHEMATICS.md) |
+| How are they implemented and tested? | [Seven models and workflow methods](docs/03_methods.md), [evaluation protocol](docs/04_evaluation.md), [full results](reports/README.md) | [Algorithms and reproduction](research/state_regularization/synthesis/REPRODUCE.md), [all study records](research/state_regularization/README.md) |
 | How did the questions develop? | [Original research development](docs/05_research_development.md), [related work](docs/07_related_work.md) | [Successive hypotheses, counterexamples, and revisions](research/state_regularization/synthesis/RESEARCH_PATH.md) |
-| What remains open? | [Workflow-outcome sufficiency](docs/reading/06_decision_sufficiency.md), [execution and recovery](docs/reading/08_future_work.md) | Estimating decision-relevant noise from limited logs; deciding when one confidence scalar must become several structural modes |
+| What remains open? | [Workflow-outcome sufficiency](docs/06_decision_sufficiency.md), [execution and recovery](docs/08_future_work.md) | Estimating decision-relevant noise from limited logs; deciding when one confidence scalar must become several structural modes |
 
-Version **1.0.0** preserves the original workflow baseline; **1.1.0** records the regularization extension. The original source files and reference results remain intact, with the original homepage retained in [README.v1.0.md](README.v1.0.md). The release audit reproduces all **23 numerical artifacts byte for byte** and records **275 passing tests**. [Compatibility checks](research/state_regularization/synthesis/BASELINE_COMPATIBILITY.md) · [1.1 release notes](docs/releases/v1.1.0.md) · [Version history](CHANGELOG.md).
+Version **1.0.0** preserves the original workflow baseline; **1.1.0** records the regularization extension. The original implementation and reference results remain intact, with the original homepage retained in [README.v1.0.md](README.v1.0.md). The release audit reproduces all **23 numerical artifacts byte for byte** and records **275 passing tests**. [Compatibility checks](research/state_regularization/synthesis/BASELINE_COMPATIBILITY.md) · [1.1 release notes](docs/releases/v1.1.0.md) · [Version history](CHANGELOG.md).

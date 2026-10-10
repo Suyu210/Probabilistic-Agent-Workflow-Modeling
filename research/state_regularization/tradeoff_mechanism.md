@@ -25,7 +25,7 @@ To compare channels at a chosen exposure, set $\beta=u/\delta$ analytically. All
 
 ## 2. Binary channel matching removes dependence on intrinsic noise
 
-Suppose the clean conditional rule has symmetric intrinsic error $e<1/2$, so a matched clean predictor assigns probability $1-e$ to the rule's action. After effective exposure $u$, the conditional error is
+Suppose the clean conditional rule has symmetric intrinsic error $e\lt 1/2$, so a matched clean predictor assigns probability $1-e$ to the rule's action. After effective exposure $u$, the conditional error is
 
 ```math
 e_u=e(1-u)+(1-e)u=e+(1-2e)u.
@@ -49,9 +49,9 @@ Thus the relation holds for every matched intrinsic error below one half, not ju
 Log loss supplies a second interpretation. The risk at actual exposure $v$ of a predictor designed for exposure $u$ is
 
 ```math
-R_v(u)=\operatorname{CE}(e_v,e_u)
-=h(e_v)+D_{\mathrm{KL}}\!\left(\operatorname{Bern}(e_v)
-\,\|\,\operatorname{Bern}(e_u)\right).
+R_v(u)=\mathrm{CE}(e_v,e_u)
+=h(e_v)+D_{\mathrm{KL}}\!\left(\mathrm{Bern}(e_v)
+\,\|\,\mathrm{Bern}(e_u)\right).
 ```
 
 The difference from optimal risk is exactly the information mismatch between the actual and designed channels. Intrinsic noise changes the attainable risk and the cost of a mismatch; it leaves the ideal contrast-matching law unchanged.

@@ -1,6 +1,6 @@
 # Methods: From Context Counts to Workflow Fragments
 
-Reading edition; original content preserved at [the archived source](../03_methods.md). Only mathematical rendering syntax and relative links have been adapted.
+Reading edition of the [frozen v1.1.0 source](https://github.com/Suyu210/Probabilistic-Agent-Workflow-Modeling/blob/v1.1.0/docs/03_methods.md). Only mathematical rendering syntax and relative links have been adapted.
 
 ## 1. Seven Models, One Prediction Interface
 

@@ -1,5 +1,9 @@
 # Version history
 
+## Documentation corrections after 1.1.0
+
+The twelve mathematical notes now render correctly at their original GitHub paths. The repair uses supported operator notation, math fences, and protected comparisons and punctuation. Main navigation points to these canonical documents; the earlier reading editions remain available for existing links. The compatibility audit verifies each repaired document against a syntax-only transformation of its frozen original. Both release tags, the algorithms, and the experimental results are preserved.
+
 ## 1.1.0 — Regularization under finite evidence
 
 Released 7 October 2026.

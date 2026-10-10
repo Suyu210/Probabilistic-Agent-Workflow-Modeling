@@ -1,6 +1,6 @@
 # Mathematical reading editions
 
-Start with the [mathematical synthesis](../MATHEMATICS.md) for the complete argument. These stage notes retain the detailed derivations and experimental context of their original versions, with compatible mathematical notation. Each edition links to its unchanged source.
+Start with the [mathematical synthesis](../MATHEMATICS.md) for the complete argument. These stage notes retain the detailed derivations and experimental context of their original versions, with compatible mathematical notation. Each edition links to its frozen source at `v1.1.0`. The documents at their original paths now use the same compatible notation; these editions remain available for existing links.
 
 ## Regularization research
 
@@ -24,4 +24,4 @@ Start with the [mathematical synthesis](../MATHEMATICS.md) for the complete argu
 | Decision sufficiency and reuse risk | [06_decision_sufficiency.md](../../../../docs/reading/06_decision_sufficiency.md) |
 | Open research directions | [08_future_work.md](../../../../docs/reading/08_future_work.md) |
 
-The [edition manifest](manifest.json) records the source and reading-edition SHA-256 hashes after UTF-8/LF normalization, together with the syntax transformations. Mathematical claims, proof steps, results, and historical scope remain unchanged.
+The [edition manifest](manifest.json) records the frozen source reference and the source and reading-edition SHA-256 hashes after UTF-8/LF normalization, together with the syntax transformations. Mathematical claims, proof steps, results, and historical scope remain unchanged.
